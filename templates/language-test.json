@@ -1,0 +1,347 @@
+{
+  "format": "volt-design",
+  "version": 1,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.11.30",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Language test",
+    "description": "DIN A, 5 pages, many scripts"
+  },
+  "document": {
+    "canvas": "din-a",
+    "paper": "A4",
+    "pageCount": 5
+  },
+  "pages": [
+    {
+      "layout": "top-left",
+      "background": {
+        "color": "white"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 4
+        },
+        "script": "Latn",
+        "color": "auto"
+      }
+    },
+    {
+      "layout": "bottom-center",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 8
+        },
+        "script": "Grek",
+        "color": "auto"
+      }
+    },
+    {
+      "layout": "top-left",
+      "background": {
+        "color": "green"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 4
+        },
+        "script": "Cyrl",
+        "color": "auto"
+      }
+    },
+    {
+      "layout": "top-left",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "claim",
+        "width": "full",
+        "lang": "ar",
+        "color": "auto"
+      }
+    },
+    {
+      "layout": "top-and-bottom",
+      "background": {
+        "color": "white"
+      },
+      "logo": {
+        "show": "none"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n73",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "Beispielpost"
+    },
+    {
+      "id": "n74",
+      "type": "text",
+      "style": "headline-1",
+      "color": "green",
+      "text": "Example post · Exemple de publication"
+    },
+    {
+      "id": "n75",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "Das ist ein **Beispieltext** auf Deutsch, mit Umlauten: äöü ß.\n_Ceci est un exemple en français : à é è ç œ._"
+    },
+    {
+      "id": "n78",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n76",
+          "type": "icon",
+          "icon": "quote",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "purple-light"
+        },
+        {
+          "id": "n77",
+          "type": "text",
+          "style": "subtitle",
+          "color": "auto",
+          "text": "This is an example quote next to an icon, in English."
+        }
+      ]
+    },
+    {
+      "id": "n79",
+      "type": "page-break"
+    },
+    {
+      "id": "n80",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "Παράδειγμα ανάρτησης"
+    },
+    {
+      "id": "n81",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "Αυτό είναι ένα **δείγμα κειμένου** στα ελληνικά."
+    },
+    {
+      "id": "n84",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n82",
+          "type": "icon",
+          "icon": "quote",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "purple-light"
+        },
+        {
+          "id": "n83",
+          "type": "text",
+          "style": "subtitle",
+          "color": "auto",
+          "text": "Κείμενο δίπλα σε ένα εικονίδιο, πάντα στοιχισμένο αριστερά."
+        }
+      ]
+    },
+    {
+      "id": "n85",
+      "type": "claim",
+      "lang": "el",
+      "color": "white"
+    },
+    {
+      "id": "n86",
+      "type": "page-break"
+    },
+    {
+      "id": "n87",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "Примерна публикация"
+    },
+    {
+      "id": "n88",
+      "type": "text",
+      "style": "headline-2",
+      "color": "auto",
+      "text": "Приклад допису українською"
+    },
+    {
+      "id": "n89",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "**Polski:** Przykładowy post, zażółć gęślą jaźń.\n**Čeština:** Příliš žluťoučký kůň.\n**Türkçe:** Örnek gönderi, çğıöşü.\n**Română:** Exemplu de postare, ăâîșț."
+    },
+    {
+      "id": "n90",
+      "type": "logo",
+      "script": "Cyrl",
+      "color": "white"
+    },
+    {
+      "id": "n91",
+      "type": "page-break"
+    },
+    {
+      "id": "n92",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "منشور تجريبي"
+    },
+    {
+      "id": "n93",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "هذا **نص تجريبي** لاختبار الكتابة من اليمين إلى اليسار."
+    },
+    {
+      "id": "n96",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n94",
+          "type": "icon",
+          "icon": "quote",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "purple-light"
+        },
+        {
+          "id": "n95",
+          "type": "text",
+          "style": "subtitle",
+          "color": "auto",
+          "text": "اقتباس بجانب أيقونة، محاذى إلى اليمين."
+        }
+      ]
+    },
+    {
+      "id": "n97",
+      "type": "text",
+      "style": "headline-1",
+      "color": "purple-light",
+      "text": "פוסט לדוגמה"
+    },
+    {
+      "id": "n98",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "זהו טקסט לדוגמה בעברית."
+    },
+    {
+      "id": "n99",
+      "type": "page-break"
+    },
+    {
+      "id": "n104",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n100",
+          "type": "image",
+          "style": "event",
+          "width": {
+            "columns": 1,
+            "of": 4
+          }
+        },
+        {
+          "id": "n103",
+          "type": "group",
+          "direction": "column",
+          "gap": 40,
+          "children": [
+            {
+              "id": "n101",
+              "type": "text",
+              "style": "headline-1",
+              "color": "purple",
+              "text": "21.1. 18:00"
+            },
+            {
+              "id": "n102",
+              "type": "text",
+              "style": "subtitle",
+              "color": "auto",
+              "text": "**Örnek etkinlik**\n_volt.link/ornek_"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n108",
+      "type": "group",
+      "direction": "column",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n105",
+          "type": "claim",
+          "lang": "de",
+          "color": "auto"
+        },
+        {
+          "id": "n106",
+          "type": "claim",
+          "lang": "pl",
+          "color": "auto"
+        },
+        {
+          "id": "n107",
+          "type": "claim",
+          "lang": "uk",
+          "color": "auto"
+        }
+      ]
+    },
+    {
+      "id": "n109",
+      "type": "claim",
+      "lang": "he",
+      "color": "auto"
+    }
+  ],
+  "assets": []
+}

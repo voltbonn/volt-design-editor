@@ -1,0 +1,59 @@
+{
+  "format": "volt-design",
+  "version": 1,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.11.30",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Meet & Greet",
+    "description": "Insta post, photo"
+  },
+  "document": {
+    "canvas": "instagram-post",
+    "pageCount": 1
+  },
+  "pages": [
+    {
+      "layout": "bottom-left",
+      "background": {
+        "color": "purple",
+        "photo": "builtin:example-photo"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 4
+        },
+        "script": "Latn",
+        "color": "auto"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n2",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "Meet & Greet"
+    },
+    {
+      "id": "n3",
+      "type": "text",
+      "style": "headline-1",
+      "color": "purple-light",
+      "text": "mit Damian\nund Andrija"
+    },
+    {
+      "id": "n4",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "Samstag 12. Sep., 16 bis 18 Uhr\nLandesverband Berlin, Choriner Str. 34"
+    }
+  ],
+  "assets": []
+}

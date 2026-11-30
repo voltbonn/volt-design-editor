@@ -1,0 +1,187 @@
+/* ================= text: cap-height trim, Balance wrap, **bold** and _italic_ ================= */
+function font(fam, size, s) {
+  return fam === 'inter'
+    ? `${s.i ? 'italic ' : ''}900 ${size}px Inter`
+    : `${s.i ? 'italic ' : ''}${s.b ? 700 : 400} ${size}px Ubuntu`;
+}
+function runsOf(line) {
+  const out = [];
+  let b = false,
+    i = false,
+    buf = '';
+  const push = () => {
+    if (buf) {
+      out.push({ t: buf, b, i });
+      buf = '';
+    }
+  };
+  for (let k = 0; k < line.length; k++) {
+    const ch = line[k];
+    if (ch === '*' && line[k + 1] === '*') {
+      push();
+      b = !b;
+      k++;
+      continue;
+    }
+    if (ch === '_') {
+      const prev = line[k - 1] || ' ',
+        next = line[k + 1] || ' ';
+      if (!i && /[\s(\["']/.test(prev) && /\S/.test(next) && line.indexOf('_', k + 1) > 0) {
+        push();
+        i = true;
+        continue;
+      }
+      if (i && /\S/.test(prev) && /[\s.,;:!?)"'\]]/.test(next)) {
+        push();
+        i = false;
+        continue;
+      }
+    }
+    buf += ch;
+  }
+  push();
+  return out;
+}
+const same = (a, b) => a.b === b.b && a.i === b.i;
+function merge(segs) {
+  const o = [];
+  for (const s of segs) {
+    const l = o[o.length - 1];
+    if (l && same(l, s)) l.t += s.t;
+    else o.push({ ...s });
+  }
+  return o;
+}
+function trimEnd(segs) {
+  const o = segs.map((s) => ({ ...s }));
+  while (o.length) {
+    const l = o[o.length - 1];
+    l.t = l.t.replace(/\s+$/, '');
+    if (l.t) break;
+    o.pop();
+  }
+  return o;
+}
+function width(ctx, fam, size, segs) {
+  let w = 0;
+  for (const s of segs) {
+    ctx.font = font(fam, size, s);
+    w += ctx.measureText(s.t).width;
+  }
+  return w;
+}
+function atomsOf(runs) {
+  const chars = [];
+  runs.forEach((r) => {
+    for (const ch of r.t) chars.push([ch, r]);
+  });
+  const atoms = [];
+  let cur = [];
+  chars.forEach(([ch, r], k) => {
+    cur.push({ t: ch, b: r.b, i: r.i });
+    const nx = chars[k + 1] && chars[k + 1][0];
+    if (
+      nx &&
+      ((/\s/.test(ch) && /\S/.test(nx)) || (ch === '-' && /\S/.test(nx) && k > 0 && /\S/.test(chars[k - 1][0])))
+    ) {
+      atoms.push(merge(cur));
+      cur = [];
+    }
+  });
+  if (cur.length) atoms.push(merge(cur));
+  return atoms;
+}
+function wrap(ctx, fam, size, runs, W) {
+  const lines = [];
+  let line = [];
+  for (const a of atomsOf(runs)) {
+    const cand = merge([...line, ...a]);
+    if (line.length && width(ctx, fam, size, trimEnd(cand)) > W) {
+      lines.push(trimEnd(line));
+      line = a.map((s) => ({ ...s }));
+    } else line = cand;
+  }
+  lines.push(trimEnd(line));
+  return lines;
+}
+function balance(ctx, fam, size, runs, W) {
+  const g = wrap(ctx, fam, size, runs, W);
+  if (g.length < 2) return g;
+  let lo = 0,
+    hi = W;
+  for (let k = 0; k < 14; k++) {
+    const mid = (lo + hi) / 2;
+    if (wrap(ctx, fam, size, runs, mid).length <= g.length) hi = mid;
+    else lo = mid;
+  }
+  return wrap(ctx, fam, size, runs, hi);
+}
+/* writing direction of a paragraph: its first strong letter (Arabic, Hebrew … → right to left) */
+const RTL_RE = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/,
+  LTR_RE = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/;
+function dirOf(t) {
+  for (const ch of String(t)) {
+    if (RTL_RE.test(ch)) return 'rtl';
+    if (LTR_RE.test(ch)) return 'ltr';
+  }
+  return 'ltr';
+}
+const isRtlNode = (n) => n.type === 'text' && dirOf(n.text) === 'rtl';
+function measureText(ctx, n, W, d, align) {
+  const T = TS[n.size] || TS.sub,
+    lh = Math.round(T.size * T.lh),
+    cap = Math.round(T.size * CAP[T.fam]);
+  let b = cap,
+    prevP = -1,
+    idx = 0;
+  const lines = [];
+  String(n.text)
+    .replace(/\r/g, '')
+    .split(/\n[ \t]*\n/)
+    .forEach((p, pi) => {
+      const dir = dirOf(p);
+      p.split('\n').forEach((ln) => {
+        balance(ctx, T.fam, T.size, runsOf(ln), W).forEach((segs) => {
+          if (idx > 0) b += lh + (pi !== prevP ? T.ps : 0);
+          prevP = pi;
+          idx++;
+          lines.push({ segs, base: b, dir });
+        });
+      });
+    });
+  const h = lines.length ? lines[lines.length - 1].base : cap;
+  return {
+    w: W,
+    h,
+    kind: 'text',
+    draw(x, y) {
+      ctx.fillStyle = colorOf(n, d);
+      ctx.textBaseline = 'alphabetic';
+      for (const l of lines) {
+        const lw = width(ctx, T.fam, T.size, l.segs);
+        if (l.dir === 'rtl') {
+          /* right to left: starts at the right edge, the runs go leftwards */
+          let cx = align === 'center' ? x + (W + lw) / 2 : x + W;
+          ctx.direction = 'rtl';
+          ctx.textAlign = 'left';
+          for (const s of l.segs) {
+            ctx.font = font(T.fam, T.size, s);
+            const sw = ctx.measureText(s.t).width;
+            cx -= sw;
+            ctx.fillText(s.t, cx, y + l.base);
+          }
+          ctx.direction = 'ltr';
+          ctx.textAlign = 'start';
+          continue;
+        }
+        let cx = x;
+        if (align === 'center') cx += (W - lw) / 2;
+        for (const s of l.segs) {
+          ctx.font = font(T.fam, T.size, s);
+          ctx.fillText(s.t, cx, y + l.base);
+          cx += ctx.measureText(s.t).width;
+        }
+      }
+    },
+  };
+}

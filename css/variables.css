@@ -1,0 +1,15 @@
+/* =====================================================================
+   Volt Design Editor: colours and sizes of the editor itself.
+   (The colours of the posts are in js/config.js.)
+   ===================================================================== */
+:root {
+  --pl: #9f83b9; /* Purple Light: controls, the layers panel */
+  --p: #502379; /* Purple: text, buttons */
+  --pd: #29123d; /* Purple Dark: rows and columns, selected things */
+  --tint: #9f83b926; /* hover background */
+  --danger: #e63e12; /* Red: "Start over" and other destructive buttons */
+  --highlight: #ff2bd6; /* hover outline in the preview, flashing layer */
+  --panel-width: 440px; /* width of the layers panel */
+  --ui-font: Ubuntu, system-ui, sans-serif;
+  color-scheme: light;
+}

@@ -1,0 +1,63 @@
+{
+  "format": "volt-design",
+  "version": 1,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.11.30",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Quote",
+    "description": "Quote icon next to a text",
+    "icon": "format_quote"
+  },
+  "document": {
+    "canvas": "instagram-post",
+    "pageCount": 1
+  },
+  "pages": [
+    {
+      "layout": "top-left",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 4
+        },
+        "script": "Latn",
+        "color": "auto"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n131",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n129",
+          "type": "icon",
+          "icon": "quote",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "purple-light"
+        },
+        {
+          "id": "n130",
+          "type": "text",
+          "style": "subtitle",
+          "color": "auto",
+          "text": "Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos."
+        }
+      ]
+    }
+  ],
+  "assets": []
+}

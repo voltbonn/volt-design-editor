@@ -1,0 +1,52 @@
+{
+  "format": "volt-design",
+  "version": 1,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.11.30",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Reel cover",
+    "description": "Reel and TikTok cover"
+  },
+  "document": {
+    "canvas": "reel-cover",
+    "pageCount": 1
+  },
+  "pages": [
+    {
+      "layout": "bottom-left",
+      "background": {
+        "color": "purple",
+        "photo": "builtin:example-photo"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 8
+        },
+        "script": "Latn",
+        "color": "auto"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n114",
+      "type": "text",
+      "style": "headline-1",
+      "color": "auto",
+      "text": "unf*ck\nHitzewelle"
+    },
+    {
+      "id": "n115",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "So hält Berlin den Sommer aus."
+    }
+  ],
+  "assets": []
+}

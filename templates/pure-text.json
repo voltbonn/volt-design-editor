@@ -1,0 +1,65 @@
+{
+  "format": "volt-design",
+  "version": 1,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.11.30",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Pure text",
+    "description": "Insta post"
+  },
+  "document": {
+    "canvas": "instagram-post",
+    "pageCount": 1
+  },
+  "pages": [
+    {
+      "layout": "text-top",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 4
+        },
+        "script": "Latn",
+        "color": "auto"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n32",
+      "type": "text",
+      "style": "headline-1",
+      "color": "auto",
+      "text": "Lorem ipsum dolor sit amet adip-iscing elit."
+    },
+    {
+      "id": "n33",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor."
+    },
+    {
+      "id": "n34",
+      "type": "text",
+      "style": "headline-2",
+      "color": "auto",
+      "text": "Tempus leo eu aenean sed diam tempor."
+    },
+    {
+      "id": "n35",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos."
+    }
+  ],
+  "assets": []
+}

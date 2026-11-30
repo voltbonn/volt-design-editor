@@ -1,0 +1,653 @@
+/* ---------- PDF: a tiny writer. Shapes are vector paths, text uses the embedded TrueType fonts ---------- */
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+function parseTTF(bytes) {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+    T = {},
+    n = v.getUint16(4);
+  for (let i = 0; i < n; i++) {
+    const o = 12 + i * 16;
+    T[String.fromCharCode(...bytes.subarray(o, o + 4))] = v.getUint32(o + 8);
+  }
+  const hd = T.head,
+    upm = v.getUint16(hd + 18),
+    bbox = [36, 38, 40, 42].map((o) => v.getInt16(hd + o)),
+    hh = T.hhea,
+    asc = v.getInt16(hh + 4),
+    desc = v.getInt16(hh + 6),
+    nHM = v.getUint16(hh + 34);
+  const os = T['OS/2'],
+    cap = v.getUint16(os) >= 2 ? v.getInt16(os + 88) : asc * 0.7,
+    ital = v.getInt32(T.post + 4) / 65536;
+  let st = 0;
+  const cm = T.cmap,
+    nt = v.getUint16(cm + 2);
+  for (let i = 0; i < nt; i++) {
+    const pid = v.getUint16(cm + 4 + i * 8),
+      eid = v.getUint16(cm + 6 + i * 8),
+      off = v.getUint32(cm + 8 + i * 8);
+    if (pid === 3 && eid === 1 && v.getUint16(cm + off) === 4) st = cm + off;
+  }
+  const seg = v.getUint16(st + 6) / 2,
+    ends = st + 14,
+    starts = ends + seg * 2 + 2,
+    deltas = starts + seg * 2,
+    ros = deltas + seg * 2;
+  const gid = (c) => {
+    for (let i = 0; i < seg; i++) {
+      const e = v.getUint16(ends + i * 2);
+      if (c > e) continue;
+      const s = v.getUint16(starts + i * 2);
+      if (c < s) return 0;
+      const dl = v.getInt16(deltas + i * 2),
+        ro = v.getUint16(ros + i * 2);
+      if (!ro) return (c + dl) & 65535;
+      const g = v.getUint16(ros + i * 2 + ro + 2 * (c - s));
+      return g ? (g + dl) & 65535 : 0;
+    }
+    return 0;
+  };
+  const adv = (g) => v.getUint16(T.hmtx + 4 * Math.min(g, nHM - 1));
+  const k = 1000 / upm;
+  return {
+    upm,
+    bbox: bbox.map((x) => Math.round(x * k)),
+    asc: Math.round(asc * k),
+    desc: Math.round(desc * k),
+    cap: Math.round(cap * k),
+    ital,
+    width: (u) => Math.round(adv(gid(u)) * k),
+  };
+}
+const WIN = {
+  0x20ac: 128,
+  0x201a: 130,
+  0x0192: 131,
+  0x201e: 132,
+  0x2026: 133,
+  0x2020: 134,
+  0x2021: 135,
+  0x02c6: 136,
+  0x2030: 137,
+  0x0160: 138,
+  0x2039: 139,
+  0x0152: 140,
+  0x017d: 142,
+  0x2018: 145,
+  0x2019: 146,
+  0x201c: 147,
+  0x201d: 148,
+  0x2022: 149,
+  0x2013: 150,
+  0x2014: 151,
+  0x02dc: 152,
+  0x2122: 153,
+  0x0161: 154,
+  0x203a: 155,
+  0x0153: 156,
+  0x017e: 158,
+  0x0178: 159,
+};
+const WIN_U = {};
+for (const [u, c] of Object.entries(WIN)) WIN_U[c] = +u;
+const winCode = (u) => (u < 128 || (u >= 160 && u < 256) ? u : WIN[u] || 63);
+const PDF_FONTS = {
+  inter: ['Inter-Black', 'inter'],
+  u400: ['Ubuntu-Regular', 'u400'],
+  u700: ['Ubuntu-Bold', 'u700'],
+  u400i: ['Ubuntu-Italic', 'u400i'],
+};
+/* SVG path data to PDF path operators (absolute, curves only) */
+function arcToC(x1, y1, rx, ry, phi, fa, fs, x2, y2) {
+  const r = (phi * Math.PI) / 180,
+    cs = Math.cos(r),
+    sn = Math.sin(r);
+  rx = Math.abs(rx);
+  ry = Math.abs(ry);
+  if (!rx || !ry) return [[x1, y1, x2, y2, x2, y2]];
+  const dx = (x1 - x2) / 2,
+    dy = (y1 - y2) / 2,
+    xp = cs * dx + sn * dy,
+    yp = -sn * dx + cs * dy;
+  let lam = (xp * xp) / (rx * rx) + (yp * yp) / (ry * ry);
+  if (lam > 1) {
+    rx *= Math.sqrt(lam);
+    ry *= Math.sqrt(lam);
+  }
+  let num = rx * rx * ry * ry - rx * rx * yp * yp - ry * ry * xp * xp;
+  num = Math.max(0, num);
+  let co = Math.sqrt(num / (rx * rx * yp * yp + ry * ry * xp * xp));
+  if (fa === fs) co = -co;
+  const cxp = (co * rx * yp) / ry,
+    cyp = (-co * ry * xp) / rx,
+    cxx = cs * cxp - sn * cyp + (x1 + x2) / 2,
+    cyy = sn * cxp + cs * cyp + (y1 + y2) / 2;
+  const ang = (ux, uy, vx, vy) => {
+    const a = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+    return a;
+  };
+  let t1 = ang(1, 0, (xp - cxp) / rx, (yp - cyp) / ry),
+    dt = ang((xp - cxp) / rx, (yp - cyp) / ry, (-xp - cxp) / rx, (-yp - cyp) / ry);
+  if (!fs && dt > 0) dt -= 2 * Math.PI;
+  if (fs && dt < 0) dt += 2 * Math.PI;
+  const segs = Math.ceil(Math.abs(dt) / (Math.PI / 2)),
+    out = [],
+    d = dt / segs,
+    k = (4 / 3) * Math.tan(d / 4);
+  for (let i = 0; i < segs; i++) {
+    const a1 = t1 + i * d,
+      a2 = a1 + d,
+      c1 = Math.cos(a1),
+      s1 = Math.sin(a1),
+      c2 = Math.cos(a2),
+      s2 = Math.sin(a2);
+    const P = (x, y) => [cxx + rx * x * cs - ry * y * sn, cyy + rx * x * sn + ry * y * cs];
+    const p1 = P(c1 - k * s1, s1 + k * c1),
+      p2 = P(c2 + k * s2, s2 - k * c2),
+      p3 = P(c2, s2);
+    out.push([...p1, ...p2, ...p3]);
+  }
+  return out;
+}
+function pathOps(d) {
+  const t = d.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g) || [];
+  let i = 0,
+    cmd = '',
+    x = 0,
+    y = 0,
+    sx = 0,
+    sy = 0,
+    cx = 0,
+    cy = 0,
+    qx = 0,
+    qy = 0,
+    prev = '';
+  const o = [],
+    F = f3;
+  const n = () => parseFloat(t[i++]);
+  const C = (a, b, c, d2, e, f) => o.push(`${F(a)} ${F(b)} ${F(c)} ${F(d2)} ${F(e)} ${F(f)} c`);
+  while (i < t.length) {
+    if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
+    else if (!cmd) {
+      i++;
+      continue;
+    }
+    const U = cmd.toUpperCase(),
+      rel = cmd !== U;
+    switch (U) {
+      case 'M': {
+        let a = n(),
+          b = n();
+        if (rel) {
+          a += x;
+          b += y;
+        }
+        x = sx = a;
+        y = sy = b;
+        o.push(`${F(x)} ${F(y)} m`);
+        cmd = rel ? 'l' : 'L';
+        prev = 'M';
+        continue;
+      }
+      case 'L': {
+        let a = n(),
+          b = n();
+        if (rel) {
+          a += x;
+          b += y;
+        }
+        x = a;
+        y = b;
+        o.push(`${F(x)} ${F(y)} l`);
+        break;
+      }
+      case 'H': {
+        let a = n();
+        if (rel) a += x;
+        x = a;
+        o.push(`${F(x)} ${F(y)} l`);
+        break;
+      }
+      case 'V': {
+        let b = n();
+        if (rel) b += y;
+        y = b;
+        o.push(`${F(x)} ${F(y)} l`);
+        break;
+      }
+      case 'C': {
+        let a = [n(), n(), n(), n(), n(), n()];
+        if (rel) a = a.map((v, k) => v + (k % 2 ? y : x));
+        C(...a);
+        cx = a[2];
+        cy = a[3];
+        x = a[4];
+        y = a[5];
+        break;
+      }
+      case 'S': {
+        let a = [n(), n(), n(), n()];
+        if (rel) a = a.map((v, k) => v + (k % 2 ? y : x));
+        const x1 = /[CS]/.test(prev) ? 2 * x - cx : x,
+          y1 = /[CS]/.test(prev) ? 2 * y - cy : y;
+        C(x1, y1, ...a);
+        cx = a[0];
+        cy = a[1];
+        x = a[2];
+        y = a[3];
+        break;
+      }
+      case 'Q': {
+        let a = [n(), n(), n(), n()];
+        if (rel) a = a.map((v, k) => v + (k % 2 ? y : x));
+        qx = a[0];
+        qy = a[1];
+        C(
+          x + (2 / 3) * (qx - x),
+          y + (2 / 3) * (qy - y),
+          a[2] + (2 / 3) * (qx - a[2]),
+          a[3] + (2 / 3) * (qy - a[3]),
+          a[2],
+          a[3],
+        );
+        x = a[2];
+        y = a[3];
+        break;
+      }
+      case 'T': {
+        let a = [n(), n()];
+        if (rel) {
+          a[0] += x;
+          a[1] += y;
+        }
+        if (/[QT]/.test(prev)) {
+          qx = 2 * x - qx;
+          qy = 2 * y - qy;
+        } else {
+          qx = x;
+          qy = y;
+        }
+        C(
+          x + (2 / 3) * (qx - x),
+          y + (2 / 3) * (qy - y),
+          a[0] + (2 / 3) * (qx - a[0]),
+          a[1] + (2 / 3) * (qy - a[1]),
+          a[0],
+          a[1],
+        );
+        x = a[0];
+        y = a[1];
+        break;
+      }
+      case 'A': {
+        const rx = n(),
+          ry = n(),
+          ph = n(),
+          fa = n(),
+          fs = n();
+        let ex = n(),
+          ey = n();
+        if (rel) {
+          ex += x;
+          ey += y;
+        }
+        arcToC(x, y, rx, ry, ph, fa, fs, ex, ey).forEach((c) => C(...c));
+        x = ex;
+        y = ey;
+        break;
+      }
+      case 'Z':
+        o.push('h');
+        x = sx;
+        y = sy;
+        if (i < t.length && !/[a-zA-Z]/.test(t[i])) i++;
+        break;
+      default:
+        i++;
+    }
+    prev = U;
+  }
+  return o.join('\n');
+}
+const hexRgb = (h) => {
+  const v = parseInt(String(h).slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+};
+const rgb = (h) => {
+  const v = parseInt(h.slice(1), 16);
+  return `${f3(((v >> 16) & 255) / 255)} ${f3(((v >> 8) & 255) / 255)} ${f3((v & 255) / 255)}`;
+};
+class PdfCtx {
+  constructor() {
+    this.isPdf = true;
+    this.ops = [];
+    this.fillStyle = '#000';
+    this.fonts = new Set();
+    this.images = [];
+    this.imgKey = new Map();
+    this.alphas = new Set();
+    this.grads = [];
+    this._m = document.createElement('canvas').getContext('2d');
+    this.fontStr = '10px Ubuntu';
+    this.textBaseline = 'alphabetic';
+    this.direction = 'ltr';
+    this.textAlign = 'start';
+  }
+  set font(f) {
+    this.fontStr = f;
+    this._m.font = f;
+  }
+  get font() {
+    return this.fontStr;
+  }
+  measureText(t) {
+    return this._m.measureText(t);
+  }
+  save() {
+    this.ops.push('q');
+  }
+  restore() {
+    this.ops.push('Q');
+  }
+  translate(x, y) {
+    this.ops.push(`1 0 0 1 ${f3(x)} ${f3(y)} cm`);
+  }
+  scale(a, b) {
+    this.ops.push(`${f3(a)} 0 0 ${f3(b)} 0 0 cm`);
+  }
+  setTransform() {}
+  fillRect(x, y, w, h) {
+    this.ops.push(`${rgb(this.fillStyle)} rg ${f3(x)} ${f3(y)} ${f3(w)} ${f3(h)} re f`);
+  }
+  fillD(d) {
+    this.ops.push(`${rgb(this.fillStyle)} rg`, pathOps(d), 'f');
+  }
+  clipD(d) {
+    this.ops.push(pathOps(d), 'W n');
+  }
+  bands(y0, y1, low, stops) {
+    const k = 'G' + (this.grads.length + 1);
+    this.grads.push({ k, y0, y1, low, stops });
+    this.ops.push(`q /${k} gs ${rgb('#29123D')} rg 0 ${f3(y0)} 1080 ${f3(y1 - y0)} re f Q`);
+  }
+  drawImage(im, x, y, w, h) {
+    let k = this.imgKey.get(im);
+    if (!k) {
+      k = 'Im' + (this.images.length + 1);
+      this.imgKey.set(im, k);
+      this.images.push({ k, im });
+    }
+    this.ops.push(`q ${f3(w)} 0 0 ${f3(-h)} ${f3(x)} ${f3(y + h)} cm /${k} Do Q`);
+  }
+  maskImage(ic, x, y, w, h, color) {
+    const k = 'Ms' + (this.images.length + 1);
+    this.images.push({ k, mask: ic.mask });
+    this.ops.push(`q ${rgb(color)} rg ${f3(w)} 0 0 ${f3(-h)} ${f3(x)} ${f3(y + h)} cm /${k} Do Q`);
+  }
+  /* text the embedded Latin fonts can't write (Greek, Cyrillic, Polish, Turkish, Arabic, Hebrew …): drawn by the browser at high resolution and placed as a smooth image */
+  rasterText(t, x, y) {
+    const R = EXPORT.pdfTextResolution,
+      g0 = this._m;
+    g0.direction = this.direction;
+    g0.textAlign = 'left';
+    const mt = g0.measureText(t),
+      pad = 4;
+    const l = Math.ceil(mt.actualBoundingBoxLeft) + pad,
+      r = Math.ceil(mt.actualBoundingBoxRight) + pad,
+      a = Math.ceil(mt.actualBoundingBoxAscent) + pad,
+      dd = Math.ceil(mt.actualBoundingBoxDescent) + pad;
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, (l + r) * R);
+    c.height = Math.max(1, (a + dd) * R);
+    const g = c.getContext('2d');
+    g.scale(R, R);
+    g.font = this.fontStr;
+    g.direction = this.direction;
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#000';
+    g.fillText(t, l, a);
+    g0.direction = 'ltr';
+    g0.textAlign = 'start';
+    const k = 'Tx' + (this.images.length + 1);
+    this.images.push({ k, alpha: c, color: this.fillStyle });
+    this.ops.push(`q ${f3(l + r)} 0 0 ${f3(-(a + dd))} ${f3(x - l)} ${f3(y + dd)} cm /${k} Do Q`);
+  }
+  fillText(t, x, y) {
+    const m = /^(italic )?(\d+) ([\d.]+)px (\w+)/.exec(this.fontStr);
+    if (!m) return;
+    const it = !!m[1],
+      w = +m[2],
+      size = +m[3],
+      fam = m[4];
+    if ([...t].some((ch) => winCode(ch.codePointAt(0)) === 63 && ch !== '?')) return this.rasterText(t, x, y);
+    const fk = fam === 'Inter' ? 'inter' : it ? 'u400i' : w >= 700 ? 'u700' : 'u400';
+    this.fonts.add(fk);
+    const met = TTF[fk];
+    /* place every glyph where the canvas puts it (keeps kerning) */
+    let hex = '',
+      arr = [],
+      prevPos = 0;
+    const chars = [...t];
+    chars.forEach((ch, i) => {
+      const code = winCode(ch.codePointAt(0)),
+        u = code >= 128 && code < 160 ? WIN_U[code] : code,
+        pdfAdv = met.width(u);
+      const pos = this._m.measureText(chars.slice(0, i + 1).join('')).width,
+        cAdv = pos - prevPos;
+      prevPos = pos;
+      arr.push(`<${code.toString(16).padStart(2, '0')}>`);
+      const adj = Math.round((pdfAdv - (cAdv * 1000) / size) * 10) / 10;
+      if (Math.abs(adj) > 0.05 && i < chars.length - 1) arr.push(adj);
+    });
+    this.ops.push(
+      `BT /${fk} ${f3(size)} Tf ${rgb(this.fillStyle)} rg 1 0 0 -1 ${f3(x)} ${f3(y)} Tm [${arr.join(' ')}] TJ ET`,
+    );
+  }
+}
+let TTF = null;
+async function deflate(bytes) {
+  if (typeof CompressionStream === 'undefined') return null;
+  const cs = new CompressionStream('deflate');
+  const w = cs.writable.getWriter();
+  w.write(bytes);
+  w.close();
+  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+}
+async function buildPdf(d, idxs = null) {
+  if (!TTF) {
+    const t = {};
+    for (const k in PDF_FONTS) {
+      const by = new Uint8Array(await (await fetch(PATHS.pdfFonts[k])).arrayBuffer());
+      t[k] = { ...parseTTF(by), bytes: by };
+    }
+    TTF = t;
+  }
+  const F = FMT[d.fmt],
+    mmPt = 72 / 25.4,
+    wPt = d.fmt === 'dina' ? DIN_SIZES[UI.din] * mmPt : d.fmt === 'dinl' ? 99 * mmPt : 1080 * 0.75,
+    s = wPt / 1080,
+    hPt = F.h * s;
+  const P = paginate(d),
+    list = idxs || P.pages.map((_, i) => i),
+    ctx = new PdfCtx(),
+    contents = [];
+  for (const i of list) {
+    ctx.ops = [`${f3(s)} 0 0 ${f3(-s)} 0 ${f3(hPt)} cm`];
+    renderPage(ctx, d, i, P.pages[i].blocks);
+    contents.push(ctx.ops.join('\n'));
+  }
+  const enc = new TextEncoder(),
+    chunks = [],
+    offs = [];
+  let len = 0;
+  const put = (x) => {
+    const b = typeof x === 'string' ? enc.encode(x) : x;
+    chunks.push(b);
+    len += b.length;
+  };
+  const objs = [];
+  const obj = () => objs.push(null);
+  const set = (n, dict, stream) => {
+    objs[n - 1] = { dict, stream };
+  };
+  const stream = async (n, dict, bytes, compress = true) => {
+    let data = bytes,
+      extra = '';
+    if (compress) {
+      const z = await deflate(bytes);
+      if (z) {
+        data = z;
+        extra = ' /Filter /FlateDecode';
+      }
+    }
+    set(n, `<< ${dict} /Length ${data.length}${extra} >>`, data);
+  };
+  const cat = obj(),
+    pages = obj(),
+    res = obj(),
+    kids = [];
+  for (const c of contents) {
+    const pg = obj(),
+      content = obj();
+    kids.push(pg);
+    set(
+      pg,
+      `<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${f3(wPt)} ${f3(hPt)}] /Resources ${res} 0 R /Contents ${content} 0 R >>`,
+    );
+    await stream(content, '', enc.encode(c));
+  }
+  set(cat, `<< /Type /Catalog /Pages ${pages} 0 R >>`);
+  set(pages, `<< /Type /Pages /Kids [${kids.map((k) => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
+  const fontRefs = [];
+  for (const fk of ctx.fonts) {
+    const t = TTF[fk],
+      [name] = PDF_FONTS[fk],
+      fo = obj(),
+      fd = obj(),
+      ff = obj();
+    const widths = [];
+    for (let c = 32; c < 256; c++) widths.push(t.width(c >= 128 && c < 160 ? WIN_U[c] || 63 : c));
+    set(
+      fo,
+      `<< /Type /Font /Subtype /TrueType /BaseFont /${name} /FirstChar 32 /LastChar 255 /Widths [${widths.join(' ')}] /Encoding /WinAnsiEncoding /FontDescriptor ${fd} 0 R >>`,
+    );
+    set(
+      fd,
+      `<< /Type /FontDescriptor /FontName /${name} /Flags ${32 + (t.ital ? 64 : 0)} /FontBBox [${t.bbox.join(' ')}] /ItalicAngle ${t.ital} /Ascent ${t.asc} /Descent ${t.desc} /CapHeight ${t.cap} /StemV 80 /FontFile2 ${ff} 0 R >>`,
+    );
+    await stream(ff, `/Length1 ${t.bytes.length}`, t.bytes);
+    fontRefs.push(`/${fk} ${fo} 0 R`);
+  }
+  const imgRefs = [];
+  for (const im of ctx.images) {
+    const n = obj();
+    if (im.alpha) {
+      const c = im.alpha,
+        px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data,
+        N = c.width * c.height,
+        al = new Uint8Array(N),
+        col = new Uint8Array(N * 3),
+        [cr, cg, cb] = hexRgb(im.color);
+      for (let i = 0; i < N; i++) {
+        al[i] = px[i * 4 + 3];
+        col[i * 3] = cr;
+        col[i * 3 + 1] = cg;
+        col[i * 3 + 2] = cb;
+      }
+      const sm = obj();
+      await stream(
+        sm,
+        `/Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceGray /BitsPerComponent 8`,
+        al,
+      );
+      await stream(
+        n,
+        `/Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${sm} 0 R`,
+        col,
+      );
+    } else if (im.mask) {
+      const m = im.mask,
+        g = m.getContext('2d').getImageData(0, 0, m.width, m.height).data,
+        rb = Math.ceil(m.width / 8),
+        bits = new Uint8Array(rb * m.height);
+      for (let y = 0; y < m.height; y++)
+        for (let x = 0; x < m.width; x++)
+          if (g[(y * m.width + x) * 4 + 3] > 127) bits[y * rb + (x >> 3)] |= 128 >> (x & 7);
+      await stream(
+        n,
+        `/Type /XObject /Subtype /Image /Width ${m.width} /Height ${m.height} /ImageMask true /BitsPerComponent 1 /Decode [1 0]`,
+        bits,
+      );
+    } else {
+      const el = im.im,
+        c = document.createElement('canvas');
+      c.width = el.naturalWidth;
+      c.height = el.naturalHeight;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(el, 0, 0);
+      const jpg = b64(c.toDataURL('image/jpeg', 0.9).split(',')[1]);
+      await stream(
+        n,
+        `/Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,
+        jpg,
+        false,
+      );
+    }
+    imgRefs.push(`/${im.k} ${n} 0 R`);
+  }
+  const gsRefs = [];
+  for (const a of ctx.alphas) {
+    const n = obj();
+    set(n, `<< /Type /ExtGState /ca ${a / 100} >>`);
+    gsRefs.push(`/A${a} ${n} 0 R`);
+  }
+  /* smooth photo overlay: a luminosity soft mask with an axial shading (real PDF gradient, no banding) */
+  for (const g of ctx.grads) {
+    const sh = obj(),
+      fm = obj(),
+      gs = obj(),
+      st = g.stops,
+      fns = [];
+    for (let i = 1; i < st.length; i++)
+      fns.push(`<< /FunctionType 2 /Domain [0 1] /C0 [${st[i - 1][1]}] /C1 [${st[i][1]}] /N 1 >>`);
+    set(
+      sh,
+      `<< /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 ${f3(g.low ? g.y0 : g.y1)} 0 ${f3(g.low ? g.y1 : g.y0)}] /Extend [true true] /Function << /FunctionType 3 /Domain [0 1] /Functions [${fns.join(' ')}] /Bounds [${st
+        .slice(1, -1)
+        .map((x) => x[0])
+        .join(' ')}] /Encode [${fns.map(() => '0 1').join(' ')}] >> >>`,
+    );
+    await stream(
+      fm,
+      `/Type /XObject /Subtype /Form /BBox [0 ${f3(g.y0)} 1080 ${f3(g.y1)}] /Group << /Type /Group /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /Sh ${sh} 0 R >> >>`,
+      enc.encode('/Sh sh'),
+    );
+    set(gs, `<< /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G ${fm} 0 R >> >>`);
+    gsRefs.push(`/${g.k} ${gs} 0 R`);
+  }
+  set(
+    res,
+    `<< /Font << ${fontRefs.join(' ')} >> /XObject << ${imgRefs.join(' ')} >> /ExtGState << ${gsRefs.join(' ')} >> >>`,
+  );
+  put('%PDF-1.4\n');
+  put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  objs.forEach((o, i) => {
+    offs[i] = len;
+    put(`${i + 1} 0 obj\n${o.dict}\n`);
+    if (o.stream) {
+      put('stream\n');
+      put(o.stream);
+      put('\nendstream\n');
+    }
+    put('endobj\n');
+  });
+  const xref = len;
+  put(
+    `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` +
+      offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join(''),
+  );
+  put(`trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}

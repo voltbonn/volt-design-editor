@@ -1,0 +1,429 @@
+/* ================= the canvas on screen: zoom, pan, guides, hover ================= */
+const cv = document.getElementById('cv'),
+  cx = cv.getContext('2d'),
+  ov = document.getElementById('ov'),
+  ox = ov.getContext('2d');
+const viewEl = document.getElementById('view'),
+  stage = document.getElementById('stage'),
+  hov = document.getElementById('hov');
+const VIEW = { z: 0.5, tx: 0, ty: 0, res: 1, W: 1080, H: 1440, ready: false };
+let TREE_SIG = '';
+const sigOf = (P) => P.pages.map((p) => p.blocks.map((b) => b.id).join(',')).join('|');
+function newRec() {
+  return {
+    boxes: [],
+    gaps: [],
+    ox: 0,
+    oy: 0,
+    box(x, y, w, h, k, id, name) {
+      this.boxes.push([x + this.ox, y + this.oy, w, h, k, id, name]);
+    },
+    gap(x, y, w, h, dir) {
+      this.gaps.push([x + this.ox, y + this.oy, w, h, dir]);
+    },
+  };
+}
+function draw() {
+  const P = (LAST = paginate(D)),
+    n = P.pages.length,
+    [W, H] = worldSize(D, n);
+  const changed = W !== VIEW.W || H !== VIEW.H;
+  VIEW.W = W;
+  VIEW.H = H;
+  const dpr = devicePixelRatio || 1,
+    res = Math.max(0.25, Math.min(VIEW.z * dpr, Math.sqrt(14e6 / (W * H)), 3));
+  VIEW.res = res;
+  const bw = Math.round(W * res),
+    bh = Math.round(H * res);
+  for (const c of [cv, ov]) {
+    if (c.width !== bw || c.height !== bh) {
+      c.width = bw;
+      c.height = bh;
+    }
+    c.style.width = W + 'px';
+    c.style.height = H + 'px';
+  }
+  cx.clearRect(0, 0, bw, bh);
+  const rec = newRec();
+  const over = renderWorld(cx, D, P, res, PAGE_GAP, rec);
+  VIEW.rec = rec;
+  const bad = over.map((o, i) => [o, i]).filter(([o]) => o > 0.5);
+  document.getElementById('warn').classList.toggle('on', bad.length > 0);
+  document.getElementById('warnText').textContent =
+    bad
+      .map(([o, i]) => `${n > 1 ? `Page ${i + 1}: ` : ''}the content is ${Math.round(o)}px taller than the page.`)
+      .join(' ') + (bad.length ? ' Remove a block or use a smaller size.' : '');
+  drawGuides(rec, P);
+  if (changed && VIEW.ready) (clampView(), applyView());
+  const s = sigOf(P);
+  if (s !== TREE_SIG) {
+    const first = !TREE_SIG;
+    TREE_SIG = s;
+    if (!first && !RENDERING) refreshTree();
+  }
+}
+function pill(ctx, x, y, t, bg = '#FF2BD6') {
+  ctx.font = '700 24px Ubuntu';
+  const w = ctx.measureText(t).width + 16;
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - 16, w, 32, 16);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(t, x, y + 1);
+  ctx.textAlign = 'left';
+}
+function drawGuides(rec, P) {
+  const F = FMT[D.fmt],
+    H = F.h,
+    g = ox;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, ov.width, ov.height);
+  if (!UI.guides) return;
+  g.setTransform(VIEW.res, 0, 0, VIEW.res, 0, 0);
+  P.pages.forEach((p, i) => {
+    const [x0, y0] = origin(D, i);
+    g.save();
+    g.translate(x0, y0);
+    /* padding (red like the Figma grid) */
+    g.fillStyle = 'rgba(230,62,18,.22)';
+    g.fillRect(0, 0, 1080, F.pad);
+    g.fillRect(0, H - F.pad, 1080, F.pad);
+    g.fillRect(0, F.pad, 80, H - 2 * F.pad);
+    g.fillRect(1000, F.pad, 80, H - 2 * F.pad);
+    /* 4 columns of 200px with 40px gaps, rows of 90px with 20px gaps */
+    g.fillStyle = 'rgba(130,208,244,.22)';
+    for (let x = 280; x < 1000; x += 240) g.fillRect(x, F.pad, 40, H - 2 * F.pad);
+    for (let y = F.pad + 90; y < H - F.pad; y += 110) g.fillRect(80, y, 920, 20);
+    pill(g, 540, F.pad / 2, String(F.pad), '#E63E12');
+    pill(g, 540, H - F.pad / 2, String(F.pad), '#E63E12');
+    pill(g, 40, H / 2, '80', '#E63E12');
+    pill(g, 1040, H / 2, '80', '#E63E12');
+    if (D.fmt === 'reel') {
+      g.setLineDash([14, 10]);
+      g.strokeStyle = '#fff';
+      g.lineWidth = 3;
+      [240, 1680].forEach((y) => {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(1080, y);
+        g.stroke();
+      });
+      g.setLineDash([]);
+      pill(g, 960, 262, '3:4 crop', '#29123D');
+      pill(g, 960, 1658, '3:4 crop', '#29123D');
+      pill(g, 40, 1920 - 62, '125', '#E63E12');
+    }
+    /* a light dashed line around every page */
+    g.setLineDash([18, 12]);
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(41,18,61,.45)';
+    g.strokeRect(1.5, 1.5, 1077, H - 3);
+    g.setLineDash([]);
+    if (P.pages.length > 1) pill(g, 1080 - 70, F.pad / 2, `Page ${i + 1}`, '#29123D');
+    g.restore();
+  });
+  /* blocks and gaps */
+  for (const [x, y, w, h, k] of rec.boxes) {
+    g.lineWidth = k === 'group' ? 2 : 3;
+    g.setLineDash(k === 'group' ? [10, 8] : []);
+    g.strokeStyle = k === 'logo' ? '#00B8FF' : '#FF2BD6';
+    g.strokeRect(x, y, w, h);
+  }
+  g.setLineDash([]);
+  for (const [x, y, w, h, dir] of rec.gaps) {
+    g.fillStyle = 'rgba(255,43,214,.18)';
+    g.fillRect(x, y, w, h);
+    pill(
+      g,
+      x + w / 2,
+      y + h / 2,
+      dir === 'flex' ? `${Math.round(h)} · flexible, min 80` : String(Math.round(dir === 'h' ? w : h)),
+    );
+  }
+}
+redraw = () => {
+  if (!VIEW.ready) return;
+  draw();
+  if (!D.root.children.length) drawThumbs();
+};
+
+/* zoom and pan, like a map: scroll moves, pinch (or ctrl + scroll) zooms. One page always stays in view. */
+const ZB = ZOOM_BAR_SPACE;
+function area() {
+  return { w: viewEl.clientWidth, h: viewEl.clientHeight };
+}
+function fitZ(kind) {
+  const a = area(),
+    H = FMT[D.fmt].h,
+    w = a.w - 48,
+    h = a.h - ZB - 32;
+  return kind === 'page' ? Math.min(w / 1080, h / H) : Math.min(w / VIEW.W, h / VIEW.H);
+}
+function zRange() {
+  const p = fitZ('page'),
+    all = fitZ('all');
+  return [Math.min(p, all) * 0.5, p * 2.2];
+}
+function clampView() {
+  const a = area(),
+    z = VIEW.z,
+    H = FMT[D.fmt].h,
+    mx = Math.min(1080 * z, a.w) * 0.98,
+    my = Math.min(H * z, a.h - ZB) * 0.98;
+  VIEW.tx = Math.min(a.w - mx, Math.max(mx - VIEW.W * z, VIEW.tx));
+  VIEW.ty = Math.min(a.h - ZB - my, Math.max(my - VIEW.H * z, VIEW.ty));
+}
+let resTimer = 0;
+function applyView() {
+  stage.style.transform = `translate(${VIEW.tx}px,${VIEW.ty}px) scale(${VIEW.z})`;
+  updateZoomUI();
+  hideHover();
+  clearTimeout(resTimer);
+  resTimer = setTimeout(() => {
+    const dpr = devicePixelRatio || 1,
+      want = Math.max(0.25, Math.min(VIEW.z * dpr, Math.sqrt(14e6 / (VIEW.W * VIEW.H)), 3));
+    if (Math.abs(want - VIEW.res) / VIEW.res > 0.12) draw();
+  }, 140);
+}
+function zoomTo(z, sx, sy) {
+  const [lo, hi] = zRange();
+  z = Math.max(lo, Math.min(hi, z));
+  const a = area();
+  if (sx == null) {
+    sx = a.w / 2;
+    sy = (a.h - ZB) / 2;
+  }
+  VIEW.tx = sx - ((sx - VIEW.tx) * z) / VIEW.z;
+  VIEW.ty = sy - ((sy - VIEW.ty) * z) / VIEW.z;
+  VIEW.z = z;
+  clampView();
+  applyView();
+}
+function fitView(kind) {
+  const a = area(),
+    H = FMT[D.fmt].h;
+  if (!kind) {
+    const all = fitZ('all'),
+      p = fitZ('page');
+    kind = all >= p * 0.55 ? 'all' : 'page';
+  }
+  const z = fitZ(kind);
+  VIEW.z = z;
+  if (kind === 'all') {
+    VIEW.tx = (a.w - VIEW.W * z) / 2;
+    VIEW.ty = (a.h - ZB - VIEW.H * z) / 2;
+  } else {
+    VIEW.tx = vertical(D) ? (a.w - 1080 * z) / 2 : 24;
+    VIEW.ty = vertical(D) ? 16 : (a.h - ZB - H * z) / 2;
+    if (LAST.pages.length === 1) VIEW.tx = (a.w - 1080 * z) / 2;
+  }
+  clampView();
+  applyView();
+  draw();
+}
+/* zoom slider with snap marks */
+const zoomIn = document.getElementById('zoom');
+const z2v = (z) => {
+    const [lo, hi] = zRange();
+    return (1000 * Math.log(z / lo)) / Math.log(hi / lo);
+  },
+  v2z = (v) => {
+    const [lo, hi] = zRange();
+    return lo * Math.pow(hi / lo, v / 1000);
+  };
+function marks() {
+  const [lo] = zRange(),
+    p = fitZ('page'),
+    all = fitZ('all'),
+    m = [
+      ['Tiny', lo * 1.15],
+      ['Page', p],
+      ['Large', p * 1.8],
+    ];
+  if (Math.abs(all - p) / p > 0.08) m.push(['All', all]);
+  return m.sort((a, b) => a[1] - b[1]);
+}
+function updateZoomUI() {
+  if (!zoomIn) return;
+  zoomIn.value = Math.round(z2v(VIEW.z));
+  document.getElementById('zpct').textContent = Math.round((VIEW.z * 100 * 1080) / 1080) + '%';
+  document.getElementById('zmarks').innerHTML = marks()
+    .map(([l, z]) => `<button data-zm="${z}" style="left:${z2v(z) / 10}%">${l}</button>`)
+    .join('');
+}
+zoomIn.addEventListener('input', () => {
+  let v = +zoomIn.value;
+  for (const [, z] of marks()) {
+    const mv = z2v(z);
+    if (Math.abs(mv - v) < 28) {
+      v = mv;
+      break;
+    }
+  }
+  zoomTo(v2z(v));
+});
+document.getElementById('zbar').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.zm) zoomTo(+b.dataset.zm);
+  else if (b.id === 'zin') zoomTo(VIEW.z * 1.25);
+  else if (b.id === 'zout') zoomTo(VIEW.z / 1.25);
+  else if (b.id === 'zfit') fitView();
+});
+viewEl.addEventListener(
+  'wheel',
+  (e) => {
+    if (e.target.closest('.zbar')) return;
+    e.preventDefault();
+    const r = viewEl.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) {
+      zoomTo(VIEW.z * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.01)), e.clientX - r.left, e.clientY - r.top);
+    } else {
+      const k = e.deltaMode ? 40 : 1;
+      let dx = e.deltaX * k,
+        dy = e.deltaY * k;
+      if (e.shiftKey && !dx) {
+        dx = dy;
+        dy = 0;
+      }
+      VIEW.tx -= dx;
+      VIEW.ty -= dy;
+      clampView();
+      applyView();
+    }
+  },
+  { passive: false },
+);
+let gz = null;
+viewEl.addEventListener('gesturestart', (e) => {
+  e.preventDefault();
+  gz = VIEW.z;
+});
+viewEl.addEventListener('gesturechange', (e) => {
+  e.preventDefault();
+  const r = viewEl.getBoundingClientRect();
+  zoomTo(gz * e.scale, e.clientX - r.left, e.clientY - r.top);
+});
+/* drag to pan (mouse or one finger), two fingers to pinch, a click selects the layer */
+const PTR = new Map();
+let drag0 = null,
+  pinch = null;
+viewEl.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.zbar')) return;
+  PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try {
+    viewEl.setPointerCapture(e.pointerId);
+  } catch (_) {}
+  if (PTR.size === 2) {
+    const [a, b] = [...PTR.values()];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: VIEW.z };
+    drag0 = null;
+  } else drag0 = { x: e.clientX, y: e.clientY, tx: VIEW.tx, ty: VIEW.ty, moved: false };
+});
+viewEl.addEventListener('pointermove', (e) => {
+  const r = viewEl.getBoundingClientRect();
+  if (PTR.has(e.pointerId)) PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && PTR.size === 2) {
+    const [a, b] = [...PTR.values()];
+    zoomTo((pinch.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    return;
+  }
+  if (drag0 && PTR.has(e.pointerId)) {
+    const dx = e.clientX - drag0.x,
+      dy = e.clientY - drag0.y;
+    if (!drag0.moved && Math.hypot(dx, dy) > 4) {
+      drag0.moved = true;
+      viewEl.classList.add('panning');
+    }
+    if (drag0.moved) {
+      VIEW.tx = drag0.tx + dx;
+      VIEW.ty = drag0.ty + dy;
+      clampView();
+      applyView();
+    }
+    return;
+  }
+  if (e.pointerType === 'mouse' && !e.target.closest('.zbar')) hoverAt(e.clientX - r.left, e.clientY - r.top);
+});
+const endPtr = (e) => {
+  const r = viewEl.getBoundingClientRect(),
+    was = drag0;
+  PTR.delete(e.pointerId);
+  if (PTR.size < 2) pinch = null;
+  viewEl.classList.remove('panning');
+  if (was && !was.moved && e.type === 'pointerup' && PTR.size === 0) {
+    const h = hitAt(e.clientX - r.left, e.clientY - r.top);
+    if (h) jumpTo(h);
+  }
+  drag0 = null;
+};
+viewEl.addEventListener('pointerup', endPtr);
+viewEl.addEventListener('pointercancel', endPtr);
+viewEl.addEventListener('pointerleave', (e) => {
+  if (e.pointerType === 'mouse') hideHover();
+});
+/* hover: outline the block under the mouse; click: show it in the layers list */
+function hitAt(sx, sy) {
+  if (!VIEW.rec) return null;
+  const x = (sx - VIEW.tx) / VIEW.z,
+    y = (sy - VIEW.ty) / VIEW.z;
+  let best = null,
+    ba = 1e18;
+  for (const b of VIEW.rec.boxes) {
+    const [bx, by, bw, bh, , id] = b;
+    if (!id || x < bx || y < by || x > bx + bw || y > by + bh) continue;
+    const a = bw * bh;
+    if (a < ba) {
+      ba = a;
+      best = b;
+    }
+  }
+  if (best) return { box: best, id: best[5], name: best[6] };
+  const H = FMT[D.fmt].h;
+  for (let i = 0; i < (LAST ? LAST.pages.length : 0); i++) {
+    const [ox0, oy0] = origin(D, i);
+    if (x >= ox0 && x <= ox0 + 1080 && y >= oy0 && y <= oy0 + H) return { id: 'page:' + i, page: i };
+  }
+  return null;
+}
+function hoverAt(sx, sy) {
+  const h = hitAt(sx, sy);
+  if (!h || !h.box) {
+    hideHover();
+    viewEl.style.cursor = h ? 'pointer' : '';
+    return;
+  }
+  const [x, y, w, hh] = h.box;
+  hov.style.cssText = `display:block;left:${VIEW.tx + x * VIEW.z}px;top:${VIEW.ty + y * VIEW.z}px;width:${w * VIEW.z}px;height:${hh * VIEW.z}px`;
+  hov.firstElementChild.textContent = h.name || '';
+  viewEl.style.cursor = 'pointer';
+}
+function hideHover() {
+  hov.style.display = 'none';
+}
+function jumpTo(h) {
+  let el;
+  if (h.id.startsWith('page:')) el = document.querySelector(`.phead[data-page="${h.id.slice(5)}"]`);
+  else {
+    const n = document.querySelector(`[data-node="${h.id}"]`);
+    el = n && (n.querySelector(':scope>.card,:scope>.shd') || n);
+  }
+  if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+let lastSize = '';
+new ResizeObserver(() => {
+  const k = viewEl.clientWidth + 'x' + viewEl.clientHeight;
+  if (k === lastSize) return;
+  lastSize = k;
+  if (VIEW.ready) {
+    clampView();
+    applyView();
+  }
+}).observe(viewEl);

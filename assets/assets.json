@@ -1,0 +1,414 @@
+{
+ "icons": [
+  {
+   "id": "quote",
+   "label": "Quote",
+   "file": "icons/quote.svg"
+  },
+  {
+   "id": "love",
+   "label": "Love",
+   "file": "icons/love.svg"
+  },
+  {
+   "id": "speech",
+   "label": "Speech",
+   "file": "icons/speech.svg"
+  },
+  {
+   "id": "vote-for",
+   "label": "Vote for",
+   "file": "icons/vote-for.svg"
+  },
+  {
+   "id": "vote-against",
+   "label": "Vote against",
+   "file": "icons/vote-against.svg"
+  },
+  {
+   "id": "elections",
+   "label": "Elections",
+   "file": "icons/elections.svg"
+  },
+  {
+   "id": "power",
+   "label": "Power",
+   "file": "icons/power.svg"
+  },
+  {
+   "id": "people",
+   "label": "People",
+   "file": "icons/people.svg"
+  },
+  {
+   "id": "event",
+   "label": "Event",
+   "file": "icons/event.svg"
+  },
+  {
+   "id": "location",
+   "label": "Location",
+   "file": "icons/location.svg"
+  },
+  {
+   "id": "next-page",
+   "label": "Next page",
+   "file": "icons/next-page.svg"
+  },
+  {
+   "id": "list-bullet-point",
+   "label": "Bullet point",
+   "file": "icons/list-bullet-point.svg"
+  },
+  {
+   "id": "success",
+   "label": "Success",
+   "file": "icons/success.svg"
+  },
+  {
+   "id": "nature",
+   "label": "Nature",
+   "file": "icons/nature.svg"
+  },
+  {
+   "id": "health",
+   "label": "Health",
+   "file": "icons/health.svg"
+  },
+  {
+   "id": "summer",
+   "label": "Ice cream / summer",
+   "file": "icons/summer.svg"
+  },
+  {
+   "id": "food",
+   "label": "Food",
+   "file": "icons/food.svg"
+  },
+  {
+   "id": "train",
+   "label": "Train / public transport",
+   "file": "icons/train.svg"
+  },
+  {
+   "id": "bike",
+   "label": "Bike",
+   "file": "icons/bike.svg"
+  },
+  {
+   "id": "accessibility-sitting",
+   "label": "Accessibility (sitting)",
+   "file": "icons/accessibility-sitting.svg"
+  },
+  {
+   "id": "education",
+   "label": "Education",
+   "file": "icons/education.svg"
+  },
+  {
+   "id": "accessibility-walking",
+   "label": "Accessibility (walking)",
+   "file": "icons/accessibility-walking.svg"
+  },
+  {
+   "id": "circle-economy",
+   "label": "Circle economy",
+   "file": "icons/circle-economy.svg"
+  }
+ ],
+ "multicolor": [
+  {
+   "id": "calendar",
+   "icon": "event",
+   "file": "icons-multicolor/calendar.svg"
+  },
+  {
+   "id": "people",
+   "icon": "people",
+   "file": "icons-multicolor/people.svg"
+  },
+  {
+   "id": "vote",
+   "icon": "elections",
+   "file": "icons-multicolor/vote.svg"
+  },
+  {
+   "id": "pride-heart",
+   "icon": "love",
+   "file": "icons-multicolor/pride-heart.svg",
+   "name": "Rainbow",
+   "fixedColors": true
+  },
+  {
+   "id": "news",
+   "icon": "news",
+   "file": "icons-multicolor/news.svg",
+   "label": "News",
+   "multicolorOnly": true
+  }
+ ],
+ "logos": [
+  {
+   "script": "Cyrl",
+   "width": 80,
+   "file": "logos/volt-Cyrl-80.svg"
+  },
+  {
+   "script": "Cyrl",
+   "width": 200,
+   "file": "logos/volt-Cyrl-200.svg"
+  },
+  {
+   "script": "Cyrl",
+   "width": 920,
+   "file": "logos/volt-Cyrl-920.svg"
+  },
+  {
+   "script": "Grek",
+   "width": 80,
+   "file": "logos/volt-Grek-80.svg"
+  },
+  {
+   "script": "Grek",
+   "width": 200,
+   "file": "logos/volt-Grek-200.svg"
+  },
+  {
+   "script": "Grek",
+   "width": 920,
+   "file": "logos/volt-Grek-920.svg"
+  },
+  {
+   "script": "Latn",
+   "width": 80,
+   "file": "logos/volt-Latn-80.svg"
+  },
+  {
+   "script": "Latn",
+   "width": 200,
+   "file": "logos/volt-Latn-200.svg"
+  },
+  {
+   "script": "Latn",
+   "width": 920,
+   "file": "logos/volt-Latn-920.svg"
+  }
+ ],
+ "claims": [
+  {
+   "lang": "sq",
+   "name": "Albanian",
+   "file": "claims/sq.svg"
+  },
+  {
+   "lang": "ar",
+   "name": "Arabic",
+   "file": "claims/ar.svg"
+  },
+  {
+   "lang": "hy",
+   "name": "Armenian",
+   "file": "claims/hy.svg"
+  },
+  {
+   "lang": "az",
+   "name": "Azerbaijani",
+   "file": "claims/az.svg"
+  },
+  {
+   "lang": "eu",
+   "name": "Basque",
+   "file": "claims/eu.svg"
+  },
+  {
+   "lang": "be",
+   "name": "Belarusian",
+   "file": "claims/be.svg"
+  },
+  {
+   "lang": "nb",
+   "name": "Bokmål",
+   "file": "claims/nb.svg"
+  },
+  {
+   "lang": "br",
+   "name": "Breton",
+   "file": "claims/br.svg"
+  },
+  {
+   "lang": "bg",
+   "name": "Bulgarian",
+   "file": "claims/bg.svg"
+  },
+  {
+   "lang": "ca",
+   "name": "Catalan",
+   "file": "claims/ca.svg"
+  },
+  {
+   "lang": "cs",
+   "name": "Czech",
+   "file": "claims/cs.svg"
+  },
+  {
+   "lang": "nl",
+   "name": "Dutch",
+   "file": "claims/nl.svg"
+  },
+  {
+   "lang": "en",
+   "name": "English",
+   "file": "claims/en.svg"
+  },
+  {
+   "lang": "et",
+   "name": "Estonian",
+   "file": "claims/et.svg"
+  },
+  {
+   "lang": "fo",
+   "name": "Faroese",
+   "file": "claims/fo.svg"
+  },
+  {
+   "lang": "fi",
+   "name": "Finnish",
+   "file": "claims/fi.svg"
+  },
+  {
+   "lang": "fr",
+   "name": "French",
+   "file": "claims/fr.svg"
+  },
+  {
+   "lang": "ka",
+   "name": "Georgian",
+   "file": "claims/ka.svg"
+  },
+  {
+   "lang": "de",
+   "name": "German",
+   "file": "claims/de.svg"
+  },
+  {
+   "lang": "el",
+   "name": "Greek",
+   "file": "claims/el.svg"
+  },
+  {
+   "lang": "he",
+   "name": "Hebrew",
+   "file": "claims/he.svg"
+  },
+  {
+   "lang": "hu",
+   "name": "Hungarian",
+   "file": "claims/hu.svg"
+  },
+  {
+   "lang": "ga",
+   "name": "Irish",
+   "file": "claims/ga.svg"
+  },
+  {
+   "lang": "it",
+   "name": "Italian",
+   "file": "claims/it.svg"
+  },
+  {
+   "lang": "lv",
+   "name": "Latvian",
+   "file": "claims/lv.svg"
+  },
+  {
+   "lang": "lt",
+   "name": "Lithuanian",
+   "file": "claims/lt.svg"
+  },
+  {
+   "lang": "mk",
+   "name": "Macedonian",
+   "file": "claims/mk.svg"
+  },
+  {
+   "lang": "mt",
+   "name": "Maltese",
+   "file": "claims/mt.svg"
+  },
+  {
+   "lang": "gv",
+   "name": "Manx",
+   "file": "claims/gv.svg"
+  },
+  {
+   "lang": "se",
+   "name": "Northern Sami",
+   "file": "claims/se.svg"
+  },
+  {
+   "lang": "nn",
+   "name": "Norwegian (Nynorsk)",
+   "file": "claims/nn.svg"
+  },
+  {
+   "lang": "pl",
+   "name": "Polish",
+   "file": "claims/pl.svg"
+  },
+  {
+   "lang": "ro",
+   "name": "Romanian",
+   "file": "claims/ro.svg"
+  },
+  {
+   "lang": "ru",
+   "name": "Russian",
+   "file": "claims/ru.svg"
+  },
+  {
+   "lang": "gd",
+   "name": "Scottish Gaelic",
+   "file": "claims/gd.svg"
+  },
+  {
+   "lang": "hbs-Cyrl",
+   "name": "Serbo-Croatian (Cyrillic)",
+   "file": "claims/hbs-Cyrl.svg"
+  },
+  {
+   "lang": "hbs-Latn",
+   "name": "Serbo-Croatian (Latin)",
+   "file": "claims/hbs-Latn.svg"
+  },
+  {
+   "lang": "sk",
+   "name": "Slovak",
+   "file": "claims/sk.svg"
+  },
+  {
+   "lang": "sl",
+   "name": "Slovene",
+   "file": "claims/sl.svg"
+  },
+  {
+   "lang": "sv",
+   "name": "Swedish",
+   "file": "claims/sv.svg"
+  },
+  {
+   "lang": "tr",
+   "name": "Turkish",
+   "file": "claims/tr.svg"
+  },
+  {
+   "lang": "uk",
+   "name": "Ukrainian",
+   "file": "claims/uk.svg"
+  },
+  {
+   "lang": "cy",
+   "name": "Welsh",
+   "file": "claims/cy.svg"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": "volt-design",
+  "version": 1,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.11.30",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Volt Europa Board",
+    "description": "Story, centered with claim"
+  },
+  "document": {
+    "canvas": "instagram-story",
+    "pageCount": 1
+  },
+  "pages": [
+    {
+      "layout": "bottom-center",
+      "background": {
+        "color": "purple",
+        "photo": "builtin:example-photo"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 4
+        },
+        "script": "Latn",
+        "color": "auto"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n111",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "THE NEW VOLT EUROPA BOARD"
+    },
+    {
+      "id": "n112",
+      "type": "claim",
+      "lang": "en",
+      "color": "purple-light"
+    }
+  ],
+  "assets": []
+}

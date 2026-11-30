@@ -1,0 +1,331 @@
+{
+  "format": "volt-design",
+  "version": 1,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.11.30",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Carousel",
+    "description": "4 slides side by side"
+  },
+  "document": {
+    "canvas": "instagram-post",
+    "pageCount": 4
+  },
+  "pages": [
+    {
+      "layout": "top-left",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "none"
+      }
+    },
+    {
+      "layout": "text-top",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "none"
+      }
+    },
+    {
+      "layout": "text-top",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "none"
+      }
+    },
+    {
+      "layout": "top-left",
+      "background": {
+        "color": "purple"
+      },
+      "logo": {
+        "show": "logo",
+        "width": {
+          "columns": 1,
+          "of": 4
+        },
+        "script": "Latn",
+        "color": "auto"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "n37",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "Haushalt, Teilhabe und Klima"
+    },
+    {
+      "id": "n38",
+      "type": "text",
+      "style": "headline-1",
+      "color": "blue",
+      "text": "Das sind die Top-Themen der Ratssitzung"
+    },
+    {
+      "id": "n41",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n39",
+          "type": "icon",
+          "icon": "event",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "multi"
+        },
+        {
+          "id": "n40",
+          "type": "icon",
+          "icon": "next-page",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "white"
+        }
+      ]
+    },
+    {
+      "id": "n42",
+      "type": "page-break"
+    },
+    {
+      "id": "n43",
+      "type": "text",
+      "style": "headline-1",
+      "color": "auto",
+      "text": "Neues Dezernat bei Haushaltssperre?"
+    },
+    {
+      "id": "n44",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "Der Oberbürgermeister möchte die Bonner Verwaltung neu aufstellen und dafür ein **zusätzliches Dezernat für Bauen, Mobilität und Stadtplanung** schaffen."
+    },
+    {
+      "id": "n51",
+      "type": "group",
+      "direction": "column",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n47",
+          "type": "group",
+          "direction": "row",
+          "gap": 40,
+          "children": [
+            {
+              "id": "n45",
+              "type": "icon",
+              "icon": "list-bullet-point",
+              "width": {
+                "px": 30
+              },
+              "color": "white"
+            },
+            {
+              "id": "n46",
+              "type": "text",
+              "style": "subtitle",
+              "color": "auto",
+              "text": "Lorem ipsum dolor sit amet consectetur adipiscing elit."
+            }
+          ]
+        },
+        {
+          "id": "n50",
+          "type": "group",
+          "direction": "row",
+          "gap": 40,
+          "children": [
+            {
+              "id": "n48",
+              "type": "icon",
+              "icon": "list-bullet-point",
+              "width": {
+                "px": 30
+              },
+              "color": "white"
+            },
+            {
+              "id": "n49",
+              "type": "text",
+              "style": "subtitle",
+              "color": "auto",
+              "text": "Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n52",
+      "type": "text",
+      "style": "subtitle",
+      "color": "auto",
+      "text": "Dafür soll eine neue Leitung für acht Jahre gewählt werden. Die Verwaltung erhofft sich dadurch klarere Zuständigkeiten und schnellere Entscheidungen."
+    },
+    {
+      "id": "n53",
+      "type": "page-break"
+    },
+    {
+      "id": "n60",
+      "type": "group",
+      "direction": "column",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n54",
+          "type": "text",
+          "style": "subtitle",
+          "color": "auto",
+          "text": "Der Oberbürgermeister möchte die Bonner Verwaltung neu aufstellen und dafür ein **zusätzliches Dezernat für Bauen, Mobilität und Stadtplanung** schaffen."
+        },
+        {
+          "id": "n59",
+          "type": "group",
+          "direction": "row",
+          "gap": 40,
+          "children": [
+            {
+              "id": "n55",
+              "type": "image",
+              "style": "event",
+              "width": {
+                "columns": 1,
+                "of": 4
+              }
+            },
+            {
+              "id": "n58",
+              "type": "group",
+              "direction": "column",
+              "gap": 40,
+              "children": [
+                {
+                  "id": "n56",
+                  "type": "text",
+                  "style": "headline-1",
+                  "color": "white",
+                  "text": "21.1. 18 Uhr"
+                },
+                {
+                  "id": "n57",
+                  "type": "text",
+                  "style": "subtitle",
+                  "color": "auto",
+                  "text": "**Online Meet & Greet BW**\n_volt.link/meet-voltbw_"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n65",
+      "type": "group",
+      "direction": "column",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n61",
+          "type": "text",
+          "style": "headline-1",
+          "color": "auto",
+          "text": "Unser MEP Damian Boeselager dazu:"
+        },
+        {
+          "id": "n64",
+          "type": "group",
+          "direction": "row",
+          "gap": 40,
+          "children": [
+            {
+              "id": "n62",
+              "type": "icon",
+              "icon": "quote",
+              "width": {
+                "columns": 1,
+                "of": 4
+              },
+              "color": "purple-light"
+            },
+            {
+              "id": "n63",
+              "type": "text",
+              "style": "subtitle",
+              "color": "auto",
+              "text": "_Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia._"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n66",
+      "type": "page-break"
+    },
+    {
+      "id": "n69",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
+      "children": [
+        {
+          "id": "n67",
+          "type": "icon",
+          "icon": "love",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "purple-dark"
+        },
+        {
+          "id": "n68",
+          "type": "icon",
+          "icon": "speech",
+          "width": {
+            "columns": 1,
+            "of": 4
+          },
+          "color": "purple-dark"
+        }
+      ]
+    },
+    {
+      "id": "n70",
+      "type": "text",
+      "style": "title",
+      "color": "auto",
+      "text": "Interesse bekommen?"
+    },
+    {
+      "id": "n71",
+      "type": "text",
+      "style": "headline-1",
+      "color": "purple-light",
+      "text": "Schreib einen Kommentar oder schau dir unser Wahlprogramm an!"
+    }
+  ],
+  "assets": []
+}
