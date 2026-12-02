@@ -39,10 +39,16 @@ button {
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--panel-width));
 }
 .left {
-  padding: 20px clamp(16px, 3vw, 40px);
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
+}
+.left > .bar {
+  padding: 12px clamp(12px, 2vw, 24px);
+}
+.left > .warn {
+  margin: 8px;
 }
 .right {
   background: var(--pl);

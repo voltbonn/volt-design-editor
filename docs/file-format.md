@@ -65,7 +65,7 @@ The editor still opens older files: `.volt` (the same ZIP) and `.json` (one JSON
 | `format`, `version` | See above |
 | `generator` | The program that wrote the file. Informational |
 | `meta` | `name`, `description` (shown for templates), `icon` (Material Symbol, for mini templates), `created`, `modified` |
-| `document` | `canvas`, `paper` (only for DIN A: `A0` … `A6`), `pageCount` (the minimum number of pages) |
+| `document` | `canvas`, `paper` (only for DIN A: `A0` … `A6`), `pageCount` (the minimum number of pages), `view` (optional, where you were in the editor: `zoom` (1 = 100%) and `x`, `y`, the middle of the window in design pixels) |
 | `pages` | Settings of each page, in order. If the content needs more pages, the last page's settings are used |
 | `blocks` | The content: one list for all pages, split by `page-break` blocks. Content that doesn't fit moves to a new page by itself |
 | `assets` | Images and uploaded icons, referenced by `id` |

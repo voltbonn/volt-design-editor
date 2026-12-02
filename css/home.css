@@ -216,7 +216,7 @@ body.noscroll {
   letter-spacing: 0.04em;
   opacity: 0.6;
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr) 170px 80px 40px;
+  grid-template-columns: 132px minmax(0, 1fr) 170px 80px 40px 40px;
   gap: 16px;
   padding: 0 8px 8px;
 }

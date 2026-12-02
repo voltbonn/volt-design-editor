@@ -80,7 +80,7 @@ async function renderDesignList() {
     return;
   }
   el.innerHTML =
-    `<div class="drow dhead" aria-hidden="true"><span></span><span>Name</span><span>Last changed</span><span class="dsize">Size</span><span></span></div>` +
+    `<div class="drow dhead" aria-hidden="true"><span></span><span>Name</span><span>Last changed</span><span class="dsize">Size</span><span></span><span></span></div>` +
     list
       .map((r) => {
         let th = '';
@@ -89,7 +89,7 @@ async function renderDesignList() {
           THUMB_URLS.push(u);
           th = `<img src="${u}" alt="">`;
         }
-        return `<div class="drow" role="listitem"><button class="dopen" data-open="${esc(r.id)}"><span class="dth">${th}</span><span class="dname">${esc(r.name || SAVE_FILE.untitled)}<small>${r.pages || 1} ${r.pages > 1 ? 'pages' : 'page'} · ${esc(FMT[r.format]?.name || '')}</small></span><span class="ddate">${esc(fmtDate(r.modified))}</span><span class="dsize">${fmtSize(r.size || 0)}</span></button><button class="ib" data-deldesign="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Delete ${esc(r.name || '')}" title="Delete">${ms('delete')}</button></div>`;
+        return `<div class="drow" role="listitem"><button class="dopen" data-open="${esc(r.id)}"><span class="dth">${th}</span><span class="dname">${esc(r.name || SAVE_FILE.untitled)}<small>${r.pages || 1} ${r.pages > 1 ? 'pages' : 'page'} · ${esc(FMT[r.format]?.name || '')}</small></span><span class="ddate">${esc(fmtDate(r.modified))}</span><span class="dsize">${fmtSize(r.size || 0)}</span></button><button class="ib" data-dl="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Download the save file of ${esc(r.name || '')}" title="Download save file">${ms('download')}</button><button class="ib" data-deldesign="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Delete ${esc(r.name || '')}" title="Delete">${ms('delete')}</button></div>`;
       })
       .join('');
 }
@@ -121,6 +121,10 @@ homeEl.addEventListener('click', async (e) => {
     } else if (d.open) {
       history.pushState(null, '', '#/design/' + d.open);
       openDesign(d.open);
+    } else if (d.dl) {
+      const rec = await getDesignFile(d.dl);
+      if (!rec) throw new Error('This design is not in this browser (any more).');
+      save(rec.blob, `${safeName(d.name)}-${fileStamp()}${SAVE_FILE.extension}`);
     } else if (d.deldesign)
       showModal(
         'Delete this design?',

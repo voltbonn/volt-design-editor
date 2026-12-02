@@ -169,6 +169,7 @@ function docToFile(d, { zip = false } = {}) {
     canvas: FILE_NAMES.canvas[d.fmt],
     ...(FMT[d.fmt].print ? { paper: UI.din } : {}),
     pageCount: +d.pageCount || 1,
+    ...(d.view ? { view: { ...d.view } } : {}),
   };
   const pages = d.pages.slice(0, P.pages.length).map(page);
   const blocks = d.root.children.map(block);
@@ -345,6 +346,7 @@ async function fileToDoc(data, ctx = {}) {
     pageCount: +data.document?.pageCount || pages.length || 1,
     pages: pages.length ? pages : [page0(fmt)],
     root: N.section((data.blocks || []).map(block).filter(Boolean)),
+    view: data.document?.view && data.document.view.zoom > 0 ? { ...data.document.view } : undefined,
     meta: data.meta ? { ...data.meta } : undefined,
     extra: extras(data, ['format', 'version', 'generator', 'meta', 'document', 'pages', 'blocks', 'assets']),
   };

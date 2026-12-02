@@ -106,11 +106,22 @@ function checkChange() {
   if (s !== CUR.savedSig) CUR.timer = setTimeout(saveDesign, STORAGE.autosaveDelay);
 }
 
+/* zoom and position changed: saved quietly a moment later (no "unsaved change", no spinner) */
+function noteView() {
+  if (!CUR.id || CUR.loading) return;
+  CUR.viewDirty = true;
+  clearTimeout(CUR.viewTimer);
+  CUR.viewTimer = setTimeout(() => CUR.viewDirty && !CUR.saving && saveDesign(true), 1500);
+}
 /* saves the open design in this browser: the save file and a small picture of its pages */
-async function saveDesign() {
+async function saveDesign(quiet = false) {
+  quiet = quiet === true;
   clearTimeout(CUR.timer);
-  clearTimeout(CUR.sigTimer);
-  CUR.pending = false;
+  clearTimeout(CUR.viewTimer);
+  if (!quiet) {
+    clearTimeout(CUR.sigTimer);
+    CUR.pending = false;
+  }
   if (!CUR.id) return;
   if (CUR.saving) {
     CUR.again = true;
@@ -120,13 +131,16 @@ async function saveDesign() {
     id = CUR.id,
     sig = docSig(d),
     started = Date.now();
-  if (sig === CUR.savedSig && !CUR.error) {
+  if (quiet && sig !== CUR.savedSig) quiet = false; /* real changes: save them the normal way */
+  if (sig === CUR.savedSig && !CUR.error && !CUR.viewDirty) {
     CUR.changes = 0;
     updateSaveBtn();
     return;
   }
+  CUR.viewDirty = false;
+  CUR.quietSave = quiet;
   CUR.saving = (async () => {
-    updateSaveBtn();
+    if (!quiet) updateSaveBtn();
     try {
       const now = new Date().toISOString();
       d.meta = { ...d.meta, name: designName(d), created: d.meta?.created || now };
@@ -156,12 +170,13 @@ async function saveDesign() {
       if (CUR.id === id) CUR.error = err;
     }
     /* the spinner stays a moment, so you can see that it saved */
-    await new Promise((r) => setTimeout(r, Math.max(0, 450 - (Date.now() - started))));
+    if (!quiet) await new Promise((r) => setTimeout(r, Math.max(0, 450 - (Date.now() - started))));
   })();
   try {
     await CUR.saving;
   } finally {
     CUR.saving = null;
+    CUR.quietSave = false;
     updateSaveBtn();
   }
   if (CUR.again) {
@@ -211,6 +226,7 @@ function ago(t) {
 function updateSaveBtn() {
   const b = document.getElementById('saveBtn');
   if (!b || !CUR.id) return;
+  if (CUR.saving && CUR.quietSave) return;
   let state, html, title;
   const n = Math.max(1, CUR.changes);
   if (CUR.saving) {
@@ -282,6 +298,7 @@ function showHome() {
   modal.classList.remove('on');
   clearTimeout(CUR.timer);
   clearTimeout(CUR.sigTimer);
+  if (CUR.id && CUR.viewDirty && !isDirty()) saveDesign(true);
   CUR.id = null;
   setView('home');
   renderHome();
@@ -310,12 +327,13 @@ async function openDesign(id) {
 function startEditing(d, id, lastSaved, saved) {
   closePop();
   CUR.loading = true;
+  const view = d.view;
   D = d;
   Object.assign(CUR, { id, changes: 0, error: null, again: false, pending: false, lastSaved });
   setView('editor');
   showTitle();
   render();
-  fitView();
+  restoreView(view);
   CUR.sig = docSig();
   CUR.savedSig = saved ? CUR.sig : '';
   CUR.loading = false;
@@ -373,5 +391,7 @@ addEventListener('beforeunload', (e) => {
 });
 /* leaving the tab (switching apps on a phone): save right away */
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && isDirty()) saveDesign();
+  if (document.visibilityState !== 'hidden') return;
+  if (isDirty()) saveDesign();
+  else if (CUR.viewDirty) saveDesign(true);
 });

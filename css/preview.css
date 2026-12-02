@@ -4,7 +4,6 @@
   overflow: hidden;
   min-height: 0;
   background: #f3f0f6;
-  border-radius: 8px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -108,37 +107,88 @@
   position: absolute;
   left: 8px;
   right: 8px;
-  top: 24px;
-  height: 14px;
+  top: 22px;
+  height: 8px;
+  pointer-events: none;
 }
-.zmarks button {
+.zmarks i {
   position: absolute;
   transform: translateX(-50%);
+  width: 2px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--pl);
+}
+.zs {
+  padding-bottom: 8px;
+}
+/* zoom field with its menu (like a combo box) */
+.zcombo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px #9f83b966;
+  margin-left: 4px;
+}
+.zcombo:focus-within {
+  box-shadow: inset 0 0 0 2px var(--p);
+}
+#zpct {
+  width: 54px;
+  border: 0;
+  background: none;
+  font: 14px var(--ui-font);
+  color: var(--p);
+  padding: 6px 0 6px 10px;
+  outline: 0;
+}
+#zmenuBtn {
   border: 0;
   background: none;
   color: var(--p);
-  font: 11px Ubuntu;
-  opacity: 0.75;
+  width: 28px;
+  height: 32px;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  padding: 0 2px;
-  white-space: nowrap;
+  padding: 0;
 }
-.zmarks button::before {
-  content: '';
+.zmenu {
   position: absolute;
-  left: 50%;
-  top: -7px;
-  width: 1px;
-  height: 5px;
-  background: var(--pl);
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 160px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow:
+    0 10px 32px #29123d4d,
+    0 0 0 1px #29123d14;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
 }
-.zmarks button:hover {
-  opacity: 1;
-  text-decoration: underline;
+.zmenu button {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--p);
+  font-size: 15px;
 }
-.zpct {
-  font-size: 12.5px;
-  min-width: 38px;
-  text-align: right;
-  opacity: 0.75;
+.zmenu button:hover,
+.zmenu button:focus-visible {
+  background: var(--tint);
+  outline: 0;
+}
+.zmenu button.on {
+  background: #29123d14;
+  font-weight: 700;
+}
+.zmenu hr {
+  border: 0;
+  border-top: 1px solid #29123d1a;
+  margin: 5px 4px;
 }

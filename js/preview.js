@@ -162,10 +162,12 @@ function fitZ(kind) {
     h = a.h - ZB - 32;
   return kind === 'page' ? Math.min(w / 1080, h / H) : Math.min(w / VIEW.W, h / VIEW.H);
 }
+/* zoom limits: 5% (or half of "fit all pages", if smaller) up to 400% */
+const ZOOM_MIN = 0.05,
+  ZOOM_MAX = 4,
+  ZOOM_STEPS = [0.5, 0.75, 0.9, 1, 1.25, 1.5, 2];
 function zRange() {
-  const p = fitZ('page'),
-    all = fitZ('all');
-  return [Math.min(p, all) * 0.5, p * 2.2];
+  return [Math.min(ZOOM_MIN, fitZ('all') * 0.5), ZOOM_MAX];
 }
 function clampView() {
   const a = area(),
@@ -179,6 +181,7 @@ function clampView() {
 let resTimer = 0;
 function applyView() {
   stage.style.transform = `translate(${VIEW.tx}px,${VIEW.ty}px) scale(${VIEW.z})`;
+  rememberView();
   updateZoomUI();
   hideHover();
   clearTimeout(resTimer);
@@ -224,8 +227,36 @@ function fitView(kind) {
   applyView();
   draw();
 }
-/* zoom slider with snap marks */
-const zoomIn = document.getElementById('zoom');
+/* the zoom and the middle of the window, in the design (saved with it, so you continue where you were) */
+function rememberView() {
+  if (!VIEW.ready || VIEW_NAME !== 'editor' || CUR.loading) return;
+  const a = area(),
+    v = {
+      zoom: Math.round(VIEW.z * 10000) / 10000,
+      x: Math.round((a.w / 2 - VIEW.tx) / VIEW.z),
+      y: Math.round(((a.h - ZB) / 2 - VIEW.ty) / VIEW.z),
+    };
+  if (D.view && D.view.zoom === v.zoom && D.view.x === v.x && D.view.y === v.y) return;
+  D.view = v;
+  noteView();
+}
+function restoreView(v) {
+  draw();
+  if (!v || !(v.zoom > 0)) return fitView();
+  const a = area(),
+    [lo, hi] = zRange();
+  VIEW.z = Math.max(lo, Math.min(hi, +v.zoom));
+  VIEW.tx = a.w / 2 - (+v.x || 0) * VIEW.z;
+  VIEW.ty = (a.h - ZB) / 2 - (+v.y || 0) * VIEW.z;
+  clampView();
+  applyView();
+  draw();
+}
+/* zoom slider (snaps to "fit one page" and "fit all pages") and the zoom field with its menu */
+const zoomIn = document.getElementById('zoom'),
+  zpct = document.getElementById('zpct'),
+  zmenu = document.getElementById('zmenu'),
+  zmenuBtn = document.getElementById('zmenuBtn');
 const z2v = (z) => {
     const [lo, hi] = zRange();
     return (1000 * Math.log(z / lo)) / Math.log(hi / lo);
@@ -235,43 +266,95 @@ const z2v = (z) => {
     return lo * Math.pow(hi / lo, v / 1000);
   };
 function marks() {
-  const [lo] = zRange(),
-    p = fitZ('page'),
+  const p = fitZ('page'),
     all = fitZ('all'),
-    m = [
-      ['Tiny', lo * 1.15],
-      ['Page', p],
-      ['Large', p * 1.8],
-    ];
-  if (Math.abs(all - p) / p > 0.08) m.push(['All', all]);
-  return m.sort((a, b) => a[1] - b[1]);
+    m = [['page', p]];
+  if (Math.abs(all - p) / p > 0.04) m.push(['all', all]);
+  return m;
 }
+const pctOf = (z) => Math.round(z * 100) + '%';
 function updateZoomUI() {
   if (!zoomIn) return;
   zoomIn.value = Math.round(z2v(VIEW.z));
-  document.getElementById('zpct').textContent = Math.round((VIEW.z * 100 * 1080) / 1080) + '%';
+  if (document.activeElement !== zpct) zpct.value = pctOf(VIEW.z);
   document.getElementById('zmarks').innerHTML = marks()
-    .map(([l, z]) => `<button data-zm="${z}" style="left:${z2v(z) / 10}%">${l}</button>`)
+    .map(([k, z]) => `<i title="${k === 'page' ? 'Fit one page' : 'Fit all pages'}" style="left:${z2v(z) / 10}%"></i>`)
     .join('');
+  if (!zmenu.hidden) fillZoomMenu();
+}
+function fillZoomMenu() {
+  const cur = Math.round(VIEW.z * 100),
+    fit = (k, l) => {
+      const on = Math.abs(fitZ(k) - VIEW.z) < 0.002;
+      return `<button role="menuitem" data-zfit="${k}" class="${on ? 'on' : ''}">${l}</button>`;
+    };
+  zmenu.innerHTML =
+    fit('page', 'Fit one page') +
+    (LAST && LAST.pages.length > 1 ? fit('all', 'Fit all pages') : '') +
+    '<hr>' +
+    ZOOM_STEPS.map(
+      (z) => `<button role="menuitem" data-zset="${z}" class="${cur === z * 100 ? 'on' : ''}">${z * 100}%</button>`,
+    ).join('');
+}
+function zoomMenu(open) {
+  zmenu.hidden = !open;
+  zmenuBtn.setAttribute('aria-expanded', open);
+  if (open) fillZoomMenu();
 }
 zoomIn.addEventListener('input', () => {
   let v = +zoomIn.value;
   for (const [, z] of marks()) {
     const mv = z2v(z);
-    if (Math.abs(mv - v) < 28) {
+    if (Math.abs(mv - v) < 24) {
       v = mv;
       break;
     }
   }
   zoomTo(v2z(v));
 });
+/* the zoom field: type any percentage, Enter or leaving the field applies it */
+zpct.addEventListener('focus', () => {
+  zpct.select();
+  zoomMenu(true);
+});
+zpct.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    applyZoomText();
+    zoomMenu(false);
+    zpct.blur();
+  } else if (e.key === 'Escape') {
+    zpct.value = pctOf(VIEW.z);
+    zoomMenu(false);
+    zpct.blur();
+  }
+});
+zpct.addEventListener('blur', () => {
+  applyZoomText();
+  setTimeout(() => {
+    if (!document.getElementById('zcombo').contains(document.activeElement)) zoomMenu(false);
+  }, 150);
+});
+function applyZoomText() {
+  const v = parseFloat(String(zpct.value).replace(',', '.'));
+  if (v > 0 && Math.round(v) !== Math.round(VIEW.z * 100)) zoomTo(v / 100);
+  zpct.value = pctOf(VIEW.z);
+}
+document.addEventListener('pointerdown', (e) => {
+  if (!zmenu.hidden && !e.target.closest('#zcombo')) zoomMenu(false);
+});
 document.getElementById('zbar').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.zm) zoomTo(+b.dataset.zm);
-  else if (b.id === 'zin') zoomTo(VIEW.z * 1.25);
+  if (b.id === 'zin') zoomTo(VIEW.z * 1.25);
   else if (b.id === 'zout') zoomTo(VIEW.z / 1.25);
-  else if (b.id === 'zfit') fitView();
+  else if (b.id === 'zmenuBtn') zoomMenu(zmenu.hidden);
+  else if (b.dataset.zfit) {
+    fitView(b.dataset.zfit);
+    zoomMenu(false);
+  } else if (b.dataset.zset) {
+    zoomTo(+b.dataset.zset);
+    zoomMenu(false);
+  }
 });
 viewEl.addEventListener(
   'wheel',

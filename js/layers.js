@@ -91,7 +91,7 @@ function renderBar() {
   document.getElementById('barTools').innerHTML =
     trig('fmt', fmtThumb(D.fmt, '#fff'), `${F.name}`) +
     `<div class="steps" role="group" aria-label="Number of pages"><button id="pgMinus" aria-label="One page less" title="${tot <= min ? 'Every page has content. Delete a page break to remove a page.' : 'One page less'}"${tot <= min ? ' disabled' : ''}>${ms('remove')}</button><span>${tot} ${tot === 1 ? 'page' : 'pages'}</span><button id="pgPlus" aria-label="One page more" title="One page more">${ms('add')}</button></div>` +
-    `<button class="tog" id="guidesBtn" aria-pressed="${UI.guides}" title="Show grid, paddings, gaps and page edges" aria-label="Guides">${ms('grid_4x4')}<span class="lbl">Guides</span></button>`;
+    `<button class="tog" id="guidesBtn" aria-pressed="${UI.guides}" title="Show grid, paddings, gaps and page edges" aria-label="Grid and helplines">${ms('grid_4x4')}<span class="lbl">Grid &amp; Helplines</span></button>`;
 }
 
 /* ================= layers ================= */
@@ -101,7 +101,7 @@ function fields(n) {
       return (
         trig(`size:${n.id}`, '', TS[n.size].name) +
         colorTrig(n) +
-        `<textarea data-id="${n.id}" data-k="text" aria-label="Text" rows="1" dir="auto">${esc(n.text)}</textarea><span class="tip"><code>**bold**</code> <code>_italic_</code> · empty line = new paragraph</span>`
+        `<textarea data-id="${n.id}" data-k="text" aria-label="Text" rows="1" dir="auto" title="**bold**, _italic_, an empty line starts a new paragraph">${esc(n.text)}</textarea>`
       );
     case 'icon':
       return (
