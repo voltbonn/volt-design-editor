@@ -1,15 +1,25 @@
 /* ================= modal ================= */
 const modal = document.getElementById('modal');
-function showModal(title, body, acts, anchor) {
+let MODAL_CANCEL = null; /* called when the dialog is closed without choosing (Escape, click outside) */
+function cancelModal() {
+  if (!modal.classList.contains('on')) return;
+  modal.classList.remove('on');
+  const f = MODAL_CANCEL;
+  MODAL_CANCEL = null;
+  f && f();
+}
+function showModal(title, body, acts, anchor, onCancel) {
   const box = modal.firstElementChild;
+  MODAL_CANCEL = onCancel || null;
   modal.classList.toggle('anch', !!anchor);
   box.style.cssText = '';
   if (anchor) {
     const rc = anchor.getBoundingClientRect();
     box.style.top = rc.bottom + 8 + 'px';
-    box.style.right = Math.max(8, innerWidth - rc.right) + 'px';
+    if (rc.left + rc.width / 2 < innerWidth / 2) box.style.left = Math.max(8, rc.left) + 'px';
+    else box.style.right = Math.max(8, innerWidth - rc.right) + 'px';
     modal.onclick = (e) => {
-      if (e.target === modal) modal.classList.remove('on');
+      if (e.target === modal) cancelModal();
     };
   } else modal.onclick = null;
   document.getElementById('mTitle').textContent = title;
@@ -25,6 +35,7 @@ function showModal(title, body, acts, anchor) {
       b.download = fn.download;
     } else
       b.onclick = () => {
+        MODAL_CANCEL = null;
         modal.classList.remove('on');
         fn && fn();
       };
@@ -34,7 +45,7 @@ function showModal(title, body, acts, anchor) {
   a.lastChild?.focus();
 }
 modal.addEventListener('click', (e) => {
-  if (e.target === modal) modal.classList.remove('on');
+  if (e.target === modal) cancelModal();
 });
 
 /* ================= events ================= */
@@ -54,7 +65,8 @@ document.addEventListener('click', (e) => {
   const b = t.closest('button');
   if (!b) return;
   const d = b.dataset;
-  if (d.tpl) loadTemplate(+d.tpl);
+  if (b.id === 'homeBtn') homeClicked(b);
+  else if (b.id === 'saveBtn') saveDesign();
   else if (d.del) {
     detach(d.del);
     render();
@@ -76,31 +88,14 @@ document.addEventListener('click', (e) => {
     render();
     clampView();
     applyView();
-  } else if (b.id === 'resetBtn')
-    showModal(
-      'Start over?',
-      '<p>This deletes every block and every page of this post. It can’t be undone. Save a project file first if you want to keep it.</p>',
-      [
-        ['Cancel', 'plain'],
-        [
-          'Start over',
-          'danger',
-          () => {
-            D = doc({ fmt: D.fmt, layout: 'tl' }, []);
-            render();
-            fitView();
-          },
-        ],
-      ],
-      b,
-    );
+  }
 });
 document.addEventListener('pointerdown', (e) => {
   if (POP && !e.target.closest('.pop') && !e.target.closest(POP.sel)) closePop();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modal.classList.contains('on')) {
-    modal.classList.remove('on');
+    cancelModal();
     return;
   }
   if (!POP) return;
@@ -143,9 +138,6 @@ document.addEventListener('change', async (e) => {
       find(d.svg).node.icon = k;
       closePop();
       render();
-    } else if (t.id === 'openFile') {
-      await importProject(f);
-      fitView();
     }
   } catch (err) {
     console.error(err);
@@ -158,6 +150,25 @@ document.addEventListener('input', (e) => {
     find(d.id).node.text = e.target.value;
     grow(e.target);
     draw();
+    noteChange(800);
+  } else if (e.target.id === 'titleIn') sizeTitle(e.target);
+});
+/* the design's name: click to edit, saved when you leave the field. Enter keeps it, Escape undoes */
+const titleIn = document.getElementById('titleIn');
+titleIn.addEventListener('focus', () => titleIn.select());
+titleIn.addEventListener('blur', () => commitTitle(titleIn));
+titleIn.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') titleIn.blur();
+  else if (e.key === 'Escape') {
+    titleIn.value = designName();
+    titleIn.blur();
+  }
+});
+/* Ctrl/Cmd + S saves in this browser */
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && VIEW_NAME === 'editor') {
+    e.preventDefault();
+    saveDesign();
   }
 });
 /* uploaded SVG: sanitised, rendered, then cropped edge to edge so width is fixed and height follows the shape */

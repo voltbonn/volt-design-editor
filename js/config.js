@@ -5,10 +5,16 @@
    ===================================================================== */
 
 /* where the editor finds its files (relative to index.html) */
-const APP = { name: 'Volt Design Editor', version: '2026.11.30', url: 'https://design.volt.link' };
+const APP = {
+  name: 'Volt Design Editor',
+  version: '2026.12.02',
+  url: 'https://design.volt.link',
+  contact: 'design@voltdeutschland.org' /* the "Contact" button on the start page */,
+};
 const PATHS = {
   assets: 'assets/assets.json' /* icons, multicolour icons, logos and claims (SVG) */,
   templates: 'templates/index.json' /* the templates and snippets shown in the editor */,
+  serviceWorker: 'sw.js' /* keeps the editor working offline */,
   examplePhoto: 'assets/images/example-photo.svg',
   pdfFonts: {
     inter: 'assets/fonts/pdf/inter-black.ttf',
@@ -238,6 +244,19 @@ const BLOCKS = {
 /* images: uploads are downscaled so the shorter side is at most this many px */
 const IMAGE_MAX = 2000;
 /* export */
-const EXPORT = { jpgQuality: 0.92, pdfTextResolution: 5 /* scale for text the PDF fonts can't write */ };
+const EXPORT = {
+  jpgQuality: 0.92,
+  pdfTextResolution: 5 /* scale for text the PDF fonts can't write */,
+  scales: [1, 2, 3] /* PNG and JPG sizes: 1x = 1080px wide */,
+};
+/* save files: a ZIP with document.json and the images in assets/ (see docs/file-format.md) */
+const SAVE_FILE = { extension: '.voltdesign.zip', untitled: 'Untitled' };
+/* designs are kept in this browser (IndexedDB), never on a server */
+const STORAGE = {
+  database: 'volt-design-editor',
+  autosaveDelay: 700 /* ms after the last change */,
+  thumbWidth: 360 /* preview of all pages in "Your designs" */,
+  thumbHeight: 120,
+};
 /* preview */
 const ZOOM_BAR_SPACE = 64; /* room for the zoom bar below the pages */

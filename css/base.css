@@ -49,8 +49,8 @@ button {
   padding: 18px 18px 120px;
 }
 @media (min-width: 861px) {
-  html,
-  body {
+  html[data-view='editor'],
+  html[data-view='editor'] body {
     height: 100%;
     overflow: hidden;
   }

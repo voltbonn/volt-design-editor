@@ -1,17 +1,17 @@
 {
   "templates": [
-    "meet-and-greet.json",
-    "event-list.json",
-    "quote.json",
-    "pure-text.json",
-    "carousel.json",
-    "language-test.json",
-    "volt-europa-board.json",
-    "reel-cover.json"
+    "meet-and-greet",
+    "event-list",
+    "quote",
+    "pure-text",
+    "carousel",
+    "language-test",
+    "volt-europa-board",
+    "reel-cover"
   ],
   "snippets": [
-    "snippets/event.json",
-    "snippets/person.json",
-    "snippets/quote.json"
+    "snippets/event",
+    "snippets/person",
+    "snippets/quote"
   ]
 }

@@ -124,3 +124,108 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+/* Home, the design's name, Save */
+.bar .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* narrow: Home, name, Save and Export in the first row, the tools below */
+.left {
+  container-type: inline-size;
+}
+@container (max-width: 1000px) {
+  .bar .tools {
+    order: 5;
+    flex-basis: 100%;
+  }
+}
+.homebtn {
+  border: 0;
+  background: none;
+  color: var(--p);
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.homebtn:hover {
+  background: var(--tint);
+}
+.bar .title {
+  font: 700 17px Ubuntu;
+  color: var(--pd);
+  border: 0;
+  background: none;
+  border-radius: 4px;
+  padding: 6px 8px;
+  min-height: 40px;
+  field-sizing: content;
+  min-width: 6ch;
+  max-width: min(280px, 30vw);
+  text-overflow: ellipsis;
+  margin-right: 6px;
+}
+.bar .title:hover {
+  box-shadow: inset 0 0 0 1.5px var(--pl);
+}
+.bar .title:focus {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--p);
+  background: #fff;
+}
+.savebtn {
+  min-width: 0;
+  max-width: 260px;
+  font-size: 15px;
+  padding-right: 12px;
+}
+.savebtn:disabled {
+  background: #29123d0f;
+  color: #502379b3;
+  cursor: default;
+}
+.savebtn[data-state='dirty'] .ms {
+  color: #fdc220;
+}
+.spin {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  animation: spin-r 1.4s linear infinite;
+}
+.spin circle {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 1 60;
+  animation: spin-d 1.4s ease-in-out infinite;
+}
+@keyframes spin-r {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-d {
+  0% {
+    stroke-dasharray: 1 60;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 40 60;
+    stroke-dashoffset: -10;
+  }
+  100% {
+    stroke-dasharray: 40 60;
+    stroke-dashoffset: -56;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .spin circle {
+    animation-duration: 4s;
+  }
+}

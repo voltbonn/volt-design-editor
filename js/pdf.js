@@ -56,6 +56,9 @@ function parseTTF(bytes) {
     cap: Math.round(cap * k),
     ital,
     width: (u) => Math.round(adv(gid(u)) * k),
+    gid /* for the SVG export, which draws the glyph outlines */,
+    view: v,
+    tables: T,
   };
 }
 const WIN = {
@@ -453,15 +456,17 @@ async function deflate(bytes) {
   w.close();
   return new Uint8Array(await new Response(cs.readable).arrayBuffer());
 }
-async function buildPdf(d, idxs = null) {
-  if (!TTF) {
-    const t = {};
-    for (const k in PDF_FONTS) {
-      const by = new Uint8Array(await (await fetch(PATHS.pdfFonts[k])).arrayBuffer());
-      t[k] = { ...parseTTF(by), bytes: by };
-    }
-    TTF = t;
+async function loadTTF() {
+  if (TTF) return TTF;
+  const t = {};
+  for (const k in PDF_FONTS) {
+    const by = new Uint8Array(await (await fetch(PATHS.pdfFonts[k])).arrayBuffer());
+    t[k] = { ...parseTTF(by), bytes: by };
   }
+  return (TTF = t);
+}
+async function buildPdf(d, idxs = null) {
+  await loadTTF();
   const F = FMT[d.fmt],
     mmPt = 72 / 25.4,
     wPt = d.fmt === 'dina' ? DIN_SIZES[UI.din] * mmPt : d.fmt === 'dinl' ? 99 * mmPt : 1080 * 0.75,

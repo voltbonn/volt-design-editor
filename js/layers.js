@@ -82,17 +82,16 @@ function layoutThumb(f, L, c, bg) {
   return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="#FF2BD6"/></svg>`;
 }
 
-/* ================= top bar ================= */
+/* ================= top bar =================
+   Home, the design's name, Save and Export stay; the tools in the middle are redrawn with every change */
 function renderBar() {
   const F = FMT[D.fmt],
     tot = LAST.pages.length,
     min = LAST.content;
-  document.getElementById('bar').innerHTML =
+  document.getElementById('barTools').innerHTML =
     trig('fmt', fmtThumb(D.fmt, '#fff'), `${F.name}`) +
     `<div class="steps" role="group" aria-label="Number of pages"><button id="pgMinus" aria-label="One page less" title="${tot <= min ? 'Every page has content. Delete a page break to remove a page.' : 'One page less'}"${tot <= min ? ' disabled' : ''}>${ms('remove')}</button><span>${tot} ${tot === 1 ? 'page' : 'pages'}</span><button id="pgPlus" aria-label="One page more" title="One page more">${ms('add')}</button></div>` +
-    `<button class="tog" id="guidesBtn" aria-pressed="${UI.guides}" title="Show grid, paddings, gaps and page edges">${ms('grid_4x4')}Guides</button>` +
-    `<span class="grow"></span><label class="btn soft" title="Open a project file (.volt or .json)">${ms('folder_open')}Open<input class="vh" type="file" accept=".volt,.json,application/json,application/zip" id="openFile"></label>` +
-    `<button class="btn" data-pop="export" aria-haspopup="true" aria-expanded="false">${ms('download')}Export</button>`;
+    `<button class="tog" id="guidesBtn" aria-pressed="${UI.guides}" title="Show grid, paddings, gaps and page edges" aria-label="Guides">${ms('grid_4x4')}<span class="lbl">Guides</span></button>`;
 }
 
 /* ================= layers ================= */
@@ -153,12 +152,10 @@ function renderTree() {
   const t = document.getElementById('tree'),
     kids = D.root.children,
     P = LAST;
-  document.getElementById('resetBtn').style.display = kids.length ? '' : 'none';
   if (!kids.length && P.pages.length === 1) {
     t.innerHTML =
       pageHead(0) +
-      `<div class="start"><b>Start with an example</b><div class="tgrid">${TEMPLATES.map((t, i) => `<button class="tcard" data-tpl="${i}"><canvas data-th="${i}" aria-hidden="true"></canvas><span>${esc(t.name)}<br><small>${esc(t.description)}</small></span></button>`).join('')}</div><p>Or add blocks one by one below.</p></div>`;
-    drawThumbs();
+      `<div class="start"><b>An empty design</b><p>Add text, icons, images and mini templates with “Add block” below.</p></div>`;
     return;
   }
   const at = {};
@@ -181,18 +178,6 @@ function renderTree() {
   });
   t.innerHTML = h;
 }
-function drawThumbs() {
-  document.querySelectorAll('canvas[data-th]').forEach((c) => {
-    const k = c.dataset.th,
-      d = TEMPLATES[k]?.doc;
-    if (!d) return;
-    const H = FMT[d.fmt].h,
-      s = 0.2;
-    c.width = 216;
-    c.height = Math.round(H * s);
-    renderPost(c.getContext('2d'), d, s);
-  });
-}
 function grow(t) {
   t.style.height = 'auto';
   t.style.height = t.scrollHeight + 4 + 'px';
@@ -211,6 +196,7 @@ function render() {
   } finally {
     RENDERING = false;
   }
+  noteChange();
 }
 /* the page split changed while typing: redraw the list, keep the cursor where it was */
 function refreshTree() {

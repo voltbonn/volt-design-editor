@@ -146,8 +146,8 @@ function drawGuides(rec, P) {
 }
 redraw = () => {
   if (!VIEW.ready) return;
-  draw();
-  if (!D.root.children.length) drawThumbs();
+  if (VIEW_NAME === 'editor') draw();
+  else drawHomeThumbs();
 };
 
 /* zoom and pan, like a map: scroll moves, pinch (or ctrl + scroll) zooms. One page always stays in view. */

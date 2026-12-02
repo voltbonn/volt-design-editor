@@ -13,3 +13,6 @@
   --ui-font: Ubuntu, system-ui, sans-serif;
   color-scheme: light;
 }
+:root {
+  --home-band: #f3f0f6; /* background of the template row on the start page */
+}

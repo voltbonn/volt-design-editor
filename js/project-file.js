@@ -1,11 +1,12 @@
 /* =====================================================================
-   Project files ("volt-design" format). Templates use the same format:
-   save a design, put the file into templates/, list it in
-   templates/index.json, and it shows up as a template.
+   Save files ("volt-design" format). Templates use exactly the same format.
 
-   Two ways to store a project:
-   - .json  one readable file, images are embedded as data URLs
-   - .volt  a ZIP with document.json and the images in assets/
+   A save file is a ZIP (name.voltdesign.zip) with
+     document.json   the design
+     assets/…        the images
+   A template is the same thing: either such a ZIP, or the same files
+   unzipped in a folder of templates/ (templates/index.json lists them).
+   Older .volt (ZIP) and .json files still open.
    The format is described in docs/file-format.md.
    ===================================================================== */
 
@@ -192,14 +193,28 @@ function dataUrlToBlob(src) {
   return new Blob([bytes], { type: mime });
 }
 
-/* the two ways to save */
-function exportProject() {
-  return new Blob([JSON.stringify(docToFile(D).data, null, 1)], { type: 'application/json' });
-}
-async function exportProjectZip() {
-  const { data, files } = docToFile(D, { zip: true });
+/* the save file: a ZIP with document.json and the images */
+async function exportProjectZip(d = D) {
+  const { data, files } = docToFile(d, { zip: true });
   return zip([{ name: 'document.json', blob: new Blob([JSON.stringify(data, null, 1)]) }, ...files]);
 }
+/* the same document as one JSON file with the images inside (only for tests and the console) */
+function exportProject(d = D) {
+  return new Blob([JSON.stringify(docToFile(d).data, null, 1)], { type: 'application/json' });
+}
+/* "Untitled-2026-12-02T20-54.voltdesign.zip" */
+const fileStamp = (t = new Date()) => {
+  const z = (n) => String(n).padStart(2, '0');
+  return `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}T${z(t.getHours())}-${z(t.getMinutes())}`;
+};
+const safeName = (s) =>
+  String(s || SAVE_FILE.untitled)
+    .replace(/:/g, '-')
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80) || SAVE_FILE.untitled;
+const saveFileName = (d = D) => `${safeName(d.meta?.name)}-${fileStamp()}${SAVE_FILE.extension}`;
 
 /* ---------- file → editor ---------- */
 
@@ -330,7 +345,7 @@ async function fileToDoc(data, ctx = {}) {
     pageCount: +data.document?.pageCount || pages.length || 1,
     pages: pages.length ? pages : [page0(fmt)],
     root: N.section((data.blocks || []).map(block).filter(Boolean)),
-    meta: data.meta ? { created: data.meta.created } : undefined,
+    meta: data.meta ? { ...data.meta } : undefined,
     extra: extras(data, ['format', 'version', 'generator', 'meta', 'document', 'pages', 'blocks', 'assets']),
   };
 }
@@ -373,8 +388,8 @@ function legacyToDoc(data) {
   };
 }
 
-/* opens a project: a .json file, a .volt (ZIP) file, or the text of a JSON file */
-async function importProject(input) {
+/* reads a save file (ZIP: .voltdesign.zip or .volt), an old .json file, or the text of a JSON file */
+async function readProject(input) {
   let data,
     ctx = {};
   if (typeof input === 'string') data = JSON.parse(input);
@@ -387,17 +402,21 @@ async function importProject(input) {
       data = JSON.parse(new TextDecoder().decode(main));
     } else data = JSON.parse(await input.text());
   }
-  const p = data.post;
   if (data.format === 'volt-social-post')
     for (const [k, v] of Object.entries(data.assets?.icons || {})) if (!CUSTOM[k]) await addSvg(v.svg, v.label, k);
-  D = await fileToDoc(data, ctx);
+  return fileToDoc(data, ctx);
+}
+async function importProject(input) {
+  D = await readProject(input);
   render();
 }
 
-/* ---------- templates and snippets (templates/index.json) ---------- */
+/* ---------- templates and snippets (templates/index.json) ----------
+   An entry is a folder with document.json and assets/ ("quote"), a save file ("quote.voltdesign.zip"),
+   or an old single JSON file ("quote.json"). */
 
-let TEMPLATES = []; /* {file, name, description, data, doc} */
-let SNIPPETS = []; /* {file, name, description, icon, data} */
+let TEMPLATES = []; /* {file, name, description, icon, data, ctx, doc} */
+let SNIPPETS = [];
 
 async function loadTemplates() {
   const base = new URL(PATHS.templates, location.href);
@@ -409,20 +428,30 @@ async function loadTemplates() {
     return;
   }
   const load = async (file) => {
-    const url = new URL(file, base);
     try {
-      const data = await (await fetch(url)).json();
+      let data, ctx;
+      if (/\.zip$|\.volt$/i.test(file)) {
+        const zipFiles = await unzip(await (await fetch(new URL(file, base))).blob());
+        data = JSON.parse(new TextDecoder().decode(zipFiles['document.json']));
+        ctx = { zipFiles };
+      } else {
+        const url = new URL(/\.json$/i.test(file) ? file : file.replace(/\/?$/, '/document.json'), base);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+        data = await res.json();
+        ctx = { baseUrl: url.href };
+      }
       return {
         file,
-        url: url.href,
         name: data.meta?.name || file,
         description: data.meta?.description || '',
         icon: data.meta?.icon,
         data,
-        doc: await fileToDoc(data, { baseUrl: url.href }),
+        ctx,
+        doc: await fileToDoc(data, ctx),
       };
     } catch (err) {
-      console.warn('Could not load template', url.href, err);
+      console.warn('Could not load template', file, err);
       return null;
     }
   };
@@ -430,17 +459,21 @@ async function loadTemplates() {
   SNIPPETS = (await Promise.all((index.snippets || []).map(load))).filter(Boolean);
 }
 
-async function loadTemplate(i) {
+/* a new design from a template: "Event Post 2026-12-02 20:54" */
+async function templateDoc(i) {
   const t = TEMPLATES[i];
-  D = await fileToDoc(t.data, { baseUrl: t.url });
-  delete D.meta; /* a new design, not the template itself */
-  render();
-  fitView();
+  const d = await fileToDoc(t.data, t.ctx);
+  d.meta = { name: `${t.name} ${dateTimeLabel()}` };
+  return d;
 }
+const dateTimeLabel = (t = new Date()) =>
+  fileStamp(t)
+    .replace('T', ' ')
+    .replace(/-(\d\d)$/, ':$1');
 
 /* the blocks of a snippet, with new ids */
 async function snippetBlocks(i) {
   const t = SNIPPETS[i];
-  const d = await fileToDoc(t.data, { baseUrl: t.url });
+  const d = await fileToDoc(t.data, t.ctx);
   return d.root.children;
 }

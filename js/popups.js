@@ -22,7 +22,7 @@ function openPop(anchor) {
   closePop();
   anchor.scrollIntoView({ block: 'nearest' });
   const el = document.createElement('div');
-  el.className = 'pop';
+  el.className = /^(export|pexp)/.test(key) ? 'pop xpop' : 'pop';
   el.setAttribute('role', 'listbox');
   document.body.append(el);
   POP = { key, el, sel: selOf(anchor) };
@@ -87,16 +87,26 @@ function colorGrid(n) {
  <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colours don’t work here.` : `Faded colours don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
 }
 const pIdx = (nid) => +(nid || 'p0').slice(1);
+/* the export menu: raster images, vector files and the save file */
 function exportPop(i) {
   const F = FMT[D.fmt],
-    multi = i == null && LAST.pages.length > 1,
     n = LAST.pages.length,
-    [W, H] = worldSize(D, n, 0);
+    multi = i == null && n > 1,
+    sc = UI.scale || 1,
+    [W, H] = worldSize(D, n, 0),
+    s = i == null ? '' : ':' + i,
+    px = (w, h) => `${w * sc} × ${h * sc}`;
+  const scales = `<div class="xrow"><span class="xlbl">Size</span><div class="chips seg">${EXPORT.scales
+    .map(
+      (v) =>
+        `<button class="chip${sc === v ? ' on' : ''}" data-v="scale:${v}" aria-pressed="${sc === v}">${v}x</button>`,
+    )
+    .join('')}</div></div>`;
   const din =
     D.fmt === 'dina'
-      ? `<div class="chips">${Object.keys(DIN_SIZES)
+      ? `<div class="xrow"><span class="xlbl">Paper</span><div class="chips seg">${Object.keys(DIN_SIZES)
           .map((k) => `<button class="chip${UI.din === k ? ' on' : ''}" data-v="din:${k}">${k}</button>`)
-          .join('')}</div>`
+          .join('')}</div></div>`
       : '';
   const pdfMeta =
     D.fmt === 'dina'
@@ -104,37 +114,31 @@ function exportPop(i) {
       : D.fmt === 'dinl'
         ? '99 × 210 mm'
         : `${1080 * 0.75} × ${F.h * 0.75} pt`;
-  if (!multi) {
-    const s = i == null ? '' : ':' + i;
-    return (
-      `<h4>${i == null ? 'Image' : `Page ${i + 1}`}</h4>` +
-      opt('png' + s, ms('image'), 'PNG', { meta: `1080 × ${F.h}` }) +
-      opt('jpg' + s, ms('image'), 'JPG', { meta: `1080 × ${F.h}` }) +
-      `<h4>Vector</h4>` +
-      din +
-      opt('pdf' + s, ms('download'), 'PDF', { sub: 'Vector shapes and real text', meta: pdfMeta }) +
-      (i == null ? projectOpts() : '')
-    );
-  }
+  const x = (v, icon, label, o) => opt(v, ms(icon), label, o).replace('class="opt', 'class="opt xopt');
+  const raster = multi
+    ? x('zip-png', 'folder_zip', 'PNG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: px(1080, F.h) }) +
+      x('zip-jpg', 'folder_zip', 'JPG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: px(1080, F.h) }) +
+      x('all-png', 'image', 'PNG, all pages in one image', { meta: px(W, H) }) +
+      x('all-jpg', 'image', 'JPG, all pages in one image', { meta: px(W, H) })
+    : x('png' + s, 'image', 'PNG', { sub: 'Sharp, for posting', meta: px(1080, F.h) }) +
+      x('jpg' + s, 'image', 'JPG', { sub: 'Smaller file', meta: px(1080, F.h) });
+  const vector =
+    x('pdf' + s, 'picture_as_pdf', 'PDF', {
+      sub: multi ? `One PDF page per page, ${n} pages` : 'For print, real text',
+      meta: pdfMeta,
+    }) +
+    x('svg' + s, 'shapes', 'SVG', {
+      sub: multi ? `Every page on its own, as ZIP (${n} files)` : 'For Figma, Illustrator and the web',
+      meta: `1080 × ${F.h}`,
+    });
   return (
-    `<h4>All ${n} pages in one image</h4>` +
-    opt('all-png', ms('image'), 'PNG', { meta: `${W} × ${H}` }) +
-    opt('all-jpg', ms('image'), 'JPG', { meta: `${W} × ${H}` }) +
-    `<h4>Every page on its own</h4>` +
-    opt('zip-png', ms('folder_zip'), 'ZIP with PNGs', { sub: `${n} files, 1080 × ${F.h}` }) +
-    opt('zip-jpg', ms('folder_zip'), 'ZIP with JPGs', { sub: `${n} files, 1080 × ${F.h}` }) +
-    `<h4>Vector</h4>` +
-    din +
-    opt('pdf', ms('download'), 'PDF', { sub: `One PDF page per page, ${n} pages`, meta: pdfMeta }) +
-    projectOpts()
+    `<div class="xsec"><h4>Raster image <small>PNG, JPG</small></h4>${scales}${raster}</div>` +
+    `<div class="xsec"><h4>Vector <small>PDF, SVG</small></h4>${din}${vector}</div>` +
+    (i == null
+      ? `<div class="xsec"><h4>Save file</h4><button class="opt xsave" data-v="savefile" role="option">${ms('folder_zip')}<span class="grow">Save file<small>${esc(saveFileName())}</small><small>Everything in one file, with the images. Open it again on the start page.</small></span></button></div>`
+      : '')
   );
 }
-const projectOpts = () =>
-  `<h4>Project</h4>` +
-  opt('volt', ms('folder_zip'), 'Project file', { sub: '.volt (ZIP with images), open it again with “Open”' }) +
-  opt('json', ms('description'), 'Project as JSON', {
-    sub: '.json, readable, images inside. Same format as the templates',
-  });
 function buildPop(key) {
   const [kind, nid] = key.split(':'),
     n = nid && find(nid)?.node;
@@ -294,6 +298,12 @@ function pick(v) {
     case 'pexp':
       if (v.startsWith('din:')) {
         UI.din = v.slice(4);
+        fillPop();
+        noteChange();
+        return;
+      }
+      if (v.startsWith('scale:')) {
+        UI.scale = +v.slice(6);
         fillPop();
         return;
       }

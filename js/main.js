@@ -1,6 +1,6 @@
 /* =====================================================================
    Start: load the fonts, the Volt drawings and the templates,
-   then show the editor.
+   then show the start page or the design in the address (#/design/<id>).
    ===================================================================== */
 
 /* for tests and for the browser console */
@@ -19,7 +19,16 @@ window.__volt = {
   },
   render,
   N,
-  loadTemplate,
+  templateDoc,
+  createDesign,
+  openDesign,
+  saveDesign,
+  listDesigns,
+  deleteDesign,
+  CUR,
+  buildSvg,
+  readProject,
+  saveFileName,
   measureCol,
   renderPost,
   renderPage,
@@ -63,12 +72,11 @@ const FONTS = ['900 40px Inter', '400 40px Ubuntu', '700 40px Ubuntu', 'italic 4
     await loadTemplates();
   } catch (err) {
     console.error(err);
-    document.getElementById('tree').innerHTML =
-      `<p class="empty" style="color:#fff">The editor could not load its files: ${esc(err.message || err)}</p>`;
+    document.getElementById('bootText').textContent = `The editor could not load its files: ${err.message || err}`;
     return;
   }
   VIEW.ready = true;
-  render();
-  fitView();
+  route();
   document.documentElement.dataset.ready = '1';
+  offlineReady();
 })();

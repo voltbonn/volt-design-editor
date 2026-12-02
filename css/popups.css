@@ -281,3 +281,68 @@
   flex: 1 1 auto;
   justify-content: center;
 }
+/* the export menu: three groups with headings */
+.pop.xpop {
+  padding: 8px 10px 10px;
+  width: 380px;
+  max-width: calc(100vw - 16px);
+}
+.xsec + .xsec {
+  border-top: 1px solid #29123d1a;
+  margin-top: 8px;
+  padding-top: 6px;
+}
+.pop.xpop h4 {
+  margin: 10px 4px 8px;
+  opacity: 0.8;
+}
+.pop.xpop h4 small {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.8;
+  margin-left: 4px;
+}
+.xrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 4px 8px;
+}
+.xlbl {
+  font-size: 13px;
+  opacity: 0.75;
+  width: 42px;
+}
+.xrow .chips {
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+.opt.xopt {
+  box-shadow: inset 0 0 0 1.5px #9f83b966;
+  margin: 0 0 6px;
+}
+.opt.xopt:hover,
+.opt.xopt:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pl);
+}
+.opt.xopt .chk {
+  display: none;
+}
+.opt.xsave {
+  background: var(--p);
+  color: #fff;
+  padding: 12px;
+  margin-top: 2px;
+}
+.opt.xsave:hover,
+.opt.xsave:focus-visible {
+  background: var(--pd);
+}
+.opt.xsave .grow small {
+  opacity: 0.85;
+}
+.opt.xsave .grow small + small {
+  margin-top: 3px;
+}

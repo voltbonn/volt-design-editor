@@ -1,0 +1,170 @@
+/* =====================================================================
+   Start page: start a new design (blank or from a template) and the
+   list of your designs in this browser.
+   ===================================================================== */
+
+let THUMB_URLS = []; /* object URLs of the design previews, freed on the next render */
+
+function renderHome() {
+  const h = document.getElementById('home');
+  const tiles =
+    `<button class="tile" data-new="blank"><span class="tth blank">${ms('add')}</span><span class="tname">Blank design</span><small>Instagram post, empty</small></button>` +
+    TEMPLATES.map((t, i) => {
+      const n = paginate(t.doc).pages.length;
+      return `<button class="tile" data-new="${i}"><span class="tth"><canvas data-th="${i}" aria-hidden="true"></canvas>${n > 1 ? `<i class="pcount">${n} pages</i>` : ''}</span><span class="tname">${esc(t.name)}</span><small>${esc(t.description)}</small></button>`;
+    }).join('');
+  h.innerHTML = `<header class="hhd"><h1>${APP.name}</h1><a class="btn soft" href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a></header>
+  <section class="gal" id="gal" aria-labelledby="galH">
+   <div class="galin">
+    <div class="galhd"><h2 id="galH">Start a new design</h2><button class="btn soft galx" id="galClose" aria-label="Close all templates">${ms('close')}Close</button></div>
+    <div class="galwrap"><div class="galrow" id="galRow">${tiles}</div><div class="galfade" aria-hidden="true"></div>
+     <button class="btn galall" id="galAll" aria-expanded="false" aria-controls="gal">${ms('expand_more')}All templates</button></div>
+   </div>
+  </section>
+  <section class="mine" aria-labelledby="mineH">
+   <div class="minehd"><h2 id="mineH">Your designs</h2><label class="btn soft" title="Open a save file (.voltdesign.zip)">${ms('folder_open')}Open save file<input class="vh" type="file" accept=".zip,.volt,.json,application/zip,application/json" id="openFile"></label></div>
+   <div class="dlist" id="dlist" role="list"><p class="dnote">Loading …</p></div>
+   <p class="dnote">Your designs are kept in this browser on this device, not online. Export a save file to keep a copy or to move a design to another device.</p>
+  </section>`;
+  drawHomeThumbs();
+  renderDesignList();
+}
+/* template previews: the first page, whole (contain) */
+function drawHomeThumbs() {
+  if (VIEW_NAME !== 'home') return;
+  document.querySelectorAll('#home canvas[data-th]').forEach((c) => {
+    const d = TEMPLATES[c.dataset.th]?.doc;
+    if (!d) return;
+    const H = FMT[d.fmt].h,
+      s = Math.min(320 / 1080, 400 / H);
+    c.width = Math.round(1080 * s);
+    c.height = Math.round(H * s);
+    renderPost(c.getContext('2d'), d, s);
+  });
+}
+const fmtSize = (b) =>
+  b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${Math.round(b / 1024)} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`;
+function fmtDate(iso) {
+  const t = new Date(iso);
+  if (isNaN(t)) return '';
+  const time = t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    today = new Date(),
+    y = new Date(Date.now() - 86400000),
+    same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(t, today)) return `Today, ${time}`;
+  if (same(t, y)) return `Yesterday, ${time}`;
+  return (
+    t.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      ...(t.getFullYear() === today.getFullYear() ? {} : { year: 'numeric' }),
+    }) + (t.getFullYear() === today.getFullYear() ? `, ${time}` : '')
+  );
+}
+async function renderDesignList() {
+  const el = document.getElementById('dlist');
+  if (!el) return;
+  let list;
+  try {
+    list = await listDesigns();
+  } catch (err) {
+    console.error(err);
+    el.innerHTML = `<p class="dnote">This browser does not let the editor keep designs (${esc(err.message || err)}). You can still make designs and export them.</p>`;
+    return;
+  }
+  THUMB_URLS.forEach((u) => URL.revokeObjectURL(u));
+  THUMB_URLS = [];
+  list.sort((a, b) => (b.modified || '').localeCompare(a.modified || ''));
+  if (!list.length) {
+    el.innerHTML = '<p class="dnote empty">No designs yet. Start with a blank design or a template above.</p>';
+    return;
+  }
+  el.innerHTML =
+    `<div class="drow dhead" aria-hidden="true"><span></span><span>Name</span><span>Last changed</span><span class="dsize">Size</span><span></span></div>` +
+    list
+      .map((r) => {
+        let th = '';
+        if (r.thumb instanceof Blob) {
+          const u = URL.createObjectURL(r.thumb);
+          THUMB_URLS.push(u);
+          th = `<img src="${u}" alt="">`;
+        }
+        return `<div class="drow" role="listitem"><button class="dopen" data-open="${esc(r.id)}"><span class="dth">${th}</span><span class="dname">${esc(r.name || SAVE_FILE.untitled)}<small>${r.pages || 1} ${r.pages > 1 ? 'pages' : 'page'} · ${esc(FMT[r.format]?.name || '')}</small></span><span class="ddate">${esc(fmtDate(r.modified))}</span><span class="dsize">${fmtSize(r.size || 0)}</span></button><button class="ib" data-deldesign="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Delete ${esc(r.name || '')}" title="Delete">${ms('delete')}</button></div>`;
+      })
+      .join('');
+}
+function toggleGallery(open) {
+  const g = document.getElementById('gal'),
+    b = document.getElementById('galAll');
+  if (!g) return;
+  g.classList.toggle('all', open);
+  b.setAttribute('aria-expanded', open);
+  document.body.classList.toggle('noscroll', open);
+  if (open) document.getElementById('galClose').focus();
+  else b.focus();
+}
+
+const homeEl = document.getElementById('home');
+homeEl.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  try {
+    if (b.id === 'galAll') toggleGallery(true);
+    else if (b.id === 'galClose') toggleGallery(false);
+    else if (d.new === 'blank') {
+      document.body.classList.remove('noscroll');
+      createDesign(doc({ layout: 'tl' }, []));
+    } else if (d.new != null) {
+      document.body.classList.remove('noscroll');
+      createDesign(await templateDoc(+d.new));
+    } else if (d.open) {
+      history.pushState(null, '', '#/design/' + d.open);
+      openDesign(d.open);
+    } else if (d.deldesign)
+      showModal(
+        'Delete this design?',
+        `<p>“${esc(d.name || SAVE_FILE.untitled)}” will be removed from this browser. This can’t be undone.</p>`,
+        [
+          ['Cancel', 'plain'],
+          [
+            'Delete',
+            'danger',
+            async () => {
+              await deleteDesign(d.deldesign);
+              renderDesignList();
+            },
+          ],
+        ],
+        b,
+      );
+  } catch (err) {
+    console.error(err);
+    showModal('That didn’t work', `<p>${esc(err.message || err)}</p>`, [['OK']]);
+  }
+});
+homeEl.addEventListener('change', async (e) => {
+  const t = e.target,
+    f = t.files && t.files[0];
+  if (t.id !== 'openFile' || !f) return;
+  t.value = '';
+  try {
+    const d = await readProject(f);
+    const fromName = f.name
+      .replace(/(\.voltdesign)?\.(zip|volt|json)$/i, '')
+      .replace(/-\d{4}-\d\d-\d\dT\d\d-\d\d$/, '');
+    d.meta = { ...d.meta, name: d.meta?.name || fromName || SAVE_FILE.untitled };
+    createDesign(d);
+  } catch (err) {
+    console.error(err);
+    showModal('That didn’t work', '<p>The file could not be read. Please try another one.</p>', [['OK']]);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (
+    e.key === 'Escape' &&
+    document.getElementById('gal')?.classList.contains('all') &&
+    !modal.classList.contains('on')
+  )
+    toggleGallery(false);
+});

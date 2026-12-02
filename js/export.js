@@ -1,4 +1,4 @@
-/* ================= export: PNG, JPG, ZIP, PDF (vector), project file ================= */
+/* ================= export: PNG, JPG (1x, 2x, 3x), ZIP, PDF and SVG (vector), save file ================= */
 let dl = null;
 try {
   window.claude
@@ -42,47 +42,58 @@ const toBlob = (c, type) =>
   new Promise((ok, no) =>
     c.toBlob((b) => (b ? ok(b) : no(new Error('The image is too big for this browser.'))), type, EXPORT.jpgQuality),
   );
-function pageCanvas(i) {
+/* one page at 1x, 2x or 3x */
+function pageCanvas(i, scale = 1) {
   const H = FMT[D.fmt].h,
     c = document.createElement('canvas');
-  c.width = 1080;
-  c.height = H;
-  renderPage(c.getContext('2d'), D, i, LAST.pages[i].blocks);
+  c.width = 1080 * scale;
+  c.height = H * scale;
+  const g = c.getContext('2d');
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  renderPage(g, D, i, LAST.pages[i].blocks);
   return c;
 }
 async function doExport(kind) {
-  const base = 'volt-' + D.fmt,
+  const base = safeName(D.meta?.name),
     [k, pi] = kind.split(':'),
     i = pi == null ? null : +pi,
     P = (LAST = paginate(D)),
-    n = P.pages.length;
+    n = P.pages.length,
+    sc = UI.scale || 1,
+    at = sc > 1 ? `@${sc}x` : '';
   const nm = (j) => (n > 1 ? `${base}-page-${j + 1}` : base);
+  const mime = (t) => (t === 'png' ? 'image/png' : 'image/jpeg');
   try {
     if (k === 'png' || k === 'jpg') {
       const j = i ?? 0;
-      return save(await toBlob(pageCanvas(j), k === 'png' ? 'image/png' : 'image/jpeg'), `${nm(j)}.${k}`);
+      return save(await toBlob(pageCanvas(j, sc), mime(k)), `${nm(j)}${at}.${k}`);
     }
     if (k === 'all-png' || k === 'all-jpg') {
       const [W, H] = worldSize(D, n, 0),
         c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
-      renderWorld(c.getContext('2d'), D, P, 1, 0);
+      c.width = W * sc;
+      c.height = H * sc;
+      renderWorld(c.getContext('2d'), D, P, sc, 0);
       const t = k.slice(4);
-      return save(await toBlob(c, t === 'png' ? 'image/png' : 'image/jpeg'), `${base}-all-pages.${t}`);
+      return save(await toBlob(c, mime(t)), `${base}-all-pages${at}.${t}`);
     }
     if (k === 'zip-png' || k === 'zip-jpg') {
       const t = k.slice(4),
         files = [];
       for (let j = 0; j < n; j++)
-        files.push({
-          name: `${nm(j)}.${t}`,
-          blob: await toBlob(pageCanvas(j), t === 'png' ? 'image/png' : 'image/jpeg'),
-        });
-      return save(await zip(files), `${base}-pages.zip`);
+        files.push({ name: `${nm(j)}${at}.${t}`, blob: await toBlob(pageCanvas(j, sc), mime(t)) });
+      return save(await zip(files), `${base}-pages${at}.zip`);
     }
-    if (k === 'json') return save(exportProject(), `${base}.json`);
-    if (k === 'volt') return save(await exportProjectZip(), `${base}.volt`);
+    if (k === 'svg') {
+      if (i != null || n === 1) {
+        const j = i ?? 0;
+        return save(await buildSvg(D, j), `${nm(j)}.svg`);
+      }
+      const files = [];
+      for (let j = 0; j < n; j++) files.push({ name: `${nm(j)}.svg`, blob: await buildSvg(D, j) });
+      return save(await zip(files), `${base}-pages-svg.zip`);
+    }
+    if (k === 'savefile') return save(await exportProjectZip(), saveFileName());
     if (k === 'pdf') {
       const b = await buildPdf(D, i == null ? null : [i]);
       return save(b, `${i == null ? base : nm(i)}${D.fmt === 'dina' ? '-' + UI.din : ''}.pdf`);

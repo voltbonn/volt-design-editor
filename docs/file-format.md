@@ -1,15 +1,19 @@
-# Volt Design Editor: project file format
+# Volt Design Editor: save file format
 
-Projects and templates use the same format. A design you save can be put into `templates/` and used as a template right away.
+Save files and templates use exactly the same format. A design you save can be put into `templates/` and used as a template right away.
 
-There are two ways to store a project:
+A **save file** is a ZIP file named `<name>-<date>T<time>.voltdesign.zip`, for example `Untitled-2026-12-02T20-54.voltdesign.zip`. Inside:
 
-| File | What it is | When to use it |
-|---|---|---|
-| `.json` | One readable JSON file. Images are embedded as `data:` URLs. | Templates, small designs, looking at a file by hand |
-| `.volt` | A ZIP file with `document.json` and the images in `assets/` | Designs with photos. Later also videos or GIFs |
+| Path | What it is |
+|---|---|
+| `document.json` | The design (described below) |
+| `assets/…` | The images, for example `assets/image-1.jpg`. Later also videos or GIFs |
 
-Both contain the same JSON document. The editor opens both.
+A **template** is the same thing: either such a ZIP file, or the same files unzipped in a folder (`templates/quote/document.json` and `templates/quote/assets/…`). Unzipped folders are easier to read and change by hand.
+
+The designs the editor keeps in the browser (IndexedDB) are stored as the same ZIP.
+
+The editor still opens older files: `.volt` (the same ZIP) and `.json` (one JSON file with the images embedded as `data:` URLs).
 
 ## Rules that keep files working for a long time
 
@@ -27,7 +31,7 @@ Both contain the same JSON document. The editor opens both.
 {
   "format": "volt-design",
   "version": 1,
-  "generator": { "name": "Volt Design Editor", "version": "2026.11.30", "url": "https://design.volt.link" },
+  "generator": { "name": "Volt Design Editor", "version": "2026.12.02", "url": "https://design.volt.link" },
   "meta": { "name": "Quote", "description": "Insta post, top and bottom", "created": "2026-11-30T09:00:00.000Z", "modified": "2026-11-30T09:10:00.000Z" },
   "document": { "canvas": "instagram-post", "pageCount": 1 },
   "pages": [
@@ -107,4 +111,4 @@ Both contain the same JSON document. The editor opens both.
 { "id": "image-1", "type": "image", "mimeType": "image/jpeg", "src": "assets/image-1.jpg" }
 ```
 
-`src` can be a path inside the `.volt` ZIP, a `data:` URL, or a URL. In templates, relative paths are relative to the template file. Uploaded SVG icons are assets with `"type": "icon"` and a `label`.
+`src` is usually a path inside the ZIP (`assets/image-1.jpg`). It can also be a `data:` URL or a URL. In an unzipped template, paths are relative to its `document.json`. Uploaded SVG icons are assets with `"type": "icon"` and a `label`.
