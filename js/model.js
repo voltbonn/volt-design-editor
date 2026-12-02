@@ -15,7 +15,7 @@ const row = (kids) => N.section(kids, { dir: 'row', gap: 40 });
 const col40 = (kids) => N.section(kids, { gap: 40 });
 const layoutsOf = (f) => LAYOUTS[f];
 const layoutOf = (d) => layoutsOf(d.fmt).find((l) => l.id === d.layout) || layoutsOf(d.fmt)[0];
-/* settings of one page: layout, background and the logo (or the claim) */
+/* settings of one page: format, layout, background and the logo (or the claim) */
 function page(fmt, o = {}) {
   const L = LAYOUTS[fmt].find((l) => l.id === o.layout) || LAYOUTS[fmt][0];
   return {
@@ -23,16 +23,17 @@ function page(fmt, o = {}) {
     photo: false,
     photoSrc: null,
     ...o,
+    fmt,
     layout: L.id,
     logo: { size: L.size, script: 'Latn', kind: 'logo', lang: 'en', color: 'auto', ...(o.logo || {}) },
   };
 }
 function doc(o, children) {
   const { fmt = 'post', ...p } = o;
-  return { fmt, pageCount: 1, pages: [page(fmt, p)], root: N.section(children) };
+  return { pageCount: 1, pages: [page(fmt, p)], root: N.section(children) };
 }
 function docPages(fmt, pages, children) {
-  return { fmt, pageCount: pages.length, pages: pages.map((p) => page(fmt, p)), root: N.section(children) };
+  return { pageCount: pages.length, pages: pages.map((p) => page(p.fmt || fmt, p)), root: N.section(children) };
 }
 /* the design being edited */
 let D = doc({ layout: 'tl' }, []);

@@ -1,15 +1,43 @@
 /* ================= pages ================= */
-const vertical = (d) => d.fmt === 'dina';
-const origin = (d, i, gap = PAGE_GAP) => (vertical(d) ? [0, i * (FMT[d.fmt].h + gap)] : [i * 1080, 0]);
+/* every page has its own format. Insta posts next to each other join up (a carousel),
+   every other page stands on its own with a gap. Only DIN A pages are stacked like a document */
+const fmtOf = (d, i = 0) => d.pages[Math.min(i, d.pages.length - 1)]?.fmt || 'post';
+function worldLayout(d, n, gap = PAGE_GAP) {
+  let vert = n > 0;
+  for (let i = 0; i < n; i++) if (fmtOf(d, i) !== 'dina') vert = false;
+  const pos = [];
+  let x = 0,
+    y = 0,
+    H = 0;
+  for (let i = 0; i < n; i++) {
+    const h = FMT[fmtOf(d, i)].h;
+    if (vert) {
+      if (i) y += gap;
+      pos.push([0, y, 1080, h]);
+      y += h;
+    } else {
+      if (i) x += fmtOf(d, i) === 'post' && fmtOf(d, i - 1) === 'post' ? 0 : gap;
+      pos.push([x, 0, 1080, h]);
+      x += 1080;
+      H = Math.max(H, h);
+    }
+  }
+  return { pos, W: vert ? 1080 : x, H: vert ? y : H, vertical: vert };
+}
+const origin = (d, i, gap = PAGE_GAP) => worldLayout(d, i + 1, gap).pos[i].slice(0, 2);
 const worldSize = (d, n, gap = PAGE_GAP) => {
-  const H = FMT[d.fmt].h;
-  return vertical(d) ? [1080, n * H + (n - 1) * gap] : [n * 1080, H];
+  const L = worldLayout(d, n, gap);
+  return [L.W, L.H];
+};
+const sameFormat = (d, n) => {
+  for (let i = 1; i < n; i++) if (fmtOf(d, i) !== fmtOf(d, 0)) return false;
+  return true;
 };
 /* a page as the renderer sees it: the document's format plus this page's settings and blocks */
 function pv(d, i, blocks = []) {
   const p = d.pages[Math.min(i, d.pages.length - 1)];
   return {
-    fmt: d.fmt,
+    fmt: p.fmt || 'post',
     layout: p.layout,
     bg: p.bg,
     photo: p.photo,
@@ -22,9 +50,11 @@ function pv(d, i, blocks = []) {
 const MCTX = document.createElement('canvas').getContext('2d');
 /* split the block list into pages: at every page break, and when a page is full (then the next block moves on) */
 function paginate(d) {
-  const F = FMT[d.fmt],
-    avail = F.h - 2 * F.pad,
-    out = [];
+  const out = [],
+    avail = () => {
+      const F = FMT[fmtOf(d, out.length)];
+      return F.h - 2 * F.pad;
+    };
   let cur = [],
     h = 0,
     start = { kind: 'first' };
@@ -40,7 +70,7 @@ function paginate(d) {
       continue;
     }
     const bh = measure(MCTX, n, 920, pv(d, out.length), 'left').h;
-    if (cur.length && h + 80 + bh > avail + 0.5) {
+    if (cur.length && h + 80 + bh > avail() + 0.5) {
       push();
       start = { kind: 'auto', id: n.id };
     }
@@ -76,7 +106,7 @@ const pvOf = (n) => {
 };
 function renderPage(ctx, d, i, blocks) {
   const v = pv(d, i, blocks),
-    F = FMT[d.fmt],
+    F = FMT[v.fmt],
     H = F.h,
     avail = H - 2 * F.pad;
   ctx.fillStyle = PAL[v.bg];
@@ -124,12 +154,12 @@ function renderPost(ctx, d, s = 1, i = 0) {
 }
 /* every page on one canvas */
 function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null) {
-  const H = FMT[d.fmt].h,
+  const L = worldLayout(d, P.pages.length, gap),
     over = [];
   ctx.save();
   ctx.setTransform(res, 0, 0, res, 0, 0);
   P.pages.forEach((p, i) => {
-    const [ox, oy] = origin(d, i, gap);
+    const [ox, oy, , H] = L.pos[i];
     ctx.save();
     ctx.translate(ox, oy);
     ctx.beginPath();

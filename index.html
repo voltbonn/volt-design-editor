@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <!--
   Volt Design Editor · https://design.volt.link
   A visual editor for Volt social media posts and print, following the Volt design.
@@ -12,74 +12,136 @@
     sw.js       keeps the editor working offline; manifest.webmanifest makes it installable
 -->
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Volt Design Editor</title>
-<meta name="description" content="Make Volt social media posts, stories and print designs that follow the Volt design.">
-<meta name="theme-color" content="#502379">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/app/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Volt Design">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Volt Design Editor</title>
+    <meta
+      name="description"
+      content="Make Volt social media posts, stories and print designs that follow the Volt design."
+    />
+    <meta name="theme-color" content="#502379" />
+    <meta name="build" content="12e1c93ad4" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/app/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Volt Design" />
 
-<link rel="stylesheet" href="css/variables.css">
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/toolbar.css">
-<link rel="stylesheet" href="css/preview.css">
-<link rel="stylesheet" href="css/layers.css">
-<link rel="stylesheet" href="css/popups.css">
-<link rel="stylesheet" href="css/modal.css">
-<link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/variables.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/fonts.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/base.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/toolbar.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/preview.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/layers.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/popups.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/modal.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/home.css?v=502b4b4524" />
 
-<!-- the scripts share one global scope and run in this order -->
-<script defer src="js/config.js"></script>
-<script defer src="js/assets.js"></script>
-<script defer src="js/model.js"></script>
-<script defer src="js/colors.js"></script>
-<script defer src="js/drawing.js"></script>
-<script defer src="js/text.js"></script>
-<script defer src="js/layout.js"></script>
-<script defer src="js/pages.js"></script>
-<script defer src="js/preview.js"></script>
-<script defer src="js/layers.js"></script>
-<script defer src="js/popups.js"></script>
-<script defer src="js/events.js"></script>
-<script defer src="js/zip.js"></script>
-<script defer src="js/project-file.js"></script>
-<script defer src="js/export.js"></script>
-<script defer src="js/pdf.js"></script>
-<script defer src="js/svg.js"></script>
-<script defer src="js/library.js"></script>
-<script defer src="js/home.js"></script>
-<script defer src="js/offline.js"></script>
-<script defer src="js/main.js"></script>
-</head>
-<body data-view="boot">
-<div class="boot" id="boot"><p id="bootText">Loading fonts, icons and templates …</p></div>
-<div class="home" id="home" hidden></div>
-<div class="app" id="editor" hidden>
- <div class="left">
-  <div class="bar" id="bar">
-   <button class="homebtn" id="homeBtn" aria-label="Home: your designs and templates" title="Home: your designs and templates"><span class="ms">home</span></button>
-   <input class="title" id="titleIn" value="Untitled" aria-label="Name of the design" title="Click to rename" spellcheck="false" autocomplete="off" maxlength="120">
-   <div class="tools" id="barTools"></div>
-   <span class="grow"></span>
-   <button class="btn savebtn" id="saveBtn" data-state="saved" disabled><span class="ms">check</span><span>Saved</span></button>
-   <button class="btn" data-pop="export" aria-haspopup="true" aria-expanded="false"><span class="ms">download</span>Export</button>
-  </div>
-  <div class="view" id="view"><div class="stage" id="stage"><canvas id="cv" width="1080" height="1440" aria-label="Post preview"></canvas><canvas id="ov" width="1080" height="1440" aria-hidden="true"></canvas></div><div class="hov" id="hov"><span></span></div>
-   <div class="zbar" id="zbar"><button id="zout" aria-label="Zoom out" title="Zoom out"><span class="ms">zoom_out</span></button><div class="zs"><input type="range" id="zoom" min="0" max="1000" step="1" aria-label="Zoom"><div class="zmarks" id="zmarks" aria-hidden="true"></div></div><button id="zin" aria-label="Zoom in" title="Zoom in"><span class="ms">zoom_in</span></button><div class="zcombo" id="zcombo"><input id="zpct" value="100%" aria-label="Zoom in percent" title="Zoom: type a number or pick one" autocomplete="off" spellcheck="false" inputmode="decimal"><button id="zmenuBtn" aria-label="Zoom options" aria-haspopup="true" aria-expanded="false"><span class="ms">expand_less</span></button><div class="zmenu" id="zmenu" role="menu" hidden></div></div></div></div>
-  <div class="warn" id="warn"><span class="ms">warning</span><span id="warnText"></span></div>
- </div>
- <div class="right" id="panel">
-  <div class="phd"><h2>Layers</h2></div>
-  <div id="tree"></div>
-  <button class="addbtn" id="addBtn" data-pop="add" aria-haspopup="true" aria-expanded="false"><span class="ms">add</span>Add block</button>
- </div>
-</div>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div><h3 id="mTitle"></h3><div id="mBody"></div><div class="acts" id="mActs"></div></div></div>
-<div class="toast" id="toast" role="status" hidden></div>
-</body>
+    <!-- the scripts share one global scope and run in this order -->
+    <script defer src="js/config.js?v=502b4b4524"></script>
+    <script defer src="js/assets.js?v=502b4b4524"></script>
+    <script defer src="js/model.js?v=502b4b4524"></script>
+    <script defer src="js/colors.js?v=502b4b4524"></script>
+    <script defer src="js/drawing.js?v=502b4b4524"></script>
+    <script defer src="js/text.js?v=502b4b4524"></script>
+    <script defer src="js/layout.js?v=502b4b4524"></script>
+    <script defer src="js/pages.js?v=502b4b4524"></script>
+    <script defer src="js/preview.js?v=502b4b4524"></script>
+    <script defer src="js/layers.js?v=502b4b4524"></script>
+    <script defer src="js/popups.js?v=502b4b4524"></script>
+    <script defer src="js/events.js?v=502b4b4524"></script>
+    <script defer src="js/zip.js?v=502b4b4524"></script>
+    <script defer src="js/project-file.js?v=502b4b4524"></script>
+    <script defer src="js/export.js?v=502b4b4524"></script>
+    <script defer src="js/pdf.js?v=502b4b4524"></script>
+    <script defer src="js/svg.js?v=502b4b4524"></script>
+    <script defer src="js/library.js?v=502b4b4524"></script>
+    <script defer src="js/home.js?v=502b4b4524"></script>
+    <script defer src="js/offline.js?v=502b4b4524"></script>
+    <script defer src="js/main.js?v=502b4b4524"></script>
+  </head>
+  <body data-view="boot">
+    <div class="boot" id="boot"><p id="bootText">Loading fonts, icons and templates …</p></div>
+    <div class="home" id="home" hidden></div>
+    <div class="app" id="editor" hidden>
+      <div class="left">
+        <div class="bar" id="bar">
+          <button
+            class="homebtn"
+            id="homeBtn"
+            aria-label="Home: your designs and templates"
+            title="Home: your designs and templates"
+          >
+            <span class="ms">home</span>
+          </button>
+          <input
+            class="title"
+            id="titleIn"
+            value="Untitled"
+            aria-label="Name of the design"
+            title="Click to rename"
+            spellcheck="false"
+            autocomplete="off"
+            maxlength="120"
+          />
+          <span class="grow"></span>
+          <button class="btn savebtn" id="saveBtn" data-state="saved" disabled>
+            <span class="ms">check</span><span>Saved</span>
+          </button>
+          <button class="btn" data-pop="export" aria-haspopup="true" aria-expanded="false">
+            <span class="ms">download</span>Export
+          </button>
+        </div>
+        <div class="view" id="view">
+          <div class="stage" id="stage">
+            <canvas id="cv" width="1080" height="1440" aria-label="Post preview"></canvas
+            ><canvas id="ov" width="1080" height="1440" aria-hidden="true"></canvas>
+          </div>
+          <div class="hov" id="hov"><span></span></div>
+          <div class="pageui" id="pageui"></div>
+          <div class="zbar" id="zbar">
+            <button id="zout" aria-label="Zoom out" title="Zoom out"><span class="ms">zoom_out</span></button>
+            <div class="zs">
+              <input type="range" id="zoom" min="0" max="1000" step="1" aria-label="Zoom" />
+              <div class="zmarks" id="zmarks" aria-hidden="true"></div>
+            </div>
+            <button id="zin" aria-label="Zoom in" title="Zoom in"><span class="ms">zoom_in</span></button>
+            <div class="zcombo" id="zcombo">
+              <input
+                id="zpct"
+                value="100%"
+                aria-label="Zoom in percent"
+                title="Zoom: type a number or pick one"
+                autocomplete="off"
+                spellcheck="false"
+                inputmode="decimal"
+              /><button id="zmenuBtn" aria-label="Zoom options" aria-haspopup="true" aria-expanded="false">
+                <span class="ms">expand_less</span>
+              </button>
+              <div class="zmenu" id="zmenu" role="menu" hidden></div>
+            </div>
+            <span class="zsep"></span
+            ><button class="ztog" id="guidesBtn" aria-pressed="false" title="Show grid, paddings, gaps and page edges">
+              <span class="ms">grid_4x4</span>Grid &amp; Helplines
+            </button>
+          </div>
+        </div>
+        <div class="warn" id="warn"><span class="ms">warning</span><span id="warnText"></span></div>
+      </div>
+      <div class="right" id="panel">
+        <div id="tree"></div>
+        <button class="addbtn" id="addBtn" data-pop="add" aria-haspopup="true" aria-expanded="false">
+          <span class="ms">add</span>Add block
+        </button>
+      </div>
+    </div>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <div>
+        <h3 id="mTitle"></h3>
+        <div id="mBody"></div>
+        <div class="acts" id="mActs"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
 </html>

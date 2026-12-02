@@ -302,7 +302,7 @@ class SvgCtx {
 async function buildSvg(d, i) {
   await loadTTF();
   const P = paginate(d),
-    H = FMT[d.fmt].h,
+    H = FMT[fmtOf(d, i)].h,
     ctx = new SvgCtx();
   renderPage(ctx, d, i, P.pages[i].blocks);
   while (ctx.stack.length) ctx.restore();

@@ -23,32 +23,37 @@ On `localhost` the offline mode is off, so you always see your latest files. Add
 
 ### Offline and updates
 
-`sw.js` keeps every file the editor loads in the browser and always starts from there. At start (and every half hour) it compares the kept code files with the server, once a day all files. When something changed, the editor asks whether to update, and only then the new files replace the old ones, all at once. There is no version number to keep up to date by hand: pushing to `main` is enough.
+`sw.js` keeps every file the editor loads in the browser and always starts from there. When something changed on the server, the editor asks whether to update, and only then the new files replace the old ones, all at once.
+
+### Before every commit: `python3 tools/stamp.py`
+
+Cloudflare keeps every file for up to 4 hours. Without a version in the address, a browser could get new and old files mixed. So every file is loaded with the version of all files in its address (`js/app.js?v=12e1c93ad4`), and only `index.html` (not kept by Cloudflare) names the version. `tools/stamp.py` computes the version from the files and writes it into `index.html` (`<meta name="build">` and the `?v=` of every script and style) and into `css/fonts.css`. Run it after every change and commit what it changed. Running it twice changes nothing.
 
 ## Where things are
 
-| Path | What's inside |
-|---|---|
-| `index.html` | The page. Loads the CSS and the scripts in order |
-| `css/variables.css` | Colours and sizes of the editor itself |
-| `css/*.css` | Styles, one file per part: base, toolbar, preview, layers, popups, modal, fonts |
-| `js/config.js` | **Everything you can configure**: post colours, formats, layouts, text styles, sizes, grid, paths |
-| `js/assets.js` | Loads the icons, logos and claims listed in `assets/assets.json` |
-| `js/model.js` | The design: blocks and pages |
-| `js/colors.js` | Which colours are allowed where, and what "Auto" means |
-| `js/text.js`, `js/layout.js`, `js/pages.js`, `js/drawing.js` | Drawing a design on a canvas |
-| `js/preview.js` | The preview: zoom, pan, guides, hover |
-| `js/layers.js`, `js/popups.js`, `js/events.js` | The layers panel and its menus |
-| `js/project-file.js` | Save files: writing and reading them, loading templates |
-| `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js` | Export to images, PDF, SVG and ZIP |
-| `js/library.js` | Your designs in the browser (IndexedDB), autosave, the Save button, Home |
-| `js/home.js` | The start page |
-| `js/offline.js`, `sw.js`, `manifest.webmanifest` | Offline mode, updates, installing as an app |
-| `js/main.js` | Start-up |
-| `assets/` | Fonts, icons, multicolour icons, logos, claims, example photo |
-| `templates/` | Templates and mini templates (unzipped save files), listed in `templates/index.json` |
-| `assets/app/` | App icons |
-| `docs/file-format.md` | The save file format |
+| Path                                                         | What's inside                                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `index.html`                                                 | The page. Loads the CSS and the scripts in order                                                  |
+| `css/variables.css`                                          | Colours and sizes of the editor itself                                                            |
+| `css/*.css`                                                  | Styles, one file per part: base, toolbar, preview, layers, popups, modal, fonts                   |
+| `js/config.js`                                               | **Everything you can configure**: post colours, formats, layouts, text styles, sizes, grid, paths |
+| `js/assets.js`                                               | Loads the icons, logos and claims listed in `assets/assets.json`                                  |
+| `js/model.js`                                                | The design: blocks and pages                                                                      |
+| `js/colors.js`                                               | Which colours are allowed where, and what "Auto" means                                            |
+| `js/text.js`, `js/layout.js`, `js/pages.js`, `js/drawing.js` | Drawing a design on a canvas                                                                      |
+| `js/preview.js`                                              | The preview: zoom, pan, guides, hover                                                             |
+| `js/layers.js`, `js/popups.js`, `js/events.js`               | The layers panel and its menus                                                                    |
+| `js/project-file.js`                                         | Save files: writing and reading them, loading templates                                           |
+| `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js`        | Export to images, PDF, SVG and ZIP                                                                |
+| `js/library.js`                                              | Your designs in the browser (IndexedDB), autosave, the Save button, Home                          |
+| `js/home.js`                                                 | The start page                                                                                    |
+| `js/offline.js`, `sw.js`, `manifest.webmanifest`             | Offline mode, updates, installing as an app                                                       |
+| `tools/stamp.py`                                             | Writes the version into `index.html` and `css/fonts.css` (run before every commit)                |
+| `js/main.js`                                                 | Start-up                                                                                          |
+| `assets/`                                                    | Fonts, icons, multicolour icons, logos, claims, example photo                                     |
+| `templates/`                                                 | Templates and mini templates (unzipped save files), listed in `templates/index.json`              |
+| `assets/app/`                                                | App icons                                                                                         |
+| `docs/file-format.md`                                        | The save file format                                                                              |
 
 The scripts are classic scripts that share one global scope, loaded in the order of `index.html`. There are no dependencies.
 

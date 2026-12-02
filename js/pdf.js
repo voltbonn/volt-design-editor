@@ -460,26 +460,27 @@ async function loadTTF() {
   if (TTF) return TTF;
   const t = {};
   for (const k in PDF_FONTS) {
-    const by = new Uint8Array(await (await fetch(PATHS.pdfFonts[k])).arrayBuffer());
+    const by = new Uint8Array(await (await fetch(withV(PATHS.pdfFonts[k]))).arrayBuffer());
     t[k] = { ...parseTTF(by), bytes: by };
   }
   return (TTF = t);
 }
 async function buildPdf(d, idxs = null) {
   await loadTTF();
-  const F = FMT[d.fmt],
-    mmPt = 72 / 25.4,
-    wPt = d.fmt === 'dina' ? DIN_SIZES[UI.din] * mmPt : d.fmt === 'dinl' ? 99 * mmPt : 1080 * 0.75,
-    s = wPt / 1080,
-    hPt = F.h * s;
   const P = paginate(d),
     list = idxs || P.pages.map((_, i) => i),
     ctx = new PdfCtx(),
     contents = [];
+  /* every page in its own size: DIN A in the chosen paper size, DIN lang 99 mm wide, screens 0.75 pt per px */
   for (const i of list) {
+    const f = fmtOf(d, i),
+      mmPt = 72 / 25.4,
+      wPt = f === 'dina' ? DIN_SIZES[UI.din] * mmPt : f === 'dinl' ? 99 * mmPt : 1080 * 0.75,
+      s = wPt / 1080,
+      hPt = FMT[f].h * s;
     ctx.ops = [`${f3(s)} 0 0 ${f3(-s)} 0 ${f3(hPt)} cm`];
     renderPage(ctx, d, i, P.pages[i].blocks);
-    contents.push(ctx.ops.join('\n'));
+    contents.push({ ops: ctx.ops.join('\n'), wPt, hPt });
   }
   const enc = new TextEncoder(),
     chunks = [],
@@ -517,9 +518,9 @@ async function buildPdf(d, idxs = null) {
     kids.push(pg);
     set(
       pg,
-      `<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${f3(wPt)} ${f3(hPt)}] /Resources ${res} 0 R /Contents ${content} 0 R >>`,
+      `<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${f3(c.wPt)} ${f3(c.hPt)}] /Resources ${res} 0 R /Contents ${content} 0 R >>`,
     );
-    await stream(content, '', enc.encode(c));
+    await stream(content, '', enc.encode(c.ops));
   }
   set(cat, `<< /Type /Catalog /Pages ${pages} 0 R >>`);
   set(pages, `<< /Type /Pages /Kids [${kids.map((k) => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);

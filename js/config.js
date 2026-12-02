@@ -4,6 +4,11 @@
    Volt Social Media Templates 2026 Figma file (1080px wide canvas).
    ===================================================================== */
 
+/* the version of the files (written into index.html by tools/stamp.py). Every file is loaded
+   with it in its address, so browsers and Cloudflare never mix old and new files */
+const BUILD = document.querySelector('meta[name="build"]')?.content || '';
+const withV = (u) =>
+  BUILD && !/^(data|blob):/.test(u) && !/[?&]v=/.test(u) ? u + (u.includes('?') ? '&' : '?') + 'v=' + BUILD : u;
 /* where the editor finds its files (relative to index.html) */
 const APP = {
   name: 'Volt Design Editor',
@@ -15,7 +20,7 @@ const PATHS = {
   assets: 'assets/assets.json' /* icons, multicolour icons, logos and claims (SVG) */,
   templates: 'templates/index.json' /* the templates and snippets shown in the editor */,
   serviceWorker: 'sw.js' /* keeps the editor working offline */,
-  examplePhoto: 'assets/images/example-photo.svg',
+  examplePhoto: withV('assets/images/example-photo.svg'),
   pdfFonts: {
     inter: 'assets/fonts/pdf/inter-black.ttf',
     u400: 'assets/fonts/pdf/ubuntu-regular.ttf',

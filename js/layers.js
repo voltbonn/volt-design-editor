@@ -82,16 +82,10 @@ function layoutThumb(f, L, c, bg) {
   return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="#FF2BD6"/></svg>`;
 }
 
-/* ================= top bar =================
-   Home, the design's name, Save and Export stay; the tools in the middle are redrawn with every change */
+/* ================= top bar and zoom bar =================
+   The top bar holds Home, the name, Save and Export. Pages are set up in the preview (see preview.js) */
 function renderBar() {
-  const F = FMT[D.fmt],
-    tot = LAST.pages.length,
-    min = LAST.content;
-  document.getElementById('barTools').innerHTML =
-    trig('fmt', fmtThumb(D.fmt, '#fff'), `${F.name}`) +
-    `<div class="steps" role="group" aria-label="Number of pages"><button id="pgMinus" aria-label="One page less" title="${tot <= min ? 'Every page has content. Delete a page break to remove a page.' : 'One page less'}"${tot <= min ? ' disabled' : ''}>${ms('remove')}</button><span>${tot} ${tot === 1 ? 'page' : 'pages'}</span><button id="pgPlus" aria-label="One page more" title="One page more">${ms('add')}</button></div>` +
-    `<button class="tog" id="guidesBtn" aria-pressed="${UI.guides}" title="Show grid, paddings, gaps and page edges" aria-label="Grid and helplines">${ms('grid_4x4')}<span class="lbl">Grid &amp; Helplines</span></button>`;
+  document.getElementById('guidesBtn').setAttribute('aria-pressed', UI.guides);
 }
 
 /* ================= layers ================= */
@@ -130,32 +124,24 @@ function fields(n) {
   }
   return '';
 }
-function layer(n) {
+function layer(n, pageNo) {
   const hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
     del = (l) => `<button class="ib" data-del="${n.id}" aria-label="${l}" title="${l}">${ms('delete')}</button>`;
   if (n.type === 'pagebreak')
-    return `<div class="node pbreak" data-node="${n.id}"><div class="pbl">${hdl}<span>Page break</span>${del('Delete page break')}</div></div>`;
+    return `<div class="node pbreak" data-node="${n.id}"><div class="pbl">${hdl}<span>Page break${pageNo != null ? ` <small>Page ${pageNo + 1}</small>` : ''}</span>${del('Delete page break')}</div></div>`;
   if (n.type === 'section')
     return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}<div class="dirs" role="group" aria-label="Direction"><button data-dir="${n.id}:row" class="${n.dir === 'row' ? 'on' : ''}" aria-pressed="${n.dir === 'row'}">Row</button><button data-dir="${n.id}:column" class="${n.dir === 'column' ? 'on' : ''}" aria-pressed="${n.dir === 'column'}">Column</button></div><span class="grow"></span>${n.dir === 'row' ? '<span class="fixgap">Gap 40</span>' : trig(`gap:${n.id}`, '', `Gap ${n.gap}`)}${del('Delete row or column')}</div><div class="kids">${n.children.map(layer).join('') || '<div class="empty">Empty. Drag blocks here.</div>'}</div></div>`;
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}<b>${BLOCKS[n.type][1]}</b>${del('Delete')}</div><div class="fields">${fields(n)}</div></div></div>`;
 }
-/* settings above every page: layout (with logo or claim), background, download */
-function pageHead(i) {
-  const p = D.pages[i],
-    L = layoutsOf(D.fmt).find((l) => l.id === p.layout) || layoutsOf(D.fmt)[0],
-    multi = LAST.pages.length > 1,
-    st = LAST.pages[i].start;
-  return `<div class="phead" data-page="${i}"><div class="pt"><b>${multi ? `Page ${i + 1}` : 'Page'}</b>${st.kind === 'auto' ? '<small>continues automatically</small>' : ''}<span class="grow"></span><button class="ib" data-pop="pexp:p${i}" aria-haspopup="true" aria-expanded="false" aria-label="Download page ${i + 1}" title="Download this page">${ms('download')}</button></div>
- <div class="pf">${trig('layout:p' + i, layoutThumb(D.fmt, L, '#fff', '#ffffff40'), L.name)}${trig('bg:p' + i, `<span class="sw0" style="${swatchCss(p)}"></span>`, p.photo ? 'Photo' : cname(p.bg))}</div></div>`;
-}
+/* the list: blocks, page breaks, and an "Add block" button at the end of every page */
+const addHere = (beforeId) =>
+  `<button class="addbtn inpage" data-pop="add:${beforeId}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block</button>`;
 function renderTree() {
   const t = document.getElementById('tree'),
     kids = D.root.children,
     P = LAST;
   if (!kids.length && P.pages.length === 1) {
-    t.innerHTML =
-      pageHead(0) +
-      `<div class="start"><b>An empty design</b><p>Add text, icons, images and mini templates with “Add block” below.</p></div>`;
+    t.innerHTML = `<div class="start"><b>An empty design</b><p>Add text, icons, images and mini templates with “Add block” below. Format, layout and background of a page are above the page in the preview.</p></div>`;
     return;
   }
   const at = {};
@@ -163,19 +149,16 @@ function renderTree() {
     if (p.start.id) at[p.start.id] = i;
   });
   const empty = (i) => (P.pages[i].blocks.length ? '' : '<div class="empty pe">Empty page</div>');
-  let h = pageHead(0) + empty(0);
+  let h = empty(0);
   for (const n of kids) {
     if (n.type === 'pagebreak') {
-      h += layer(n);
-      if (at[n.id] != null) h += pageHead(at[n.id]) + empty(at[n.id]);
+      h += addHere(n.id) + layer(n, at[n.id]);
+      if (at[n.id] != null) h += empty(at[n.id]);
       continue;
     }
-    if (at[n.id] != null) h += pageHead(at[n.id]);
+    if (at[n.id] != null) h += `<div class="pauto">Page ${at[n.id] + 1} continues here (the page before is full)</div>`;
     h += layer(n);
   }
-  P.pages.forEach((p, i) => {
-    if (p.start.kind === 'extra') h += pageHead(i) + empty(i);
-  });
   t.innerHTML = h;
 }
 function grow(t) {

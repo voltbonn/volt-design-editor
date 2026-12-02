@@ -162,12 +162,18 @@ function docToFile(d, { zip = false } = {}) {
         : { show: 'logo', width: widthToFile(size), script: lg.script, color: lg.color || 'auto' };
     const background = { color: p.bg };
     if (p.photo) background.photo = p.photoSrc ? asset(p.photoSrc, 'image') : BUILTIN_PHOTO;
-    return { ...p.x, layout: FILE_NAMES.layout[p.layout] || p.layout, background, logo };
+    return {
+      ...p.x,
+      canvas: FILE_NAMES.canvas[p.fmt] || FILE_NAMES.canvas.post,
+      layout: FILE_NAMES.layout[p.layout] || p.layout,
+      background,
+      logo,
+    };
   };
   const now = new Date().toISOString();
   const document = {
-    canvas: FILE_NAMES.canvas[d.fmt],
-    ...(FMT[d.fmt].print ? { paper: UI.din } : {}),
+    canvas: FILE_NAMES.canvas[fmtOf(d, 0)] /* the first page; every page has its own "canvas" too */,
+    ...(d.pages.some((p) => FMT[p.fmt]?.print) ? { paper: UI.din } : {}),
     pageCount: +d.pageCount || 1,
     ...(d.view ? { view: { ...d.view } } : {}),
   };
@@ -215,7 +221,12 @@ const safeName = (s) =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 80) || SAVE_FILE.untitled;
-const saveFileName = (d = D) => `${safeName(d.meta?.name)}-${fileStamp()}${SAVE_FILE.extension}`;
+/* names that already carry a date ("Carousel 2026-12-02 21:17") get no second one */
+const saveFileNameFor = (name) => {
+  const n = safeName(name);
+  return (/\d{4}-\d{2}-\d{2}/.test(n) ? n : `${n}-${fileStamp()}`) + SAVE_FILE.extension;
+};
+const saveFileName = (d = D) => saveFileNameFor(d.meta?.name);
 
 /* ---------- file → editor ---------- */
 
@@ -225,7 +236,7 @@ async function resolveAsset(a, ctx) {
   if (a.src.startsWith('data:')) return a.src;
   if (ctx.zipFiles && ctx.zipFiles[a.src])
     return blobToDataUrl(new Blob([ctx.zipFiles[a.src]], { type: a.mimeType || '' }));
-  const url = new URL(a.src, ctx.baseUrl || location.href).href;
+  const url = withV(new URL(a.src, ctx.baseUrl || location.href).href);
   try {
     return await blobToDataUrl(await (await fetch(url)).blob());
   } catch (_) {
@@ -253,7 +264,7 @@ async function fileToDoc(data, ctx = {}) {
       await addSvg(await (await fetch(srcOf[a.id])).text(), a.label || 'Icon', a.id);
 
   const fmt = fromFile('canvas', data.document?.canvas, 'post');
-  if (FMT[fmt].print && DIN_SIZES[data.document?.paper]) UI.din = data.document.paper;
+  if (DIN_SIZES[data.document?.paper]) UI.din = data.document.paper;
   const used = new Set();
   const nodeId = (want) => {
     const ok = typeof want === 'string' && want && !used.has(want);
@@ -324,7 +335,7 @@ async function fileToDoc(data, ctx = {}) {
     const show = lg.show || 'logo';
     const size = show === 'none' ? 0 : show === 'claim' ? 920 : widthFromFile(lg.width, undefined);
     const photo = bg.photo ? (bg.photo === BUILTIN_PHOTO ? null : srcOf[bg.photo] || null) : null;
-    const p = page0(fmt, {
+    const p = page0(q.canvas ? fromFile('canvas', q.canvas, fmt) : fmt, {
       layout: fromFile('layout', q.layout, undefined),
       bg: BGS.includes(bg.color) ? bg.color : 'purple',
       photo: !!bg.photo,
@@ -337,12 +348,11 @@ async function fileToDoc(data, ctx = {}) {
         color: ['white', 'purple'].includes(lg.color) ? lg.color : 'auto',
       },
     });
-    p.x = extras(q, ['layout', 'background', 'logo']);
+    p.x = extras(q, ['canvas', 'layout', 'background', 'logo']);
     return p;
   };
   const pages = (data.pages || []).map(page);
   return {
-    fmt,
     pageCount: +data.document?.pageCount || pages.length || 1,
     pages: pages.length ? pages : [page0(fmt)],
     root: N.section((data.blocks || []).map(block).filter(Boolean)),
@@ -383,7 +393,6 @@ function legacyToDoc(data) {
     }),
   );
   return {
-    fmt,
     pageCount: +p.pageCount || pages.length,
     pages: pages.length ? pages : [page(fmt)],
     root: N.section((p.blocks || []).map(fix)),
@@ -421,7 +430,7 @@ let TEMPLATES = []; /* {file, name, description, icon, data, ctx, doc} */
 let SNIPPETS = [];
 
 async function loadTemplates() {
-  const base = new URL(PATHS.templates, location.href);
+  const base = new URL(withV(PATHS.templates), location.href);
   let index;
   try {
     index = await (await fetch(base)).json();
@@ -433,15 +442,15 @@ async function loadTemplates() {
     try {
       let data, ctx;
       if (/\.zip$|\.volt$/i.test(file)) {
-        const zipFiles = await unzip(await (await fetch(new URL(file, base))).blob());
+        const zipFiles = await unzip(await (await fetch(withV(new URL(file, base).href))).blob());
         data = JSON.parse(new TextDecoder().decode(zipFiles['document.json']));
         ctx = { zipFiles };
       } else {
-        const url = new URL(/\.json$/i.test(file) ? file : file.replace(/\/?$/, '/document.json'), base);
+        const url = withV(new URL(/\.json$/i.test(file) ? file : file.replace(/\/?$/, '/document.json'), base).href);
         const res = await fetch(url);
         if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
         data = await res.json();
-        ctx = { baseUrl: url.href };
+        ctx = { baseUrl: url };
       }
       return {
         file,

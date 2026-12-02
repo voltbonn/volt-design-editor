@@ -35,7 +35,7 @@ function drawHomeThumbs() {
   document.querySelectorAll('#home canvas[data-th]').forEach((c) => {
     const d = TEMPLATES[c.dataset.th]?.doc;
     if (!d) return;
-    const H = FMT[d.fmt].h,
+    const H = FMT[fmtOf(d, 0)].h,
       s = Math.min(320 / 1080, 400 / H);
     c.width = Math.round(1080 * s);
     c.height = Math.round(H * s);
@@ -89,7 +89,7 @@ async function renderDesignList() {
           THUMB_URLS.push(u);
           th = `<img src="${u}" alt="">`;
         }
-        return `<div class="drow" role="listitem"><button class="dopen" data-open="${esc(r.id)}"><span class="dth">${th}</span><span class="dname">${esc(r.name || SAVE_FILE.untitled)}<small>${r.pages || 1} ${r.pages > 1 ? 'pages' : 'page'} · ${esc(FMT[r.format]?.name || '')}</small></span><span class="ddate">${esc(fmtDate(r.modified))}</span><span class="dsize">${fmtSize(r.size || 0)}</span></button><button class="ib" data-dl="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Download the save file of ${esc(r.name || '')}" title="Download save file">${ms('download')}</button><button class="ib" data-deldesign="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Delete ${esc(r.name || '')}" title="Delete">${ms('delete')}</button></div>`;
+        return `<div class="drow" role="listitem"><button class="dopen" data-open="${esc(r.id)}"><span class="dth">${th}</span><span class="dname">${esc(r.name || SAVE_FILE.untitled)}<small>${r.pages || 1} ${r.pages > 1 ? 'pages' : 'page'} · ${esc((r.formats || [r.format]).map((f) => FMT[f]?.name || '').join(', '))}</small></span><span class="ddate">${esc(fmtDate(r.modified))}</span><span class="dsize">${fmtSize(r.size || 0)}</span></button><button class="ib" data-dl="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Download the save file of ${esc(r.name || '')}" title="Download save file">${ms('download')}</button><button class="ib" data-deldesign="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Delete ${esc(r.name || '')}" title="Delete">${ms('delete')}</button></div>`;
       })
       .join('');
 }
@@ -124,7 +124,7 @@ homeEl.addEventListener('click', async (e) => {
     } else if (d.dl) {
       const rec = await getDesignFile(d.dl);
       if (!rec) throw new Error('This design is not in this browser (any more).');
-      save(rec.blob, `${safeName(d.name)}-${fileStamp()}${SAVE_FILE.extension}`);
+      save(rec.blob, saveFileNameFor(d.name));
     } else if (d.deldesign)
       showModal(
         'Delete this design?',

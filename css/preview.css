@@ -192,3 +192,120 @@
   border-top: 1px solid #29123d1a;
   margin: 5px 4px;
 }
+
+/* the format of every page, above it, and "Add page" after the last page */
+.pageui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+.pui {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+}
+.plabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: var(--pd);
+  font: 700 13px var(--ui-font);
+  padding: 3px 6px 3px 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  height: 26px;
+}
+.plabel span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plabel .ms {
+  font-size: 18px;
+}
+.plabel:hover,
+.plabel[aria-expanded='true'] {
+  background: #29123d1a;
+}
+.addpage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 160px;
+}
+.addpg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 2px dashed var(--pl);
+  background: #ffffffb3;
+  color: var(--p);
+  font: 700 15px var(--ui-font);
+  border-radius: 8px;
+  padding: 14px 10px;
+  cursor: pointer;
+}
+.addpg:hover {
+  background: #fff;
+  border-color: var(--p);
+}
+.newfmt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--pd);
+  font: 13px var(--ui-font);
+  padding: 4px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.newfmt .ms {
+  font-size: 18px;
+}
+.newfmt:hover,
+.newfmt[aria-expanded='true'] {
+  background: #29123d1a;
+}
+/* Grid & Helplines, in the zoom bar */
+.zsep {
+  width: 1px;
+  height: 24px;
+  background: #29123d22;
+  margin: 0 4px;
+}
+.zbar > .ztog {
+  display: inline-flex;
+  width: auto;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--p);
+  font: 14px var(--ui-font);
+  padding: 5px 12px 5px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.zbar > .ztog .ms {
+  font-size: 20px;
+}
+.zbar > .ztog:hover {
+  background: var(--tint);
+}
+.zbar > .ztog[aria-pressed='true'] {
+  background: var(--pd);
+  color: #fff;
+}

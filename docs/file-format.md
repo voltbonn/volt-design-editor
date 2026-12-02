@@ -4,10 +4,10 @@ Save files and templates use exactly the same format. A design you save can be p
 
 A **save file** is a ZIP file named `<name>-<date>T<time>.voltdesign.zip`, for example `Untitled-2026-12-02T20-54.voltdesign.zip`. Inside:
 
-| Path | What it is |
-|---|---|
-| `document.json` | The design (described below) |
-| `assets/…` | The images, for example `assets/image-1.jpg`. Later also videos or GIFs |
+| Path            | What it is                                                              |
+| --------------- | ----------------------------------------------------------------------- |
+| `document.json` | The design (described below)                                            |
+| `assets/…`      | The images, for example `assets/image-1.jpg`. Later also videos or GIFs |
 
 A **template** is the same thing: either such a ZIP file, or the same files unzipped in a folder (`templates/quote/document.json` and `templates/quote/assets/…`). Unzipped folders are easier to read and change by hand.
 
@@ -32,10 +32,16 @@ The editor still opens older files: `.volt` (the same ZIP) and `.json` (one JSON
   "format": "volt-design",
   "version": 1,
   "generator": { "name": "Volt Design Editor", "version": "2026.12.02", "url": "https://design.volt.link" },
-  "meta": { "name": "Quote", "description": "Insta post, top and bottom", "created": "2026-11-30T09:00:00.000Z", "modified": "2026-11-30T09:10:00.000Z" },
+  "meta": {
+    "name": "Quote",
+    "description": "Insta post, top and bottom",
+    "created": "2026-11-30T09:00:00.000Z",
+    "modified": "2026-11-30T09:10:00.000Z"
+  },
   "document": { "canvas": "instagram-post", "pageCount": 1 },
   "pages": [
     {
+      "canvas": "instagram-post",
       "layout": "top-and-bottom",
       "background": { "color": "purple" },
       "logo": { "show": "logo", "width": { "columns": 1, "of": 4 }, "script": "Latn", "color": "auto" }
@@ -45,30 +51,31 @@ The editor still opens older files: `.volt` (the same ZIP) and `.json` (one JSON
     { "id": "n1", "type": "text", "style": "title", "color": "auto", "text": "Lorem ipsum **dolor**" },
     { "id": "n2", "type": "page-break" },
     {
-      "id": "n3", "type": "group", "direction": "row", "gap": 40,
+      "id": "n3",
+      "type": "group",
+      "direction": "row",
+      "gap": 40,
       "children": [
         { "id": "n4", "type": "image", "style": "person", "width": { "columns": 1, "of": 4 }, "asset": "image-1" },
         { "id": "n5", "type": "text", "style": "subtitle", "color": "purple-light", "text": "MEP & Volt Mitgründer" }
       ]
     }
   ],
-  "assets": [
-    { "id": "image-1", "type": "image", "mimeType": "image/jpeg", "src": "assets/image-1.jpg" }
-  ]
+  "assets": [{ "id": "image-1", "type": "image", "mimeType": "image/jpeg", "src": "assets/image-1.jpg" }]
 }
 ```
 
 ## Top level
 
-| Field | Meaning |
-|---|---|
-| `format`, `version` | See above |
-| `generator` | The program that wrote the file. Informational |
-| `meta` | `name`, `description` (shown for templates), `icon` (Material Symbol, for mini templates), `created`, `modified` |
-| `document` | `canvas`, `paper` (only for DIN A: `A0` … `A6`), `pageCount` (the minimum number of pages), `view` (optional, where you were in the editor: `zoom` (1 = 100%) and `x`, `y`, the middle of the window in design pixels) |
-| `pages` | Settings of each page, in order. If the content needs more pages, the last page's settings are used |
-| `blocks` | The content: one list for all pages, split by `page-break` blocks. Content that doesn't fit moves to a new page by itself |
-| `assets` | Images and uploaded icons, referenced by `id` |
+| Field               | Meaning                                                                                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `format`, `version` | See above                                                                                                                                                                                                                                                                |
+| `generator`         | The program that wrote the file. Informational                                                                                                                                                                                                                           |
+| `meta`              | `name`, `description` (shown for templates), `icon` (Material Symbol, for mini templates), `created`, `modified`                                                                                                                                                         |
+| `document`          | `canvas` (the format of the first page, for older readers), `paper` (only for DIN A: `A0` … `A6`), `pageCount` (the minimum number of pages), `view` (optional, where you were in the editor: `zoom` (1 = 100%) and `x`, `y`, the middle of the window in design pixels) |
+| `pages`             | Settings of each page, in order. If the content needs more pages, the last page's settings are used                                                                                                                                                                      |
+| `blocks`            | The content: one list for all pages, split by `page-break` blocks. Content that doesn't fit moves to a new page by itself                                                                                                                                                |
+| `assets`            | Images and uploaded icons, referenced by `id`                                                                                                                                                                                                                            |
 
 ## Values
 
@@ -82,10 +89,18 @@ The editor still opens older files: `.volt` (the same ZIP) and `.json` (one JSON
 
 ## Pages
 
+Every page has its own format: `canvas` (see Values). A page without `canvas` uses `document.canvas`.
+
 ```json
-{ "layout": "bottom-left", "background": { "color": "purple", "photo": "builtin:example-photo" }, "logo": { "show": "logo", "width": { "columns": 1, "of": 4 }, "script": "Latn", "color": "auto" } }
+{
+  "canvas": "instagram-post",
+  "layout": "bottom-left",
+  "background": { "color": "purple", "photo": "builtin:example-photo" },
+  "logo": { "show": "logo", "width": { "columns": 1, "of": 4 }, "script": "Latn", "color": "auto" }
+}
 ```
 
+- `canvas`: the format of this page
 - `background.color`: `purple`, `white`, `blue`, `green`, `yellow`, `orange`, `red`
 - `background.photo` (optional): an asset id, or `builtin:example-photo`
 - `logo.show`: `logo`, `claim` (the claim in the logo position, always full width) or `none`
@@ -94,16 +109,16 @@ The editor still opens older files: `.volt` (the same ZIP) and `.json` (one JSON
 
 ## Blocks
 
-| type | Fields |
-|---|---|
-| `text` | `style` (`title`, `headline-1`, `subtitle`, `headline-2`, `headline-3`, `text`, `text-small`), `color`, `text`. In the text, `**bold**` and `_italic_` work. An empty line starts a new paragraph |
-| `icon` | `icon` (an id from `assets/assets.json`, or `{ "asset": "icon-1" }` for an uploaded SVG), `width`, `color` |
-| `image` | `style` (`event`, `person`, `photo`), `width`, `asset` (missing = placeholder) |
-| `divider` | `width`, `color` |
-| `claim` | `lang`, `color` |
-| `logo` | `script`, `color` (always full width) |
-| `group` | `direction` (`column` or `row`), `gap` (px: 80 or 40), `children` |
-| `page-break` | (none) |
+| type         | Fields                                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`       | `style` (`title`, `headline-1`, `subtitle`, `headline-2`, `headline-3`, `text`, `text-small`), `color`, `text`. In the text, `**bold**` and `_italic_` work. An empty line starts a new paragraph |
+| `icon`       | `icon` (an id from `assets/assets.json`, or `{ "asset": "icon-1" }` for an uploaded SVG), `width`, `color`                                                                                        |
+| `image`      | `style` (`event`, `person`, `photo`), `width`, `asset` (missing = placeholder)                                                                                                                    |
+| `divider`    | `width`, `color`                                                                                                                                                                                  |
+| `claim`      | `lang`, `color`                                                                                                                                                                                   |
+| `logo`       | `script`, `color` (always full width)                                                                                                                                                             |
+| `group`      | `direction` (`column` or `row`), `gap` (px: 80 or 40), `children`                                                                                                                                 |
+| `page-break` | (none)                                                                                                                                                                                            |
 
 ## Assets
 

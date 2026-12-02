@@ -5,7 +5,7 @@
    While developing on localhost, the service worker only runs with ?sw
    in the address, so you always see your latest files.
    ===================================================================== */
-const OFFLINE = { reg: null, lastCheck: 0, asked: false, checkEvery: 30 * 60 * 1000, fullEvery: 24 * 3600 * 1000 };
+const OFFLINE = { reg: null, lastCheck: 0, asked: false, checkEvery: 15 * 60 * 1000 };
 
 function offlineReady() {
   if (!('serviceWorker' in navigator)) return;
@@ -28,14 +28,14 @@ function offlineReady() {
       const urls = [
         location.href.split('#')[0],
         ...performance.getEntriesByType('resource').map((r) => r.name),
-        ...Object.values(PATHS.pdfFonts),
+        ...Object.values(PATHS.pdfFonts).map(withV),
         'manifest.webmanifest',
         'assets/app/icon-192.png',
         'assets/app/icon-512.png',
         'assets/app/icon-maskable-512.png',
         'assets/app/apple-touch-icon.png',
       ].filter((u) => !u.startsWith('blob:') && !u.startsWith('data:'));
-      reg.active?.postMessage({ type: 'keep', urls });
+      reg.active?.postMessage({ type: 'keep', urls, build: BUILD });
       checkForUpdate();
     })
     .catch((err) => console.warn('Offline mode is not available:', err));
@@ -50,13 +50,7 @@ function checkForUpdate() {
   if (!reg || !navigator.onLine || OFFLINE.asked || Date.now() - OFFLINE.lastCheck < OFFLINE.checkEvery / 2) return;
   OFFLINE.lastCheck = Date.now();
   reg.update().catch(() => {});
-  /* the code at every check, fonts and drawings once a day */
-  let full = false;
-  try {
-    full = Date.now() - (+localStorage.getItem('volt-design-full-check') || 0) > OFFLINE.fullEvery;
-    if (full) localStorage.setItem('volt-design-full-check', Date.now());
-  } catch (_) {}
-  navigator.serviceWorker.controller?.postMessage({ type: 'check', full });
+  navigator.serviceWorker.controller?.postMessage({ type: 'check' });
 }
 function toast(html, buttons = []) {
   const t = document.getElementById('toast');

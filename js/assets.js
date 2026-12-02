@@ -51,9 +51,9 @@ async function loadSvg(url) {
 const art = (s) => ({ w: s.w, h: s.h, ds: s.paths.map((p) => p.d), paths: s.paths.map((p) => new VP(p.d)) });
 
 async function loadAssets() {
-  const base = new URL(PATHS.assets, location.href);
+  const base = new URL(withV(PATHS.assets), location.href);
   const man = await (await fetch(base)).json();
-  const url = (f) => new URL(f, base).href;
+  const url = (f) => withV(new URL(f, base).href);
   const all = (list, fn) => Promise.all(list.map(async (e) => fn(e, await loadSvg(url(e.file)))));
 
   await Promise.all([

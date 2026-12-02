@@ -20,9 +20,10 @@ function openPop(anchor) {
     return;
   }
   closePop();
-  anchor.scrollIntoView({ block: 'nearest' });
+  if (!anchor.closest('#view')) anchor.scrollIntoView({ block: 'nearest' });
   const el = document.createElement('div');
   el.className = /^(export|pexp)/.test(key) ? 'pop xpop' : 'pop';
+  if (anchor.closest('#view')) el.classList.add('inview');
   el.setAttribute('role', 'listbox');
   document.body.append(el);
   POP = { key, el, sel: selOf(anchor) };
@@ -33,8 +34,13 @@ function openPop(anchor) {
   });
 }
 function fillPop() {
-  const st = POP.el.scrollTop;
-  POP.el.innerHTML = buildPop(POP.key);
+  const st = POP.el.scrollTop,
+    back =
+      POP.back != null && !POP.key.startsWith('page:')
+        ? `<button class="opt back" data-v="__back">${ms('chevron_left')}<span class="grow">${LAST.pages.length > 1 ? `Page ${POP.back + 1}` : 'Page'}</span></button>`
+        : '';
+  POP.el.innerHTML = back + buildPop(POP.key);
+  POP.el.classList.toggle('xpop', /^(export|pexp)/.test(POP.key));
   placePop();
   POP.el.scrollTop = st;
 }
@@ -89,9 +95,12 @@ function colorGrid(n) {
 const pIdx = (nid) => +(nid || 'p0').slice(1);
 /* the export menu: raster images, vector files and the save file */
 function exportPop(i) {
-  const F = FMT[D.fmt],
-    n = LAST.pages.length,
+  const n = LAST.pages.length,
+    F = FMT[fmtOf(D, i ?? 0)],
     multi = i == null && n > 1,
+    same = sameFormat(D, n),
+    pagesHere = i == null ? D.pages.slice(0, n) : [D.pages[i]],
+    hasDin = pagesHere.some((p) => p.fmt === 'dina'),
     sc = UI.scale || 1,
     [W, H] = worldSize(D, n, 0),
     s = i == null ? '' : ':' + i,
@@ -102,24 +111,28 @@ function exportPop(i) {
         `<button class="chip${sc === v ? ' on' : ''}" data-v="scale:${v}" aria-pressed="${sc === v}">${v}x</button>`,
     )
     .join('')}</div></div>`;
-  const din =
-    D.fmt === 'dina'
-      ? `<div class="xrow"><span class="xlbl">Paper</span><div class="chips seg">${Object.keys(DIN_SIZES)
-          .map((k) => `<button class="chip${UI.din === k ? ' on' : ''}" data-v="din:${k}">${k}</button>`)
-          .join('')}</div></div>`
-      : '';
+  const din = hasDin
+    ? `<div class="xrow"><span class="xlbl">Paper</span><div class="chips seg">${Object.keys(DIN_SIZES)
+        .map((k) => `<button class="chip${UI.din === k ? ' on' : ''}" data-v="din:${k}">${k}</button>`)
+        .join('')}</div></div>`
+    : '';
   const pdfMeta =
-    D.fmt === 'dina'
-      ? `${UI.din}, ${DIN_SIZES[UI.din]} mm wide`
-      : D.fmt === 'dinl'
-        ? '99 × 210 mm'
-        : `${1080 * 0.75} × ${F.h * 0.75} pt`;
+    !same && multi
+      ? 'Every page in its size'
+      : F === FMT.dina
+        ? `${UI.din}, ${DIN_SIZES[UI.din]} mm wide`
+        : F === FMT.dinl
+          ? '99 × 210 mm'
+          : `${1080 * 0.75} × ${F.h * 0.75} pt`;
+  const pageSize = same || !multi ? px(1080, F.h) : `${1080 * sc} wide`;
   const x = (v, icon, label, o) => opt(v, ms(icon), label, o).replace('class="opt', 'class="opt xopt');
   const raster = multi
-    ? x('zip-png', 'folder_zip', 'PNG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: px(1080, F.h) }) +
-      x('zip-jpg', 'folder_zip', 'JPG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: px(1080, F.h) }) +
-      x('all-png', 'image', 'PNG, all pages in one image', { meta: px(W, H) }) +
-      x('all-jpg', 'image', 'JPG, all pages in one image', { meta: px(W, H) })
+    ? x('zip-png', 'folder_zip', 'PNG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: pageSize }) +
+      x('zip-jpg', 'folder_zip', 'JPG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: pageSize }) +
+      (same
+        ? x('all-png', 'image', 'PNG, all pages in one image', { meta: px(W, H) }) +
+          x('all-jpg', 'image', 'JPG, all pages in one image', { meta: px(W, H) })
+        : '')
     : x('png' + s, 'image', 'PNG', { sub: 'Sharp, for posting', meta: px(1080, F.h) }) +
       x('jpg' + s, 'image', 'JPG', { sub: 'Smaller file', meta: px(1080, F.h) });
   const vector =
@@ -129,7 +142,7 @@ function exportPop(i) {
     }) +
     x('svg' + s, 'shapes', 'SVG', {
       sub: multi ? `Every page on its own, as ZIP (${n} files)` : 'For Figma, Illustrator and the web',
-      meta: `1080 × ${F.h}`,
+      meta: same || !multi ? `1080 × ${F.h}` : '1080 wide',
     });
   return (
     `<div class="xsec"><h4>Raster image <small>PNG, JPG</small></h4>${scales}${raster}</div>` +
@@ -143,22 +156,51 @@ function buildPop(key) {
   const [kind, nid] = key.split(':'),
     n = nid && find(nid)?.node;
   switch (kind) {
-    case 'fmt':
-      return Object.entries(FMT)
-        .map(([k, f]) =>
-          opt(k, fmtThumb(k, PAL['purple-light']), f.name, { sub: f.sub, meta: f.ratio, on: D.fmt === k }),
-        )
-        .join('');
+    case 'pfmt':
+    case 'newfmt': {
+      const cur = kind === 'newfmt' ? newPageFmt() : fmtOf(D, pIdx(nid));
+      return (
+        `<h4>${kind === 'newfmt' ? 'Format of the new page' : 'Format'}</h4>` +
+        Object.entries(FMT)
+          .map(([k, f]) =>
+            opt(k, fmtThumb(k, PAL['purple-light']), f.name, { sub: f.sub, meta: f.ratio, on: cur === k }),
+          )
+          .join('')
+      );
+    }
+    case 'page': {
+      const i = pIdx(nid),
+        p = D.pages[i],
+        f = fmtOf(D, i),
+        L = layoutsOf(f).find((l) => l.id === p.layout) || layoutsOf(f)[0],
+        n = LAST.pages.length;
+      return (
+        `<h4>${n > 1 ? `Page ${i + 1}` : 'Page'}</h4>` +
+        opt('go:pfmt', fmtThumb(f, PAL['purple-light']), 'Format', { meta: FMT[f].name }) +
+        opt('go:layout', layoutThumb(f, L, '#fff', PAL.purple), 'Layout', { meta: L.name }) +
+        opt('go:bg', `<span class="sw0" style="${swatchCss(p)}"></span>`, 'Background', {
+          meta: p.photo ? 'Photo' : cname(p.bg),
+        }) +
+        opt('go:pexp', ms('download'), 'Download this page') +
+        `<hr>` +
+        (n > 1
+          ? opt('delete', ms('delete'), 'Delete page', {
+              sub: LAST.pages[i].blocks.length ? 'Its blocks are deleted too' : '',
+            }).replace('class="opt', 'class="opt danger')
+          : '')
+      );
+    }
     case 'layout': {
-      const p = D.pages[pIdx(nid)],
-        L = layoutsOf(D.fmt).find((l) => l.id === p.layout) || layoutsOf(D.fmt)[0],
+      const f = fmtOf(D, pIdx(nid)),
+        p = D.pages[pIdx(nid)],
+        L = layoutsOf(f).find((l) => l.id === p.layout) || layoutsOf(f)[0],
         sizes = L.sizes || LOGO_SIZES.map((s) => s[0]),
         lg = p.logo;
       return (
         `<h4>Layout</h4>` +
-        layoutsOf(D.fmt)
+        layoutsOf(f)
           .map((l) =>
-            opt('l:' + l.id, layoutThumb(D.fmt, l, '#fff', PAL.purple), l.name, { sub: l.sub, on: L.id === l.id }),
+            opt('l:' + l.id, layoutThumb(f, l, '#fff', PAL.purple), l.name, { sub: l.sub, on: L.id === l.id }),
           )
           .join('') +
         `<h4>Logo size</h4><div class="chips">${LOGO_SIZES.filter((s) => sizes.includes(s[0]))
@@ -259,15 +301,51 @@ function buildPop(key) {
   return '';
 }
 function pick(v) {
+  if (v === '__back') {
+    POP.key = 'page:p' + POP.back;
+    POP.back = null;
+    fillPop();
+    return;
+  }
   const [kind, nid] = POP.key.split(':'),
     n = nid && find(nid)?.node;
   let keep = false;
   switch (kind) {
-    case 'fmt':
-      setFormat(v);
+    case 'page': {
+      const i = pIdx(nid);
+      if (v.startsWith('go:')) {
+        POP.key = `${v.slice(3)}:p${i}`;
+        POP.back = i;
+        fillPop();
+        POP.el.querySelector('.opt:not(.back),button:not(.back)')?.focus({ preventScroll: true });
+        return;
+      }
+      if (v === 'delete') {
+        const anchor = document.querySelector(POP.sel),
+          nb = LAST.pages[i].blocks.length;
+        closePop();
+        if (!nb) return deletePage(i);
+        showModal(
+          `Delete page ${i + 1}?`,
+          `<p>The page and its ${nb} block${nb === 1 ? '' : 's'} are deleted.</p>`,
+          [
+            ['Cancel', 'plain'],
+            ['Delete page', 'danger', () => deletePage(i)],
+          ],
+          anchor,
+        );
+      }
+      return;
+    }
+    case 'pfmt':
+      setPageFormat(D.pages[pIdx(nid)], v);
       closePop(true);
       render();
-      fitView();
+      return;
+    case 'newfmt':
+      UI.newFmt = v;
+      closePop(true);
+      placePageUI();
       return;
     case 'layout': {
       keep = true;
@@ -276,7 +354,7 @@ function pick(v) {
         val = rest.join(':');
       if (k === 'l') {
         p.layout = val;
-        p.logo.size = (layoutsOf(D.fmt).find((l) => l.id === val) || {}).size || 0;
+        p.logo.size = (layoutsOf(p.fmt).find((l) => l.id === val) || {}).size || 0;
       } else if (k === 's') p.logo.size = +val;
       else if (k === 'c') p.logo.script = val;
       else if (k === 'k') p.logo.kind = val;
@@ -345,7 +423,10 @@ function pick(v) {
       const [t, k] = v.split(':');
       closePop();
       const add = (nodes) => {
-        D.root.children.push(...nodes);
+        /* "Add block" at the end of a page: in front of the page break that ends it */
+        const at = nid ? D.root.children.findIndex((c) => c.id === nid) : -1;
+        if (at >= 0) D.root.children.splice(at, 0, ...nodes);
+        else D.root.children.push(...nodes);
         render();
         document
           .querySelector(`[data-node="${nodes[0]?.id}"]`)
@@ -367,14 +448,43 @@ function pick(v) {
     render();
   }
 }
-function setFormat(f) {
-  D.fmt = f;
-  for (const p of D.pages) {
-    const old = p.layout,
-      L = layoutsOf(f).find((l) => l.id === old) || layoutsOf(f)[0];
-    if (L.id !== old || !(L.sizes || [0, 80, 200, 920]).includes(+p.logo.size)) {
-      p.layout = L.id;
-      p.logo.size = L.size;
-    }
+/* a page gets another format: keep its layout if the new format has it */
+function setPageFormat(p, f) {
+  p.fmt = f;
+  const old = p.layout,
+    L = layoutsOf(f).find((l) => l.id === old) || layoutsOf(f)[0];
+  if (L.id !== old || !(L.sizes || [0, 80, 200, 920]).includes(+p.logo.size)) {
+    p.layout = L.id;
+    p.logo.size = L.size;
   }
+}
+const newPageFmt = () => UI.newFmt || fmtOf(D, LAST.pages.length - 1);
+/* a new page at the end, in the chosen format. There are always enough page breaks for all pages */
+function addPage(f = newPageFmt()) {
+  const n = LAST.pages.length,
+    breaks = D.root.children.filter((c) => c.type === 'pagebreak').length;
+  if (breaks < n) D.root.children.push(N.pagebreak());
+  const p = JSON.parse(JSON.stringify(D.pages[n - 1]));
+  setPageFormat(p, f);
+  D.pages.length = n;
+  D.pages.push(p);
+  D.pageCount = n + 1;
+  render();
+  showPage(n);
+}
+/* deletes a page: its settings, its blocks and the page break it starts with */
+function deletePage(i) {
+  const P = LAST,
+    n = P.pages.length;
+  if (n < 2) return;
+  const pg = P.pages[i],
+    gone = new Set(pg.blocks.map((b) => b.id));
+  if (pg.start.kind === 'break') gone.add(pg.start.id);
+  else if (i === 0 && P.pages[1].start.kind === 'break') gone.add(P.pages[1].start.id);
+  D.root.children = D.root.children.filter((c) => !gone.has(c.id));
+  D.pages.splice(i, 1);
+  D.pageCount = n - 1;
+  render();
+  clampView();
+  applyView();
 }

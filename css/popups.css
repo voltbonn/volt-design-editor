@@ -346,3 +346,25 @@
 .opt.xsave .grow small + small {
   margin-top: 3px;
 }
+
+.pop hr {
+  border: 0;
+  border-top: 1px solid #29123d1a;
+  margin: 4px 6px;
+}
+.opt.danger {
+  color: var(--danger);
+}
+.opt.back {
+  min-height: 34px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.opt .lead .sw0 {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  display: block;
+  box-shadow: inset 0 0 0 1.5px #9f83b9;
+  background: center/cover;
+}

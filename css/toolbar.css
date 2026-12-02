@@ -17,7 +17,7 @@
   gap: 8px;
   border: 0;
   border-radius: 3px;
-  background: var(--pl);
+  background: var(--p);
   color: #fff;
   min-height: 40px;
   padding: 4px 8px 4px 10px;
@@ -41,7 +41,7 @@
   margin-left: 2px;
 }
 .dd[aria-expanded='true'] {
-  background: var(--p);
+  background: var(--pd);
 }
 .dd .sw0 {
   width: 22px;
@@ -72,10 +72,10 @@
   background: var(--pd);
 }
 .btn.soft {
-  background: var(--pl);
+  background: var(--p);
 }
 .btn.soft:hover {
-  background: var(--p);
+  background: var(--pd);
 }
 .tog {
   display: inline-flex;

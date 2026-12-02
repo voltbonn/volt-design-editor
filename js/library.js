@@ -77,7 +77,7 @@ let VIEW_NAME = 'boot'; /* boot, home or editor */
 
 /* everything that ends up in the save file */
 const docSig = (d = D) =>
-  JSON.stringify([d.fmt, d.pageCount, d.pages, d.root, d.meta?.name, FMT[d.fmt].print ? UI.din : 0]);
+  JSON.stringify([d.pageCount, d.pages, d.root, d.meta?.name, d.pages.some((p) => FMT[p.fmt]?.print) ? UI.din : 0]);
 const designName = (d = D) => d.meta?.name || SAVE_FILE.untitled;
 const isDirty = () => !!CUR.id && (!!CUR.error || docSig() !== CUR.savedSig);
 
@@ -155,7 +155,8 @@ async function saveDesign(quiet = false) {
         modified: now,
         size: blob.size + (thumb ? thumb.size : 0),
         pages,
-        format: d.fmt,
+        format: fmtOf(d, 0),
+        formats: [...new Set(d.pages.slice(0, pages).map((p) => p.fmt))],
         thumb,
       };
       await putDesign(info, blob);
@@ -189,14 +190,14 @@ async function saveDesign(quiet = false) {
 function drawPages(c, d, maxW, maxH, gap = 8) {
   const P = paginate(d),
     n = P.pages.length,
-    H = FMT[d.fmt].h,
-    s = Math.min(maxH / H, (maxW - gap * (n - 1)) / (n * 1080)),
-    pw = 1080 * s,
-    ph = H * s;
+    maxPage = Math.max(...P.pages.map((_, i) => FMT[fmtOf(d, i)].h)),
+    s = Math.min(maxH / maxPage, (maxW - gap * (n - 1)) / (n * 1080)),
+    pw = 1080 * s;
   c.width = Math.max(1, Math.ceil(n * pw + gap * (n - 1)));
-  c.height = Math.max(1, Math.ceil(ph));
+  c.height = Math.max(1, Math.ceil(maxPage * s));
   const g = c.getContext('2d');
   P.pages.forEach((p, i) => {
+    const H = FMT[fmtOf(d, i)].h;
     g.save();
     g.setTransform(s, 0, 0, s, i * (pw + gap), 0);
     g.beginPath();

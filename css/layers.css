@@ -418,3 +418,31 @@ textarea {
 .addbtn[aria-expanded='true'] {
   outline: 3px solid var(--pd);
 }
+
+/* "Add block" at the end of every page, a note where a full page continues */
+.addbtn.inpage {
+  font-size: 15px;
+  padding: 6px 10px;
+  margin: 2px 0 10px;
+  background: #ffffff;
+  opacity: 0.92;
+}
+.addbtn.inpage .ms {
+  font-size: 22px;
+}
+.addbtn.inpage:hover {
+  opacity: 1;
+}
+.pbl small {
+  opacity: 0.7;
+  font-size: 12.5px;
+  margin-left: 4px;
+}
+.pauto {
+  font-size: 12.5px;
+  color: #fff;
+  opacity: 0.85;
+  border-top: 1.5px dashed #ffffff99;
+  padding: 4px 2px 6px;
+  margin: 4px 0;
+}

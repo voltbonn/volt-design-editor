@@ -4,10 +4,10 @@
    Every file the editor loads is kept in the cache "live", and the editor
    always starts from there, with or without internet.
 
-   When the editor asks (at start and every half hour), the kept code files
-   are checked against the server (once a day all files): with ETag /
-   Last-Modified where the server answers them, otherwise by comparing the
-   contents. Changed files are put into the cache "next", and the
+   Every file of the editor has its version in its address (?v=…, written
+   by tools/stamp.py), so only the page itself (and the few files without a
+   version) has to be checked: with ETag / Last-Modified where the server
+   answers them, otherwise by comparing the contents. Changed files are put into the cache "next", and the
    editor asks you whether to update. Only when you agree, they replace the
    live files, all at once, and the editor reloads. So there is never a mix
    of old and new files, and no version number has to be kept by hand.
@@ -67,14 +67,13 @@ async function keep(urls) {
   }
 }
 
-/* compares the kept files with the server. Returns the number of changed files.
-   Usually only the code (page, scripts, styles, templates, lists); with full, also fonts and drawings */
-const CORE = /\/(js|css|templates)\/|\.(json|webmanifest)$/;
-async function check(full) {
+/* compares the kept files without a version in their address with the server. Returns the number of changed files */
+const versioned = (url) => new URL(url).searchParams.has('v');
+async function check() {
   await caches.delete(NEXT);
   const live = await caches.open(LIVE),
     next = await caches.open(NEXT),
-    reqs = (await live.keys()).filter((r) => full || r.url === SCOPE || CORE.test(new URL(r.url).pathname));
+    reqs = (await live.keys()).filter((r) => !versioned(r.url));
   let changed = 0,
     offline = false,
     i = 0;
@@ -112,6 +111,17 @@ async function check(full) {
   return offline ? 0 : changed;
 }
 
+/* removes files of older versions (and old files without a version) of the editor's own folders */
+async function tidy(build) {
+  if (!build) return;
+  const live = await caches.open(LIVE);
+  for (const req of await live.keys()) {
+    const u = new URL(req.url),
+      own = /\/(js|css|templates|assets)\//.test(u.pathname) && !u.pathname.includes('/assets/app/');
+    if (own && u.searchParams.get('v') !== build) await live.delete(req);
+  }
+}
+
 /* the new files replace the old ones, all at once */
 async function apply() {
   const live = await caches.open(LIVE),
@@ -123,8 +133,8 @@ async function apply() {
 self.addEventListener('message', (e) => {
   const m = e.data || {},
     reply = (msg) => e.source && e.source.postMessage(msg);
-  if (m.type === 'keep') e.waitUntil(keep(m.urls));
-  else if (m.type === 'check') e.waitUntil(check(m.full).then((n) => reply({ type: 'checked', changed: n })));
+  if (m.type === 'keep') e.waitUntil(tidy(m.build).then(() => keep(m.urls)));
+  else if (m.type === 'check') e.waitUntil(check().then((n) => reply({ type: 'checked', changed: n })));
   else if (m.type === 'apply') e.waitUntil(apply().then(() => reply({ type: 'applied' })));
   else if (m.type === 'skip-waiting') self.skipWaiting();
 });

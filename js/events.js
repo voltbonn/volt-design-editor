@@ -78,17 +78,7 @@ document.addEventListener('click', (e) => {
     UI.guides = !UI.guides;
     renderBar();
     draw();
-  } else if (b.id === 'pgPlus') {
-    D.pageCount = LAST.pages.length + 1;
-    render();
-    clampView();
-    applyView();
-  } else if (b.id === 'pgMinus') {
-    D.pageCount = Math.max(LAST.content, LAST.pages.length - 1);
-    render();
-    clampView();
-    applyView();
-  }
+  } else if (b.id === 'addPageBtn') addPage();
 });
 document.addEventListener('pointerdown', (e) => {
   if (POP && !e.target.closest('.pop') && !e.target.closest(POP.sel)) closePop();
