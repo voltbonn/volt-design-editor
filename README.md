@@ -23,7 +23,7 @@ On `localhost` the offline mode is off, so you always see your latest files. Add
 
 ### Offline and updates
 
-`sw.js` keeps every file the editor loads in the browser and always starts from there. At start (and every few minutes) it compares the kept files with the server. When something changed, the editor asks whether to update, and only then the new files replace the old ones, all at once. There is no version number to keep up to date by hand: pushing to `main` is enough.
+`sw.js` keeps every file the editor loads in the browser and always starts from there. At start (and every half hour) it compares the kept code files with the server, once a day all files. When something changed, the editor asks whether to update, and only then the new files replace the old ones, all at once. There is no version number to keep up to date by hand: pushing to `main` is enough.
 
 ## Where things are
 

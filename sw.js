@@ -4,9 +4,10 @@
    Every file the editor loads is kept in the cache "live", and the editor
    always starts from there, with or without internet.
 
-   When the editor asks (at start and now and then), every kept file is
-   checked against the server: with ETag / Last-Modified, and by comparing
-   the contents. Changed files are put into the cache "next", and the
+   When the editor asks (at start and every half hour), the kept code files
+   are checked against the server (once a day all files): with ETag /
+   Last-Modified where the server answers them, otherwise by comparing the
+   contents. Changed files are put into the cache "next", and the
    editor asks you whether to update. Only when you agree, they replace the
    live files, all at once, and the editor reloads. So there is never a mix
    of old and new files, and no version number has to be kept by hand.
@@ -66,12 +67,14 @@ async function keep(urls) {
   }
 }
 
-/* compares every kept file with the server. Returns the number of changed files */
-async function check() {
+/* compares the kept files with the server. Returns the number of changed files.
+   Usually only the code (page, scripts, styles, templates, lists); with full, also fonts and drawings */
+const CORE = /\/(js|css|templates)\/|\.(json|webmanifest)$/;
+async function check(full) {
   await caches.delete(NEXT);
   const live = await caches.open(LIVE),
     next = await caches.open(NEXT),
-    reqs = await live.keys();
+    reqs = (await live.keys()).filter((r) => full || r.url === SCOPE || CORE.test(new URL(r.url).pathname));
   let changed = 0,
     offline = false,
     i = 0;
@@ -121,7 +124,7 @@ self.addEventListener('message', (e) => {
   const m = e.data || {},
     reply = (msg) => e.source && e.source.postMessage(msg);
   if (m.type === 'keep') e.waitUntil(keep(m.urls));
-  else if (m.type === 'check') e.waitUntil(check().then((n) => reply({ type: 'checked', changed: n })));
+  else if (m.type === 'check') e.waitUntil(check(m.full).then((n) => reply({ type: 'checked', changed: n })));
   else if (m.type === 'apply') e.waitUntil(apply().then(() => reply({ type: 'applied' })));
   else if (m.type === 'skip-waiting') self.skipWaiting();
 });

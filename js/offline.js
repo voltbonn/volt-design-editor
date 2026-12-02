@@ -5,7 +5,7 @@
    While developing on localhost, the service worker only runs with ?sw
    in the address, so you always see your latest files.
    ===================================================================== */
-const OFFLINE = { reg: null, lastCheck: 0, asked: false, checkEvery: 10 * 60 * 1000 };
+const OFFLINE = { reg: null, lastCheck: 0, asked: false, checkEvery: 30 * 60 * 1000, fullEvery: 24 * 3600 * 1000 };
 
 function offlineReady() {
   if (!('serviceWorker' in navigator)) return;
@@ -50,7 +50,13 @@ function checkForUpdate() {
   if (!reg || !navigator.onLine || OFFLINE.asked || Date.now() - OFFLINE.lastCheck < OFFLINE.checkEvery / 2) return;
   OFFLINE.lastCheck = Date.now();
   reg.update().catch(() => {});
-  navigator.serviceWorker.controller?.postMessage({ type: 'check' });
+  /* the code at every check, fonts and drawings once a day */
+  let full = false;
+  try {
+    full = Date.now() - (+localStorage.getItem('volt-design-full-check') || 0) > OFFLINE.fullEvery;
+    if (full) localStorage.setItem('volt-design-full-check', Date.now());
+  } catch (_) {}
+  navigator.serviceWorker.controller?.postMessage({ type: 'check', full });
 }
 function toast(html, buttons = []) {
   const t = document.getElementById('toast');
