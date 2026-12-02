@@ -235,7 +235,7 @@ function updateSaveBtn() {
     html = SPINNER + '<span>Saving …</span>';
     title = 'Saving in this browser';
   } else if (CUR.error) {
-    state = 'dirty';
+    state = 'error';
     html = ms('error') + '<span>Not saved</span>';
     title = `This browser could not save the design (${CUR.error.message || CUR.error}). Click to try again, or export a save file.`;
   } else if (CUR.pending || CUR.changes > 0 || docSig() !== CUR.savedSig) {
@@ -244,11 +244,11 @@ function updateSaveBtn() {
     title = 'Save in this browser now';
   } else {
     state = 'saved';
-    html = ms('check') + `<span>Saved ${ago(CUR.lastSaved)}</span>`;
-    title = 'Everything is saved in this browser';
+    html = ms('check') + '<span>Saved</span>';
+    title = `Everything is saved in this browser (${ago(CUR.lastSaved)})`;
   }
   b.dataset.state = state;
-  b.disabled = state !== 'dirty';
+  b.disabled = state !== 'dirty' && state !== 'error';
   b.title = title;
   if (b.innerHTML !== html) b.innerHTML = html;
 }
@@ -262,8 +262,10 @@ function showTitle() {
   sizeTitle(t);
   document.title = `${designName()} · ${APP.name}`;
 }
+/* the name field is as wide as its text (an invisible copy of the text in the wrapper sets the width) */
 function sizeTitle(t) {
-  t.size = Math.max(6, Math.min(48, [...t.value].length + 1));
+  t.size = 1;
+  if (t.parentNode) t.parentNode.dataset.v = t.value;
 }
 function commitTitle(t) {
   const v = t.value.replace(/\s+/g, ' ').trim() || SAVE_FILE.untitled;
@@ -284,6 +286,8 @@ function setView(v) {
   document.getElementById('home').hidden = v !== 'home';
   document.getElementById('editor').hidden = v !== 'editor';
   if (v === 'home') document.title = APP.name;
+  /* the browser bar (phones) and the title bar (installed app) take the colour behind them */
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'editor' ? '#f3f0f6' : '#ffffff');
 }
 function route() {
   const m = /^#\/design\/([\w-]+)/.exec(location.hash);

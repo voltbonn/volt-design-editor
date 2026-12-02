@@ -153,9 +153,18 @@ redraw = () => {
 };
 
 /* zoom and pan, like a map: scroll moves, pinch (or ctrl + scroll) zooms. One page always stays in view. */
-const ZB = ZOOM_BAR_SPACE;
 function area() {
   return { w: viewEl.clientWidth, h: viewEl.clientHeight };
+}
+/* the top bar and the zoom bar float over the preview: t and b are the room they take,
+   cy the middle of what is left in between */
+function insets() {
+  const bar = document.getElementById('bar'),
+    zb = document.getElementById('zbar'),
+    a = area(),
+    t = bar ? bar.offsetHeight : 0,
+    b = zb && zb.offsetHeight ? zb.offsetHeight + 24 : ZOOM_BAR_SPACE;
+  return { t, b, h: Math.max(80, a.h - t - b), cy: t + Math.max(80, a.h - t - b) / 2 };
 }
 /* room for the page labels above the pages and the "Add page" control after the last page */
 const LABEL_H = 34,
@@ -167,7 +176,7 @@ function fitZ(kind) {
     H = FMT[fmtOf(D, 0)].h,
     [rw, rh] = addRoom(),
     w = a.w - 48,
-    h = a.h - ZB - 32 - LABEL_H;
+    h = insets().h - 32 - LABEL_H;
   return kind === 'page' ? Math.min(w / 1080, h / H) : Math.min((w - rw) / VIEW.W, (h - rh) / VIEW.H);
 }
 /* zoom limits: 5% (or half of "fit all pages", if smaller) up to 400% */
@@ -177,14 +186,16 @@ const ZOOM_MIN = 0.05,
 function zRange() {
   return [Math.min(ZOOM_MIN, fitZ('all') * 0.5), ZOOM_MAX];
 }
+/* the pages (with their labels and "Add page") can be moved until their edge reaches the middle
+   of the window: half a window of room on every side */
 function clampView() {
   const a = area(),
     z = VIEW.z,
-    H = FMT[fmtOf(D, 0)].h,
-    mx = Math.min(1080 * z, a.w) * 0.98,
-    my = Math.min(H * z, a.h - ZB) * 0.98;
-  VIEW.tx = Math.min(a.w - mx, Math.max(mx - VIEW.W * z, VIEW.tx));
-  VIEW.ty = Math.min(a.h - ZB - my, Math.max(my - VIEW.H * z, VIEW.ty));
+    { cy } = insets(),
+    [rw, rh] = addRoom(),
+    cx = a.w / 2;
+  VIEW.tx = Math.min(cx, Math.max(cx - VIEW.W * z - rw, VIEW.tx));
+  VIEW.ty = Math.min(cy + LABEL_H, Math.max(cy - VIEW.H * z - rh, VIEW.ty));
 }
 let resTimer = 0;
 function applyView() {
@@ -207,7 +218,7 @@ function zoomTo(z, sx, sy) {
   const a = area();
   if (sx == null) {
     sx = a.w / 2;
-    sy = (a.h - ZB) / 2;
+    sy = insets().cy;
   }
   VIEW.tx = sx - ((sx - VIEW.tx) * z) / VIEW.z;
   VIEW.ty = sy - ((sy - VIEW.ty) * z) / VIEW.z;
@@ -226,13 +237,14 @@ function fitView(kind) {
   }
   const z = fitZ(kind);
   VIEW.z = z;
-  const [rw, rh] = addRoom();
+  const [rw, rh] = addRoom(),
+    I = insets();
   if (kind === 'all') {
     VIEW.tx = (a.w - rw - VIEW.W * z) / 2;
-    VIEW.ty = (a.h - ZB - rh - VIEW.H * z + LABEL_H) / 2;
+    VIEW.ty = I.t + (I.h - rh - VIEW.H * z + LABEL_H) / 2;
   } else {
     VIEW.tx = vert ? (a.w - 1080 * z) / 2 : 24;
-    VIEW.ty = vert ? 16 + LABEL_H : (a.h - ZB - H * z + LABEL_H) / 2;
+    VIEW.ty = vert ? I.t + 16 + LABEL_H : I.t + (I.h - H * z + LABEL_H) / 2;
   }
   clampView();
   applyView();
@@ -245,7 +257,7 @@ function rememberView() {
     v = {
       zoom: Math.round(VIEW.z * 10000) / 10000,
       x: Math.round((a.w / 2 - VIEW.tx) / VIEW.z),
-      y: Math.round(((a.h - ZB) / 2 - VIEW.ty) / VIEW.z),
+      y: Math.round((insets().cy - VIEW.ty) / VIEW.z),
     };
   if (D.view && D.view.zoom === v.zoom && D.view.x === v.x && D.view.y === v.y) return;
   D.view = v;
@@ -258,7 +270,7 @@ function restoreView(v) {
     [lo, hi] = zRange();
   VIEW.z = Math.max(lo, Math.min(hi, +v.zoom));
   VIEW.tx = a.w / 2 - (+v.x || 0) * VIEW.z;
-  VIEW.ty = (a.h - ZB) / 2 - (+v.y || 0) * VIEW.z;
+  VIEW.ty = insets().cy - (+v.y || 0) * VIEW.z;
   clampView();
   applyView();
   draw();
@@ -291,8 +303,15 @@ function movePageUI() {
     const [x, y, w] = L.pos[+b.dataset.i] || [0, 0, 1080];
     b.classList.toggle('side', side);
     b.style.maxWidth = side ? '' : Math.max(40, w * z) + 'px';
-    const lx = side ? VIEW.tx + x * z - b.offsetWidth - 6 : VIEW.tx + x * z,
+    let lx = side ? VIEW.tx + x * z - b.offsetWidth - 6 : VIEW.tx + x * z,
       ly = side ? VIEW.ty + y * z : VIEW.ty + y * z - 30;
+    /* no room left of the page either (narrow window): on the page, in its top left corner */
+    const inside = side && lx < 4;
+    b.classList.toggle('inside', inside);
+    if (inside) {
+      lx = VIEW.tx + x * z + 6;
+      ly = VIEW.ty + y * z + 6;
+    }
     b.style.transform = `translate(${Math.round(lx)}px,${Math.round(ly)}px)`;
   });
   const add = document.getElementById('addPage'),
@@ -312,8 +331,9 @@ function showPage(i) {
     [rw, rh] = addRoom();
   if (VIEW.tx + (x + w) * z + rw > a.w) VIEW.tx = a.w - rw - (x + w) * z;
   if (VIEW.tx + x * z < 0) VIEW.tx = -x * z + 24;
-  if (VIEW.ty + (y + h) * z + rh > a.h - ZB) VIEW.ty = a.h - ZB - rh - (y + h) * z;
-  if (VIEW.ty + y * z < LABEL_H) VIEW.ty = LABEL_H - y * z;
+  const I = insets();
+  if (VIEW.ty + (y + h) * z + rh > a.h - I.b) VIEW.ty = a.h - I.b - rh - (y + h) * z;
+  if (VIEW.ty + y * z < I.t + LABEL_H) VIEW.ty = I.t + LABEL_H - y * z;
   clampView();
   applyView();
 }
@@ -378,9 +398,20 @@ zoomIn.addEventListener('input', () => {
   zoomTo(v2z(v));
 });
 /* the zoom field: type any percentage, Enter or leaving the field applies it */
+/* on phones the percent can't be typed (pinch to zoom instead); a tap opens the menu */
+const PHONE_ZOOM = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)');
+const setPhoneZoom = () => {
+  zpct.readOnly = PHONE_ZOOM.matches;
+};
+setPhoneZoom();
+PHONE_ZOOM.addEventListener?.('change', setPhoneZoom);
 zpct.addEventListener('focus', () => {
+  if (zpct.readOnly) return;
   zpct.select();
   zoomMenu(true);
+});
+zpct.addEventListener('click', () => {
+  if (zpct.readOnly) zoomMenu(zmenu.hidden);
 });
 zpct.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
@@ -567,12 +598,15 @@ function jumpTo(h) {
   el.classList.add('flash');
 }
 let lastSize = '';
-new ResizeObserver(() => {
-  const k = viewEl.clientWidth + 'x' + viewEl.clientHeight;
+/* the window, or the top bar (one or two rows), changed size */
+const sizeObserver = new ResizeObserver(() => {
+  const k = viewEl.clientWidth + 'x' + viewEl.clientHeight + 'x' + document.getElementById('bar').offsetHeight;
   if (k === lastSize) return;
   lastSize = k;
   if (VIEW.ready) {
     clampView();
     applyView();
   }
-}).observe(viewEl);
+});
+sizeObserver.observe(viewEl);
+sizeObserver.observe(document.getElementById('bar'));

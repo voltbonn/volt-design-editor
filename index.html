@@ -20,77 +20,82 @@
       name="description"
       content="Make Volt social media posts, stories and print designs that follow the Volt design."
     />
-    <meta name="theme-color" content="#502379" />
-    <meta name="build" content="12e1c93ad4" />
+    <meta name="theme-color" content="#f3f0f6" />
+    <meta name="build" content="8a3474b265" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/app/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Volt Design" />
 
-    <link rel="stylesheet" href="css/variables.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/fonts.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/base.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/toolbar.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/preview.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/layers.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/popups.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/modal.css?v=502b4b4524" />
-    <link rel="stylesheet" href="css/home.css?v=502b4b4524" />
+    <link rel="stylesheet" href="css/variables.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/fonts.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/base.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/toolbar.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/preview.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/layers.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/popups.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/modal.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/home.css?v=8a3474b265" />
 
     <!-- the scripts share one global scope and run in this order -->
-    <script defer src="js/config.js?v=502b4b4524"></script>
-    <script defer src="js/assets.js?v=502b4b4524"></script>
-    <script defer src="js/model.js?v=502b4b4524"></script>
-    <script defer src="js/colors.js?v=502b4b4524"></script>
-    <script defer src="js/drawing.js?v=502b4b4524"></script>
-    <script defer src="js/text.js?v=502b4b4524"></script>
-    <script defer src="js/layout.js?v=502b4b4524"></script>
-    <script defer src="js/pages.js?v=502b4b4524"></script>
-    <script defer src="js/preview.js?v=502b4b4524"></script>
-    <script defer src="js/layers.js?v=502b4b4524"></script>
-    <script defer src="js/popups.js?v=502b4b4524"></script>
-    <script defer src="js/events.js?v=502b4b4524"></script>
-    <script defer src="js/zip.js?v=502b4b4524"></script>
-    <script defer src="js/project-file.js?v=502b4b4524"></script>
-    <script defer src="js/export.js?v=502b4b4524"></script>
-    <script defer src="js/pdf.js?v=502b4b4524"></script>
-    <script defer src="js/svg.js?v=502b4b4524"></script>
-    <script defer src="js/library.js?v=502b4b4524"></script>
-    <script defer src="js/home.js?v=502b4b4524"></script>
-    <script defer src="js/offline.js?v=502b4b4524"></script>
-    <script defer src="js/main.js?v=502b4b4524"></script>
+    <script defer src="js/config.js?v=8a3474b265"></script>
+    <script defer src="js/assets.js?v=8a3474b265"></script>
+    <script defer src="js/model.js?v=8a3474b265"></script>
+    <script defer src="js/colors.js?v=8a3474b265"></script>
+    <script defer src="js/drawing.js?v=8a3474b265"></script>
+    <script defer src="js/text.js?v=8a3474b265"></script>
+    <script defer src="js/layout.js?v=8a3474b265"></script>
+    <script defer src="js/pages.js?v=8a3474b265"></script>
+    <script defer src="js/preview.js?v=8a3474b265"></script>
+    <script defer src="js/layers.js?v=8a3474b265"></script>
+    <script defer src="js/popups.js?v=8a3474b265"></script>
+    <script defer src="js/events.js?v=8a3474b265"></script>
+    <script defer src="js/zip.js?v=8a3474b265"></script>
+    <script defer src="js/project-file.js?v=8a3474b265"></script>
+    <script defer src="js/export.js?v=8a3474b265"></script>
+    <script defer src="js/pdf.js?v=8a3474b265"></script>
+    <script defer src="js/svg.js?v=8a3474b265"></script>
+    <script defer src="js/library.js?v=8a3474b265"></script>
+    <script defer src="js/home.js?v=8a3474b265"></script>
+    <script defer src="js/offline.js?v=8a3474b265"></script>
+    <script defer src="js/main.js?v=8a3474b265"></script>
   </head>
   <body data-view="boot">
+    <div class="tbdrag" aria-hidden="true"></div>
     <div class="boot" id="boot"><p id="bootText">Loading fonts, icons and templates …</p></div>
     <div class="home" id="home" hidden></div>
     <div class="app" id="editor" hidden>
       <div class="left">
         <div class="bar" id="bar">
-          <button
-            class="homebtn"
-            id="homeBtn"
-            aria-label="Home: your designs and templates"
-            title="Home: your designs and templates"
-          >
-            <span class="ms">home</span>
-          </button>
-          <input
-            class="title"
-            id="titleIn"
-            value="Untitled"
-            aria-label="Name of the design"
-            title="Click to rename"
-            spellcheck="false"
-            autocomplete="off"
-            maxlength="120"
-          />
-          <span class="grow"></span>
-          <button class="btn savebtn" id="saveBtn" data-state="saved" disabled>
-            <span class="ms">check</span><span>Saved</span>
-          </button>
-          <button class="btn" data-pop="export" aria-haspopup="true" aria-expanded="false">
-            <span class="ms">download</span>Export
-          </button>
+          <div class="pill tpill">
+            <button
+              class="homebtn"
+              id="homeBtn"
+              aria-label="Home: your designs and templates"
+              title="Home: your designs and templates"
+            >
+              <span class="ms">home</span>
+            </button>
+            <span class="tsz" id="titleSz" data-v="Untitled"
+              ><input
+                class="title"
+                id="titleIn"
+                value="Untitled"
+                aria-label="Name of the design"
+                title="Click to rename"
+                spellcheck="false"
+                autocomplete="off"
+                maxlength="120"
+            /></span>
+          </div>
+          <div class="pill apill">
+            <button class="pbtn savebtn" id="saveBtn" data-state="saved" disabled>
+              <span class="ms">check</span><span>Saved</span>
+            </button>
+            <button class="pbtn xbtn" data-pop="export" aria-haspopup="true" aria-expanded="false">
+              <span class="ms">download</span>Export
+            </button>
+          </div>
         </div>
         <div class="view" id="view">
           <div class="stage" id="stage">

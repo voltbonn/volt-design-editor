@@ -51,6 +51,8 @@ window.__volt = {
   VIEW,
   fitView,
   zoomTo,
+  clampView,
+  applyView,
   zip,
   unzip,
   doExport,

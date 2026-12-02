@@ -39,20 +39,27 @@ button {
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--panel-width));
 }
 .left {
+  position: relative;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0;
 }
-.left > .bar {
-  padding: 12px clamp(12px, 2vw, 24px);
-}
+/* a warning (e.g. a page that is too full), above the zoom bar */
 .left > .warn {
-  margin: 8px;
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(var(--pill-h) + 24px);
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  background: #fff3cc;
+  box-shadow: var(--pill-shadow);
 }
 .right {
   background: var(--pl);
-  padding: 18px 18px 120px;
+  /* below a see-through title bar (installed app) the panel starts lower */
+  padding: max(18px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 8px)) 18px 120px;
 }
 @media (min-width: 861px) {
   html[data-view='editor'],

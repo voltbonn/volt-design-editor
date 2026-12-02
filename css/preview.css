@@ -66,21 +66,25 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  height: var(--pill-h);
   background: #fff;
-  border-radius: 22px;
-  box-shadow: 0 4px 16px #29123d26;
-  padding: 4px 10px 4px 6px;
+  border-radius: calc(var(--pill-h) / 2);
+  box-shadow: var(--pill-shadow);
+  padding: var(--pill-pad);
   z-index: 4;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
   touch-action: auto;
 }
 .zbar > button {
   border: 0;
   background: none;
   color: var(--p);
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  width: var(--pill-in);
+  height: var(--pill-in);
+  border-radius: 50%;
+  flex: none;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -127,9 +131,11 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: 6px;
+  height: var(--pill-in);
+  border-radius: calc(var(--pill-in) / 2);
   box-shadow: inset 0 0 0 1.5px #9f83b966;
   margin-left: 4px;
+  flex: none;
 }
 .zcombo:focus-within {
   box-shadow: inset 0 0 0 2px var(--p);
@@ -140,15 +146,16 @@
   background: none;
   font: 14px var(--ui-font);
   color: var(--p);
-  padding: 6px 0 6px 10px;
+  padding: 6px 0 6px 14px;
   outline: 0;
 }
 #zmenuBtn {
   border: 0;
   background: none;
   color: var(--p);
-  width: 28px;
-  height: 32px;
+  width: 34px;
+  height: var(--pill-in);
+  border-radius: 0 20px 20px 0;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -157,7 +164,7 @@
 .zmenu {
   position: absolute;
   bottom: calc(100% + 10px);
-  right: 0;
+  left: 0;
   min-width: 160px;
   background: #fff;
   border-radius: 8px;
@@ -229,9 +236,17 @@
 .plabel .ms {
   font-size: 18px;
 }
+.plabel.inside {
+  background: #fff;
+  box-shadow: var(--pill-shadow);
+}
 .plabel:hover,
 .plabel[aria-expanded='true'] {
   background: #29123d1a;
+}
+.plabel.inside:hover,
+.plabel.inside[aria-expanded='true'] {
+  background: #f3f0f6;
 }
 .addpage {
   display: flex;
@@ -287,15 +302,15 @@
 .zbar > .ztog {
   display: inline-flex;
   width: auto;
-  height: 32px;
+  height: var(--pill-in);
   align-items: center;
   gap: 6px;
   border: 0;
-  border-radius: 16px;
+  border-radius: calc(var(--pill-in) / 2);
   background: none;
   color: var(--p);
-  font: 14px var(--ui-font);
-  padding: 5px 12px 5px 8px;
+  font: 15px var(--ui-font);
+  padding: 0 16px 0 12px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -308,4 +323,20 @@
 .zbar > .ztog[aria-pressed='true'] {
   background: var(--pd);
   color: #fff;
+}
+
+/* phones: no slider and no zoom buttons (pinch to zoom); the percent opens the menu */
+@media (max-width: 860px), (pointer: coarse) and (max-width: 1100px) {
+  .zbar #zout,
+  .zbar #zin,
+  .zbar .zs {
+    display: none;
+  }
+  .zcombo {
+    margin-left: 0;
+  }
+  #zpct {
+    cursor: pointer;
+    caret-color: transparent;
+  }
 }

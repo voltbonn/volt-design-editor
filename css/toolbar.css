@@ -1,16 +1,3 @@
-.bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.bar .grow {
-  flex: 1;
-}
-.bar .th {
-  height: 28px;
-  width: auto;
-}
 .dd {
   display: inline-flex;
   align-items: center;
@@ -124,73 +111,160 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-/* Home, the design's name, Save */
-.bar .tools {
+/* ---------- top bar: two white pills floating over the preview ----------
+   left: Home and the design's name; right: Save and Export. When the name is long (or the
+   window narrow), the right pill moves to a second row, on the right. The zoom bar at the
+   bottom uses the same pill (css/preview.css). */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--pill-h);
+  padding: var(--pill-pad);
+  background: #fff;
+  border-radius: calc(var(--pill-h) / 2);
+  box-shadow: var(--pill-shadow);
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.bar {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
+  /* in the installed app with a see-through title bar, the pills start after the window buttons */
+  padding: max(12px, env(titlebar-area-y, 0px)) 12px 0 max(12px, calc(env(titlebar-area-x, 0px) + 4px));
+  pointer-events: none;
 }
-/* narrow: Home, name, Save and Export in the first row, the tools below */
-.left {
-  container-type: inline-size;
+.tpill {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-right: 18px;
 }
-@container (max-width: 1000px) {
-  .bar .tools {
-    order: 5;
-    flex-basis: 100%;
-  }
+.apill {
+  flex: none;
+  margin-left: auto;
 }
 .homebtn {
   border: 0;
-  background: none;
-  color: var(--p);
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  background: var(--p);
+  color: #fff;
+  width: var(--pill-in);
+  height: var(--pill-in);
+  border-radius: 50%;
   display: grid;
   place-items: center;
   cursor: pointer;
   flex: none;
+  padding: 0;
 }
 .homebtn:hover {
-  background: var(--tint);
+  background: var(--pd);
 }
-.bar .title {
+/* the name grows with its text: an invisible copy of the text sets the width (works in every browser) */
+.tsz {
+  display: inline-grid;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: 5px;
+}
+.tsz::after,
+.tsz .title {
+  grid-area: 1 / 1;
   font: 700 17px Ubuntu;
-  color: var(--pd);
+  padding: 6px 8px;
+  white-space: pre;
+}
+.tsz::after {
+  content: attr(data-v) ' ';
+  visibility: hidden;
+  overflow: hidden;
+  height: 0;
+}
+.tsz .title {
+  width: 100%;
+  min-width: 4ch;
+  color: var(--p);
   border: 0;
   background: none;
-  border-radius: 4px;
-  padding: 6px 8px;
-  min-height: 40px;
-  field-sizing: content;
-  min-width: 6ch;
-  max-width: min(280px, 30vw);
+  border-radius: 6px;
+  height: 36px;
   text-overflow: ellipsis;
-  margin-right: 6px;
 }
-.bar .title:hover {
+.tsz .title:hover {
   box-shadow: inset 0 0 0 1.5px var(--pl);
 }
-.bar .title:focus {
+.tsz .title:focus {
   outline: 0;
   box-shadow: inset 0 0 0 2px var(--p);
-  background: #fff;
+}
+/* buttons inside a pill */
+.pbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--pill-in);
+  border: 0;
+  border-radius: calc(var(--pill-in) / 2);
+  padding: 0 18px 0 14px;
+  font: 700 16px var(--ui-font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pbtn .ms {
+  font-size: 22px;
+}
+.xbtn {
+  background: var(--p);
+  color: #fff;
+}
+.xbtn:hover,
+.xbtn[aria-expanded='true'] {
+  background: var(--pd);
 }
 .savebtn {
-  min-width: 0;
   max-width: 260px;
-  font-size: 15px;
-  padding-right: 12px;
+  color: var(--pd);
 }
-.savebtn:disabled {
-  background: #29123d0f;
-  color: #502379b3;
+.savebtn span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.savebtn[data-state='saved'] {
+  background: var(--green);
   cursor: default;
 }
-.savebtn[data-state='dirty'] .ms {
-  color: #fdc220;
+.savebtn[data-state='dirty'] {
+  background: var(--yellow);
+}
+.savebtn[data-state='dirty']:hover {
+  background: #f2b400;
+}
+.savebtn[data-state='error'] {
+  background: var(--danger);
+  color: #fff;
+}
+.savebtn[data-state='saving'] {
+  background: var(--tint);
+  cursor: default;
+}
+/* the strip under a see-through title bar (installed app): drag the window there */
+.tbdrag {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  top: env(titlebar-area-y, 0px);
+  width: 100%;
+  height: env(titlebar-area-height, 0px);
+  -webkit-app-region: drag;
+  app-region: drag;
 }
 .spin {
   width: 22px;

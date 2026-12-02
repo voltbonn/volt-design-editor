@@ -11,6 +11,12 @@
   --highlight: #ff2bd6; /* hover outline in the preview, flashing layer */
   --panel-width: 440px; /* width of the layers panel */
   --ui-font: Ubuntu, system-ui, sans-serif;
+  --green: #1bbe6f; /* "Saved" */
+  --yellow: #fdc220; /* "unsaved changes" */
+  --pill-h: 50px; /* height of the top bar and zoom bar pills */
+  --pill-pad: 5px; /* space around the buttons in a pill */
+  --pill-in: 40px; /* height of a button in a pill */
+  --pill-shadow: 0 4px 16px #29123d26;
   color-scheme: light;
 }
 :root {

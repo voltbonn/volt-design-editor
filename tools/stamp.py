@@ -20,7 +20,7 @@ def build_id():
         data = p.read_bytes()
         if p.suffix in ('.html', '.css', '.js'):
             data = V.sub('', data.decode('utf-8')).encode('utf-8')
-            data = re.sub(rb'<meta name="build" content="[^"]*">', b'', data)
+            data = re.sub(rb'<meta name="build" content="[^"]*"\s*/?>', b'', data)
         h.update(str(p.relative_to(ROOT)).encode() + b'\0' + data)
     return h.hexdigest()[:10]
 
@@ -30,7 +30,7 @@ def main():
     html = ROOT / 'index.html'
     s = V.sub('', html.read_text('utf-8'))
     s = re.sub(r'((?:href|src)="(?:css|js)/[^"?]+)"', r'\1?v=' + b + '"', s)
-    s = re.sub(r'<meta name="build" content="[^"]*">', f'<meta name="build" content="{b}">', s)
+    s = re.sub(r'<meta name="build" content="[^"]*"\s*/?>', f'<meta name="build" content="{b}" />', s)
     html.write_text(s, 'utf-8')
     css = ROOT / 'css' / 'fonts.css'
     c = V.sub('', css.read_text('utf-8'))
