@@ -78,7 +78,7 @@ document.addEventListener('click', (e) => {
     UI.guides = !UI.guides;
     renderBar();
     draw();
-  } else if (b.id === 'addPageBtn') addPage();
+  } else if (d.addpage != null) addPage(+d.addpage);
 });
 document.addEventListener('pointerdown', (e) => {
   if (POP && !e.target.closest('.pop') && !e.target.closest(POP.sel)) closePop();
@@ -104,7 +104,7 @@ document.addEventListener('keydown', (e) => {
 addEventListener('resize', () => {
   placePop();
 });
-document.getElementById('panel').addEventListener('scroll', placePop);
+document.getElementById('pscroll').addEventListener('scroll', placePop);
 document.addEventListener('change', async (e) => {
   const t = e.target,
     d = t.dataset,
@@ -223,7 +223,7 @@ async function addSvg(text, name, key) {
   };
   return k;
 }
-/* drag and drop. Page breaks stay in the top level list */
+/* drag and drop: blocks move within and between pages (onto the head of a page: to its start) */
 function detach(nid) {
   const r = find(nid);
   if (!r || !r.parent) return null;
@@ -260,6 +260,12 @@ tree.addEventListener('dragover', (e) => {
   e.preventDefault();
   clearMarks();
   const nid = n.dataset.node;
+  /* on the head of a page: to the start of that page */
+  if (n.classList.contains('phead')) {
+    target = { nid, pos: 'after' };
+    n.classList.add('drop-after');
+    return;
+  }
   const dn = find(drag).node;
   if (contains(dn, nid)) {
     target = null;
@@ -267,17 +273,10 @@ tree.addEventListener('dragover', (e) => {
   }
   const isS = n.classList.contains('sec'),
     inKids = isS && e.target.closest('.kids') === n.querySelector(':scope>.kids');
-  const hd = n.querySelector(':scope>.hd,:scope>.card,:scope>.pbl'),
+  const hd = n.querySelector(':scope>.hd,:scope>.card'),
     r = hd.getBoundingClientRect(),
     y = (e.clientY - r.top) / r.height;
-  let pos = inKids ? 'in' : y < 0.5 ? 'before' : isS ? 'in' : 'after';
-  if (dn.type === 'pagebreak') {
-    if (find(nid).parent !== D.root) {
-      target = null;
-      return;
-    }
-    if (pos === 'in') pos = y < 0.5 ? 'before' : 'after';
-  }
+  const pos = inKids ? 'in' : y < 0.5 ? 'before' : isS ? 'in' : 'after';
   target = { nid, pos };
   n.classList.add(pos === 'in' ? 'drop-in' : 'drop-' + pos);
 });
@@ -286,6 +285,12 @@ tree.addEventListener('drop', (e) => {
   clearMarks();
   if (!drag || !target) return;
   const node = detach(drag);
+  if (target.nid === '__p0') {
+    D.root.children.unshift(node);
+    target = null;
+    render();
+    return;
+  }
   const r = find(target.nid);
   if (target.pos === 'in') r.node.children.push(node);
   else {
@@ -304,3 +309,31 @@ tree.addEventListener('dragend', () => {
     n.classList.remove('dragging');
   });
 });
+/* phones: the layers panel is a sheet at the bottom. Drag its grip up or down (a tap toggles small/half) */
+{
+  const grip = document.getElementById('grip'),
+    right = document.querySelector('.right');
+  let start = null;
+  const setH = (h) => {
+    const max = innerHeight - 70;
+    h = Math.max(76, Math.min(max, h));
+    right.style.setProperty('--sheet-h', Math.round(h) + 'px');
+    document.documentElement.style.setProperty('--sheet-h', Math.round(h) + 'px');
+  };
+  grip.addEventListener('pointerdown', (e) => {
+    start = { y: e.clientY, h: right.offsetHeight, moved: false };
+    grip.setPointerCapture(e.pointerId);
+  });
+  grip.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    const dy = start.y - e.clientY;
+    if (Math.abs(dy) > 4) start.moved = true;
+    if (start.moved) setH(start.h + dy);
+  });
+  const end = () => {
+    if (start && !start.moved) setH(right.offsetHeight > 120 ? 76 : innerHeight * 0.45);
+    start = null;
+  };
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', () => (start = null));
+}

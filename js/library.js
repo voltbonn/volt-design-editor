@@ -76,8 +76,7 @@ const CUR = {
 let VIEW_NAME = 'boot'; /* boot, home or editor */
 
 /* everything that ends up in the save file */
-const docSig = (d = D) =>
-  JSON.stringify([d.pageCount, d.pages, d.root, d.meta?.name, d.pages.some((p) => FMT[p.fmt]?.print) ? UI.din : 0]);
+const docSig = (d = D) => JSON.stringify([d.fmt, d.pages, d.root, d.meta?.name, FMT[fmtOf(d)]?.print ? UI.din : 0]);
 const designName = (d = D) => d.meta?.name || SAVE_FILE.untitled;
 const isDirty = () => !!CUR.id && (!!CUR.error || docSig() !== CUR.savedSig);
 
@@ -155,8 +154,7 @@ async function saveDesign(quiet = false) {
         modified: now,
         size: blob.size + (thumb ? thumb.size : 0),
         pages,
-        format: fmtOf(d, 0),
-        formats: [...new Set(d.pages.slice(0, pages).map((p) => p.fmt))],
+        format: fmtOf(d),
         thumb,
       };
       await putDesign(info, blob);

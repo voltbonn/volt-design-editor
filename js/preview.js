@@ -47,14 +47,15 @@ function draw() {
   const rec = newRec();
   const over = renderWorld(cx, D, P, res, PAGE_GAP, rec);
   VIEW.rec = rec;
-  const bad = over.map((o, i) => [o, i]).filter(([o]) => o > 0.5);
+  /* a page that may overflow only gets too full with one very tall block; a page that may not
+     overflow cuts off what doesn't fit (on purpose, so no warning) */
+  const bad = over.map((o, i) => [o, i]).filter(([o, i]) => o > 0.5 && D.pages[P.pages[i].set].overflow !== false);
   document.getElementById('warn').classList.toggle('on', bad.length > 0);
   document.getElementById('warnText').textContent =
     bad
       .map(([o, i]) => `${n > 1 ? `Page ${i + 1}: ` : ''}the content is ${Math.round(o)}px taller than the page.`)
       .join(' ') + (bad.length ? ' Remove a block or use a smaller size.' : '');
   drawGuides(rec, P);
-  placePageUI();
   if (changed && VIEW.ready) (clampView(), applyView());
   const s = sigOf(P);
   if (s !== TREE_SIG) {
@@ -85,7 +86,7 @@ function drawGuides(rec, P) {
   g.setTransform(VIEW.res, 0, 0, VIEW.res, 0, 0);
   P.pages.forEach((p, i) => {
     const [x0, y0] = WL.pos[i],
-      F = FMT[fmtOf(D, i)],
+      F = FMT[fmtOf(D)],
       H = F.h;
     g.save();
     g.translate(x0, y0);
@@ -103,7 +104,7 @@ function drawGuides(rec, P) {
     pill(g, 540, H - F.pad / 2, String(F.pad), '#E63E12');
     pill(g, 40, H / 2, '80', '#E63E12');
     pill(g, 1040, H / 2, '80', '#E63E12');
-    if (fmtOf(D, i) === 'reel') {
+    if (fmtOf(D) === 'reel') {
       g.setLineDash([14, 10]);
       g.strokeStyle = '#fff';
       g.lineWidth = 3;
@@ -156,28 +157,24 @@ redraw = () => {
 function area() {
   return { w: viewEl.clientWidth, h: viewEl.clientHeight };
 }
-/* the top bar and the zoom bar float over the preview: t and b are the room they take,
-   cy the middle of what is left in between */
+/* the top bar floats over the preview (t: the room it takes); on phones the layers panel covers the
+   bottom (b). cy is the middle of what is left in between */
+const PHONE = matchMedia('(max-width: 860px)');
 function insets() {
   const bar = document.getElementById('bar'),
-    zb = document.getElementById('zbar'),
+    panel = document.getElementById('panel'),
     a = area(),
     t = bar ? bar.offsetHeight : 0,
-    b = zb && zb.offsetHeight ? zb.offsetHeight + 24 : ZOOM_BAR_SPACE;
-  return { t, b, h: Math.max(80, a.h - t - b), cy: t + Math.max(80, a.h - t - b) / 2 };
+    b = PHONE.matches && panel ? panel.offsetHeight + 12 : 24,
+    h = Math.max(80, a.h - t - b);
+  return { t, b, h, cy: t + h / 2 };
 }
-/* room for the page labels above the pages and the "Add page" control after the last page */
-const LABEL_H = 34,
-  ADD_W = 190,
-  ADD_H = 90;
-const addRoom = () => (worldLayout(D, LAST ? LAST.pages.length : 1).vertical ? [0, ADD_H] : [ADD_W, 0]);
 function fitZ(kind) {
   const a = area(),
-    H = FMT[fmtOf(D, 0)].h,
-    [rw, rh] = addRoom(),
+    H = FMT[fmtOf(D)].h,
     w = a.w - 48,
-    h = insets().h - 32 - LABEL_H;
-  return kind === 'page' ? Math.min(w / 1080, h / H) : Math.min((w - rw) / VIEW.W, (h - rh) / VIEW.H);
+    h = insets().h - 32;
+  return kind === 'page' ? Math.min(w / 1080, h / H) : Math.min(w / VIEW.W, h / VIEW.H);
 }
 /* zoom limits: 5% (or half of "fit all pages", if smaller) up to 400% */
 const ZOOM_MIN = 0.05,
@@ -186,21 +183,19 @@ const ZOOM_MIN = 0.05,
 function zRange() {
   return [Math.min(ZOOM_MIN, fitZ('all') * 0.5), ZOOM_MAX];
 }
-/* the pages (with their labels and "Add page") can be moved until their edge reaches the middle
+/* the pages can be moved until their edge reaches the middle
    of the window: half a window of room on every side */
 function clampView() {
   const a = area(),
     z = VIEW.z,
     { cy } = insets(),
-    [rw, rh] = addRoom(),
     cx = a.w / 2;
-  VIEW.tx = Math.min(cx, Math.max(cx - VIEW.W * z - rw, VIEW.tx));
-  VIEW.ty = Math.min(cy + LABEL_H, Math.max(cy - VIEW.H * z - rh, VIEW.ty));
+  VIEW.tx = Math.min(cx, Math.max(cx - VIEW.W * z, VIEW.tx));
+  VIEW.ty = Math.min(cy, Math.max(cy - VIEW.H * z, VIEW.ty));
 }
 let resTimer = 0;
 function applyView() {
   stage.style.transform = `translate(${VIEW.tx}px,${VIEW.ty}px) scale(${VIEW.z})`;
-  movePageUI();
   if (typeof POP !== 'undefined' && POP) placePop();
   rememberView();
   updateZoomUI();
@@ -228,7 +223,7 @@ function zoomTo(z, sx, sy) {
 }
 function fitView(kind) {
   const a = area(),
-    H = FMT[fmtOf(D, 0)].h,
+    H = FMT[fmtOf(D)].h,
     vert = worldLayout(D, LAST ? LAST.pages.length : 1).vertical;
   if (!kind) {
     const all = fitZ('all'),
@@ -237,14 +232,13 @@ function fitView(kind) {
   }
   const z = fitZ(kind);
   VIEW.z = z;
-  const [rw, rh] = addRoom(),
-    I = insets();
+  const I = insets();
   if (kind === 'all') {
-    VIEW.tx = (a.w - rw - VIEW.W * z) / 2;
-    VIEW.ty = I.t + (I.h - rh - VIEW.H * z + LABEL_H) / 2;
+    VIEW.tx = (a.w - VIEW.W * z) / 2;
+    VIEW.ty = I.t + (I.h - VIEW.H * z) / 2;
   } else {
     VIEW.tx = vert ? (a.w - 1080 * z) / 2 : 24;
-    VIEW.ty = vert ? I.t + 16 + LABEL_H : I.t + (I.h - H * z + LABEL_H) / 2;
+    VIEW.ty = vert ? I.t + 16 : I.t + (I.h - H * z) / 2;
   }
   clampView();
   applyView();
@@ -275,96 +269,27 @@ function restoreView(v) {
   applyView();
   draw();
 }
-/* ---------- above every page: its format and a menu with its settings; after the last page: "Add page" ---------- */
-const pageUI = document.getElementById('pageui');
-function placePageUI() {
-  if (!LAST || VIEW_NAME !== 'editor') return;
-  const n = LAST.pages.length,
-    f = newPageFmt();
-  pageUI.innerHTML =
-    LAST.pages
-      .map((p, i) => {
-        const pf = fmtOf(D, i);
-        return `<button class="pui plabel" data-pop="page:p${i}" data-i="${i}" aria-haspopup="true" aria-expanded="false" title="Format, layout, background, download, delete">${ms('settings')}<span>${n > 1 ? `${i + 1} · ` : ''}${esc(FMT[pf].name)}</span>${ms('expand_more')}</button>`;
-      })
-      .join('') +
-    `<div class="pui addpage" id="addPage"><button class="addpg" id="addPageBtn" title="Add a page at the end">${ms('add')}Add page</button><button class="newfmt" data-pop="newfmt" aria-haspopup="true" aria-expanded="false" title="Format of the new page">${esc(FMT[f].name)}${ms('expand_more')}</button></div>`;
-  movePageUI();
-  if (POP && pageUI.contains(document.querySelector(POP.sel)))
-    document.querySelector(POP.sel).setAttribute('aria-expanded', 'true');
-}
-function movePageUI() {
-  if (!LAST || !pageUI.firstChild) return;
-  const L = worldLayout(D, LAST.pages.length),
-    z = VIEW.z;
-  /* stacked pages: when the gap between pages is too small for a label, labels sit left of the pages */
-  const side = L.vertical && L.pos.length > 1 && PAGE_GAP * z < 30;
-  pageUI.querySelectorAll('.plabel').forEach((b) => {
-    const [x, y, w] = L.pos[+b.dataset.i] || [0, 0, 1080];
-    b.classList.toggle('side', side);
-    b.style.maxWidth = side ? '' : Math.max(40, w * z) + 'px';
-    let lx = side ? VIEW.tx + x * z - b.offsetWidth - 6 : VIEW.tx + x * z,
-      ly = side ? VIEW.ty + y * z : VIEW.ty + y * z - 30;
-    /* no room left of the page either (narrow window): on the page, in its top left corner */
-    const inside = side && lx < 4;
-    b.classList.toggle('inside', inside);
-    if (inside) {
-      lx = VIEW.tx + x * z + 6;
-      ly = VIEW.ty + y * z + 6;
-    }
-    b.style.transform = `translate(${Math.round(lx)}px,${Math.round(ly)}px)`;
-  });
-  const add = document.getElementById('addPage'),
-    last = L.pos[L.pos.length - 1];
-  if (!add || !last) return;
-  const [x, y, w, h] = last,
-    ax = L.vertical ? VIEW.tx + (x + w / 2) * z - add.offsetWidth / 2 : VIEW.tx + (x + w) * z + 24,
-    ay = L.vertical ? VIEW.ty + (y + h) * z + 24 : VIEW.ty + (y + h / 2) * z - add.offsetHeight / 2;
-  add.style.transform = `translate(${Math.round(ax)}px,${Math.round(ay)}px)`;
-}
-/* pans so that page i is in view (after adding a page) */
+/* pans so that page i is in view */
 function showPage(i) {
   const L = worldLayout(D, LAST.pages.length),
-    [x, y, w, h] = L.pos[i],
+    [x, y, w, h] = L.pos[i] || L.pos[0],
     a = area(),
     z = VIEW.z,
-    [rw, rh] = addRoom();
-  if (VIEW.tx + (x + w) * z + rw > a.w) VIEW.tx = a.w - rw - (x + w) * z;
+    I = insets();
+  if (VIEW.tx + (x + w) * z > a.w) VIEW.tx = a.w - (x + w) * z - 24;
   if (VIEW.tx + x * z < 0) VIEW.tx = -x * z + 24;
-  const I = insets();
-  if (VIEW.ty + (y + h) * z + rh > a.h - I.b) VIEW.ty = a.h - I.b - rh - (y + h) * z;
-  if (VIEW.ty + y * z < I.t + LABEL_H) VIEW.ty = I.t + LABEL_H - y * z;
+  if (VIEW.ty + (y + h) * z > a.h - I.b) VIEW.ty = a.h - I.b - (y + h) * z;
+  if (VIEW.ty + y * z < I.t) VIEW.ty = I.t - y * z;
   clampView();
   applyView();
 }
-/* zoom slider (snaps to "fit one page" and "fit all pages") and the zoom field with its menu */
-const zoomIn = document.getElementById('zoom'),
-  zpct = document.getElementById('zpct'),
+/* the zoom field with its menu: "Fit one page", "Fit all pages" and fixed steps */
+const zpct = document.getElementById('zpct'),
   zmenu = document.getElementById('zmenu'),
   zmenuBtn = document.getElementById('zmenuBtn');
-const z2v = (z) => {
-    const [lo, hi] = zRange();
-    return (1000 * Math.log(z / lo)) / Math.log(hi / lo);
-  },
-  v2z = (v) => {
-    const [lo, hi] = zRange();
-    return lo * Math.pow(hi / lo, v / 1000);
-  };
-function marks() {
-  const p = fitZ('page'),
-    all = fitZ('all'),
-    m = [['page', p]];
-  if (Math.abs(all - p) / p > 0.04) m.push(['all', all]);
-  return m;
-}
 const pctOf = (z) => Math.round(z * 100) + '%';
 function updateZoomUI() {
-  if (!zoomIn) return;
-  zoomIn.value = Math.round(z2v(VIEW.z));
   if (document.activeElement !== zpct) zpct.value = pctOf(VIEW.z);
-  document.getElementById('zmarks').innerHTML = marks()
-    .map(([k, z]) => `<i title="${k === 'page' ? 'Fit one page' : 'Fit all pages'}" style="left:${z2v(z) / 10}%"></i>`)
-    .join('');
   if (!zmenu.hidden) fillZoomMenu();
 }
 function fillZoomMenu() {
@@ -386,17 +311,6 @@ function zoomMenu(open) {
   zmenuBtn.setAttribute('aria-expanded', open);
   if (open) fillZoomMenu();
 }
-zoomIn.addEventListener('input', () => {
-  let v = +zoomIn.value;
-  for (const [, z] of marks()) {
-    const mv = z2v(z);
-    if (Math.abs(mv - v) < 24) {
-      v = mv;
-      break;
-    }
-  }
-  zoomTo(v2z(v));
-});
 /* the zoom field: type any percentage, Enter or leaving the field applies it */
 /* on phones the percent can't be typed (pinch to zoom instead); a tap opens the menu */
 const PHONE_ZOOM = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)');
@@ -441,9 +355,7 @@ document.addEventListener('pointerdown', (e) => {
 document.getElementById('zbar').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.id === 'zin') zoomTo(VIEW.z * 1.25);
-  else if (b.id === 'zout') zoomTo(VIEW.z / 1.25);
-  else if (b.id === 'zmenuBtn') zoomMenu(zmenu.hidden);
+  if (b.id === 'zmenuBtn') zoomMenu(zmenu.hidden);
   else if (b.dataset.zfit) {
     fitView(b.dataset.zfit);
     zoomMenu(false);
@@ -491,7 +403,7 @@ const PTR = new Map();
 let drag0 = null,
   pinch = null;
 viewEl.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.zbar,.pui')) return;
+  if (e.target.closest('.zbar')) return;
   PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try {
     viewEl.setPointerCapture(e.pointerId);
@@ -525,8 +437,7 @@ viewEl.addEventListener('pointermove', (e) => {
     }
     return;
   }
-  if (e.pointerType === 'mouse' && !e.target.closest('.zbar,.pui')) hoverAt(e.clientX - r.left, e.clientY - r.top);
-  else if (e.target.closest('.pui')) hideHover();
+  if (e.pointerType === 'mouse' && !e.target.closest('.zbar')) hoverAt(e.clientX - r.left, e.clientY - r.top);
 });
 const endPtr = (e) => {
   const r = viewEl.getBoundingClientRect(),
@@ -586,8 +497,11 @@ function hideHover() {
 }
 function jumpTo(h) {
   let el;
-  if (h.id.startsWith('page:')) el = document.querySelector(`#pageui [data-pop="page:p${h.id.slice(5)}"]`);
-  else {
+  if (h.id.startsWith('page:')) {
+    /* the head of the page in the layers panel (or its automatic page break) */
+    const pg = LAST.pages[+h.id.slice(5)];
+    el = pg && document.querySelector(pg.auto ? `[data-auto="${pg.start.id}"]` : `[data-phead="${pg.set}"]`);
+  } else {
     const n = document.querySelector(`[data-node="${h.id}"]`);
     el = n && (n.querySelector(':scope>.card,:scope>.shd') || n);
   }
@@ -598,9 +512,11 @@ function jumpTo(h) {
   el.classList.add('flash');
 }
 let lastSize = '';
-/* the window, or the top bar (one or two rows), changed size */
+/* the window, the top bar (one or two rows) or the panel (phones) changed size */
 const sizeObserver = new ResizeObserver(() => {
-  const k = viewEl.clientWidth + 'x' + viewEl.clientHeight + 'x' + document.getElementById('bar').offsetHeight;
+  const k = [viewEl.clientWidth, viewEl.clientHeight, document.getElementById('bar').offsetHeight, insets().b].join(
+    'x',
+  );
   if (k === lastSize) return;
   lastSize = k;
   if (VIEW.ready) {
@@ -610,3 +526,4 @@ const sizeObserver = new ResizeObserver(() => {
 });
 sizeObserver.observe(viewEl);
 sizeObserver.observe(document.getElementById('bar'));
+sizeObserver.observe(document.getElementById('panel'));

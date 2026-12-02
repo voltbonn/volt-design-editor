@@ -2,7 +2,7 @@
 
 A visual editor for Volt social media posts, stories, reel covers and print (DIN A, DIN lang), following the Volt design. Live at **https://design.volt.link**.
 
-- One list of blocks; page breaks split it into pages, and every page has its own layout, background and logo
+- Pages with their own blocks, layout, background and logo; one format for all pages. A full page continues on automatic pages, or cuts off what doesn't fit
 - The colour rules of the Volt design are built in: only colours that work on the background can be picked
 - Start page with templates and your designs. Designs are kept in the browser (IndexedDB), never on a server, and saved automatically
 - Export as PNG or JPG (1x, 2x, 3x), ZIP with single pages, vector PDF or SVG, or as a save file (`.voltdesign.zip`) in the same format as the templates

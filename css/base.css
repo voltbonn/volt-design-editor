@@ -37,6 +37,7 @@ button {
 .app {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--panel-width));
+  background: #f3f0f6;
 }
 .left {
   position: relative;
@@ -45,44 +46,97 @@ button {
   flex-direction: column;
   gap: 0;
 }
-/* a warning (e.g. a page that is too full), above the zoom bar */
+/* a warning (e.g. a page that is too full), at the bottom of the preview */
 .left > .warn {
   position: absolute;
   z-index: 5;
   left: 50%;
-  bottom: calc(var(--pill-h) + 24px);
+  bottom: 16px;
   transform: translateX(-50%);
   max-width: calc(100% - 24px);
   background: #fff3cc;
+  border-radius: 20px;
   box-shadow: var(--pill-shadow);
 }
+/* the layers panel: a rounded box next to the preview (on phones a sheet you pull up from the bottom) */
 .right {
-  background: var(--pl);
   /* below a see-through title bar (installed app) the panel starts lower */
-  padding: max(18px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 8px)) 18px 120px;
+  padding: max(12px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 4px)) 12px 12px 0;
 }
-@media (min-width: 861px) {
-  html[data-view='editor'],
-  html[data-view='editor'] body {
-    height: 100%;
-    overflow: hidden;
-  }
-  .app {
-    height: 100vh;
-  }
-  .left {
-    height: 100vh;
-    overflow: hidden;
-  }
-  .right {
-    height: 100vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
+.panel {
+  height: 100%;
+  background: var(--pl);
+  border-radius: var(--r-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.pscroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--pad-panel) var(--pad-panel) 80px;
+  scrollbar-width: thin;
+}
+.grip {
+  display: none;
+}
+html[data-view='editor'],
+html[data-view='editor'] body {
+  height: 100%;
+  overflow: hidden;
+}
+.app {
+  height: 100vh;
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+}
+.left {
+  height: 100%;
+  overflow: hidden;
 }
 @media (max-width: 860px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .right {
+    position: fixed;
+    z-index: 6;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0;
+    height: var(--sheet-h, 45dvh);
+    min-height: 76px;
+    max-height: calc(100dvh - 70px);
+  }
+  .panel {
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    box-shadow: 0 -6px 24px #29123d33;
+  }
+  .grip {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 26px;
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .grip i {
+    width: 44px;
+    height: 5px;
+    border-radius: 3px;
+    background: #ffffffb3;
+  }
+  .pscroll {
+    padding-top: 0;
+  }
+  .left > .warn {
+    bottom: calc(var(--sheet-h, 45dvh) + 12px);
   }
 }
 :focus-visible {

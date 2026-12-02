@@ -264,4 +264,3 @@ const STORAGE = {
   thumbHeight: 120,
 };
 /* preview */
-const ZOOM_BAR_SPACE = 74; /* room for the zoom bar below the pages (used until it is measured) */

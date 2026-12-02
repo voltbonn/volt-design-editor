@@ -82,10 +82,13 @@ function layoutThumb(f, L, c, bg) {
   return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="#FF2BD6"/></svg>`;
 }
 
-/* ================= top bar and zoom bar =================
-   The top bar holds Home, the name, Save and Export. Pages are set up in the preview (see preview.js) */
+/* ================= top bar and the top of the panel =================
+   Top bar: Home, the name, zoom, Grid & Helplines, Save. Top of the panel: the format of the document, Export */
 function renderBar() {
   document.getElementById('guidesBtn').setAttribute('aria-pressed', UI.guides);
+  const f = fmtOf(D),
+    b = document.getElementById('fmtBtn');
+  if (b) b.innerHTML = `${fmtThumb(f, '#fff')}<span class="lbl">${esc(FMT[f].name)}</span>${ms('expand_more')}`;
 }
 
 /* ================= layers ================= */
@@ -124,42 +127,56 @@ function fields(n) {
   }
   return '';
 }
-function layer(n, pageNo) {
+function layer(n) {
   const hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
     del = (l) => `<button class="ib" data-del="${n.id}" aria-label="${l}" title="${l}">${ms('delete')}</button>`;
-  if (n.type === 'pagebreak')
-    return `<div class="node pbreak" data-node="${n.id}"><div class="pbl">${hdl}<span>Page break${pageNo != null ? ` <small>Page ${pageNo + 1}</small>` : ''}</span>${del('Delete page break')}</div></div>`;
   if (n.type === 'section')
     return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}<div class="dirs" role="group" aria-label="Direction"><button data-dir="${n.id}:row" class="${n.dir === 'row' ? 'on' : ''}" aria-pressed="${n.dir === 'row'}">Row</button><button data-dir="${n.id}:column" class="${n.dir === 'column' ? 'on' : ''}" aria-pressed="${n.dir === 'column'}">Column</button></div><span class="grow"></span>${n.dir === 'row' ? '<span class="fixgap">Gap 40</span>' : trig(`gap:${n.id}`, '', `Gap ${n.gap}`)}${del('Delete row or column')}</div><div class="kids">${n.children.map(layer).join('') || '<div class="empty">Empty. Drag blocks here.</div>'}</div></div>`;
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}<b>${BLOCKS[n.type][1]}</b>${del('Delete')}</div><div class="fields">${fields(n)}</div></div></div>`;
 }
-/* the list: blocks, page breaks, and an "Add block" button at the end of every page */
-const addHere = (beforeId) =>
-  `<button class="addbtn inpage" data-pop="add:${beforeId}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block</button>`;
+/* the number of page k in the preview (automatic pages count too) */
+const firstOut = (k) =>
+  Math.max(
+    0,
+    LAST.pages.findIndex((p) => p.set === k),
+  );
+const pageName = (k) => `Page ${firstOut(k) + 1}`;
+/* the list: per page its head (settings), its blocks with the automatic page breaks between them,
+   and "Add page" and "Add block" at its end */
 function renderTree() {
   const t = document.getElementById('tree'),
-    kids = D.root.children,
-    P = LAST;
-  if (!kids.length && P.pages.length === 1) {
-    t.innerHTML = `<div class="start"><b>An empty design</b><p>Add text, icons, images and mini templates with “Add block” below. Format, layout and background of a page are above the page in the preview.</p></div>`;
-    return;
-  }
-  const at = {};
-  P.pages.forEach((p, i) => {
-    if (p.start.id) at[p.start.id] = i;
-  });
-  const empty = (i) => (P.pages[i].blocks.length ? '' : '<div class="empty pe">Empty page</div>');
-  let h = empty(0);
-  for (const n of kids) {
+    P = LAST,
+    segs = [[]],
+    heads = ['__p0'];
+  for (const n of D.root.children) {
     if (n.type === 'pagebreak') {
-      h += addHere(n.id) + layer(n, at[n.id]);
-      if (at[n.id] != null) h += empty(at[n.id]);
-      continue;
-    }
-    if (at[n.id] != null) h += `<div class="pauto">Page ${at[n.id] + 1} continues here (the page before is full)</div>`;
-    h += layer(n);
+      segs.push([]);
+      heads.push(n.id);
+    } else segs[segs.length - 1].push(n);
   }
-  t.innerHTML = h;
+  const autoAt = {};
+  P.pages.forEach((p, i) => {
+    if (p.auto) autoAt[p.start.id] = i;
+  });
+  t.innerHTML = segs
+    .map((blocks, k) => {
+      const pg = D.pages[k],
+        head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Layout, background, overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}</div>`,
+        body = blocks
+          .map(
+            (n) =>
+              (autoAt[n.id] != null
+                ? `<div class="pauto" data-auto="${n.id}"><span class="pline"></span><button data-pop="auto:${n.id}" aria-haspopup="true" aria-expanded="false" title="Convert to a fixed page">Automatic page break <small>Page ${autoAt[n.id] + 1}</small></button><span class="pline"></span></div>`
+                : '') + layer(n),
+          )
+          .join(''),
+        empty = blocks.length
+          ? ''
+          : '<div class="empty pe">Empty page. Add text, icons, images or mini templates.</div>',
+        acts = `<div class="pacts"><button class="pact" data-addpage="${k}" title="A new page after this one">${ms('add')}Add page</button><button class="pact" data-pop="add:${heads[k + 1] || ''}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block${ms('expand_more')}</button></div>`;
+      return `<section class="pg" aria-label="${pageName(k)}">${head}${body}${empty}${acts}</section>`;
+    })
+    .join('');
 }
 function grow(t) {
   t.style.height = 'auto';
@@ -187,11 +204,11 @@ function refreshTree() {
     tid = a && a.dataset && a.dataset.id,
     s = a && a.selectionStart,
     e = a && a.selectionEnd,
-    sc = document.getElementById('panel').scrollTop;
+    sc = document.getElementById('pscroll').scrollTop;
   renderBar();
   renderTree();
   document.querySelectorAll('#tree textarea').forEach(grow);
-  document.getElementById('panel').scrollTop = sc;
+  document.getElementById('pscroll').scrollTop = sc;
   if (tid) {
     const t = document.querySelector(`#tree textarea[data-id="${tid}"]`);
     if (t) {

@@ -37,7 +37,7 @@ function fillPop() {
   const st = POP.el.scrollTop,
     back =
       POP.back != null && !POP.key.startsWith('page:')
-        ? `<button class="opt back" data-v="__back">${ms('chevron_left')}<span class="grow">${LAST.pages.length > 1 ? `Page ${POP.back + 1}` : 'Page'}</span></button>`
+        ? `<button class="opt back" data-v="__back">${ms('chevron_left')}<span class="grow">${pageName(POP.back)}</span></button>`
         : '';
   POP.el.innerHTML = back + buildPop(POP.key);
   POP.el.classList.toggle('xpop', /^(export|pexp)/.test(POP.key));
@@ -96,11 +96,10 @@ const pIdx = (nid) => +(nid || 'p0').slice(1);
 /* the export menu: raster images, vector files and the save file */
 function exportPop(i) {
   const n = LAST.pages.length,
-    F = FMT[fmtOf(D, i ?? 0)],
+    F = FMT[fmtOf(D)],
     multi = i == null && n > 1,
-    same = sameFormat(D, n),
-    pagesHere = i == null ? D.pages.slice(0, n) : [D.pages[i]],
-    hasDin = pagesHere.some((p) => p.fmt === 'dina'),
+    same = true,
+    hasDin = fmtOf(D) === 'dina',
     sc = UI.scale || 1,
     [W, H] = worldSize(D, n, 0),
     s = i == null ? '' : ':' + i,
@@ -156,11 +155,10 @@ function buildPop(key) {
   const [kind, nid] = key.split(':'),
     n = nid && find(nid)?.node;
   switch (kind) {
-    case 'pfmt':
-    case 'newfmt': {
-      const cur = kind === 'newfmt' ? newPageFmt() : fmtOf(D, pIdx(nid));
+    case 'dfmt': {
+      const cur = fmtOf(D);
       return (
-        `<h4>${kind === 'newfmt' ? 'Format of the new page' : 'Format'}</h4>` +
+        `<h4>Format of all pages</h4>` +
         Object.entries(FMT)
           .map(([k, f]) =>
             opt(k, fmtThumb(k, PAL['purple-light']), f.name, { sub: f.sub, meta: f.ratio, on: cur === k }),
@@ -169,29 +167,31 @@ function buildPop(key) {
       );
     }
     case 'page': {
-      const i = pIdx(nid),
-        p = D.pages[i],
-        f = fmtOf(D, i),
+      const k = pIdx(nid),
+        p = D.pages[k],
+        f = fmtOf(D),
         L = layoutsOf(f).find((l) => l.id === p.layout) || layoutsOf(f)[0],
-        n = LAST.pages.length;
+        on = p.overflow !== false;
       return (
-        `<h4>${n > 1 ? `Page ${i + 1}` : 'Page'}</h4>` +
-        opt('go:pfmt', fmtThumb(f, PAL['purple-light']), 'Format', { meta: FMT[f].name }) +
+        `<h4>${pageName(k)}</h4>` +
         opt('go:layout', layoutThumb(f, L, '#fff', PAL.purple), 'Layout', { meta: L.name }) +
         opt('go:bg', `<span class="sw0" style="${swatchCss(p)}"></span>`, 'Background', {
           meta: p.photo ? 'Photo' : cname(p.bg),
         }) +
         opt('go:pexp', ms('download'), 'Download this page') +
-        `<hr>` +
-        (n > 1
-          ? opt('delete', ms('delete'), 'Delete page', {
-              sub: LAST.pages[i].blocks.length ? 'Its blocks are deleted too' : '',
+        `<hr><button class="opt otog" data-v="overflow" role="switch" aria-checked="${on}"><span class="grow">Automatic overflow<small>When the page is full, the rest continues on automatic pages with the same settings. Off: what doesn’t fit is cut off.</small></span><span class="sw-t${on ? ' on' : ''}" aria-hidden="true"><i></i></span></button>` +
+        (D.pages.length > 1
+          ? `<hr>` +
+            opt('delete', ms('delete'), 'Delete page', {
+              sub: blocksOfPage(k).length ? 'Its blocks are deleted too' : '',
             }).replace('class="opt', 'class="opt danger')
           : '')
       );
     }
+    case 'auto':
+      return `<h4>Automatic page break</h4><p class="pnote">The page before is full, so the rest continues here with the same settings. Convert to a fixed page?</p><div class="pyn"><button class="mbtn plain" data-v="no">No</button><button class="mbtn" data-v="yes">Yes, convert</button></div>`;
     case 'layout': {
-      const f = fmtOf(D, pIdx(nid)),
+      const f = fmtOf(D),
         p = D.pages[pIdx(nid)],
         L = layoutsOf(f).find((l) => l.id === p.layout) || layoutsOf(f)[0],
         sizes = L.sizes || LOGO_SIZES.map((s) => s[0]),
@@ -237,7 +237,7 @@ function buildPop(key) {
     case 'export':
       return exportPop(null);
     case 'pexp':
-      return exportPop(pIdx(nid));
+      return exportPop(firstOut(pIdx(nid)));
     case 'size':
       return TS_ORDER.map((k) => {
         const T = TS[k],
@@ -293,9 +293,7 @@ function buildPop(key) {
             SNIPPETS.map((t, i) =>
               opt('m:' + i, ms(t.icon || 'widgets'), esc(t.name), { sub: esc(t.description) }),
             ).join('')
-          : '') +
-        `<h4>Pages</h4>` +
-        opt('b:pagebreak', ms('insert_page_break'), 'Page break', { sub: 'Everything below goes onto the next page' })
+          : '')
       );
   }
   return '';
@@ -320,13 +318,19 @@ function pick(v) {
         POP.el.querySelector('.opt:not(.back),button:not(.back)')?.focus({ preventScroll: true });
         return;
       }
+      if (v === 'overflow') {
+        D.pages[i].overflow = D.pages[i].overflow === false;
+        render();
+        fillPop();
+        return;
+      }
       if (v === 'delete') {
         const anchor = document.querySelector(POP.sel),
-          nb = LAST.pages[i].blocks.length;
+          nb = blocksOfPage(i).length;
         closePop();
         if (!nb) return deletePage(i);
         showModal(
-          `Delete page ${i + 1}?`,
+          `Delete ${pageName(i).toLowerCase()}?`,
           `<p>The page and its ${nb} block${nb === 1 ? '' : 's'} are deleted.</p>`,
           [
             ['Cancel', 'plain'],
@@ -337,15 +341,15 @@ function pick(v) {
       }
       return;
     }
-    case 'pfmt':
-      setPageFormat(D.pages[pIdx(nid)], v);
+    case 'dfmt':
+      setDocFormat(v);
       closePop(true);
       render();
+      fitView();
       return;
-    case 'newfmt':
-      UI.newFmt = v;
-      closePop(true);
-      placePageUI();
+    case 'auto':
+      closePop();
+      if (v === 'yes') convertAuto(nid);
       return;
     case 'layout': {
       keep = true;
@@ -354,7 +358,7 @@ function pick(v) {
         val = rest.join(':');
       if (k === 'l') {
         p.layout = val;
-        p.logo.size = (layoutsOf(p.fmt).find((l) => l.id === val) || {}).size || 0;
+        p.logo.size = (layoutsOf(fmtOf(D)).find((l) => l.id === val) || {}).size || 0;
       } else if (k === 's') p.logo.size = +val;
       else if (k === 'c') p.logo.script = val;
       else if (k === 'k') p.logo.kind = val;
@@ -448,43 +452,58 @@ function pick(v) {
     render();
   }
 }
-/* a page gets another format: keep its layout if the new format has it */
-function setPageFormat(p, f) {
-  p.fmt = f;
-  const old = p.layout,
-    L = layoutsOf(f).find((l) => l.id === old) || layoutsOf(f)[0];
-  if (L.id !== old || !(L.sizes || [0, 80, 200, 920]).includes(+p.logo.size)) {
-    p.layout = L.id;
-    p.logo.size = L.size;
+/* the blocks of page k (everything between its page breaks) */
+function blocksOfPage(k) {
+  let i = 0;
+  const out = [];
+  for (const n of D.root.children) {
+    if (n.type === 'pagebreak') i++;
+    else if (i === k) out.push(n);
+  }
+  return out;
+}
+/* the document gets another format: every page keeps its layout if the new format has it */
+function setDocFormat(f) {
+  D.fmt = f;
+  for (const p of D.pages) {
+    const old = p.layout,
+      L = layoutsOf(f).find((l) => l.id === old) || layoutsOf(f)[0];
+    if (L.id !== old || !(L.sizes || [0, 80, 200, 920]).includes(+p.logo.size)) {
+      p.layout = L.id;
+      p.logo.size = L.size;
+    }
   }
 }
-const newPageFmt = () => UI.newFmt || fmtOf(D, LAST.pages.length - 1);
-/* a new page at the end, in the chosen format. There are always enough page breaks for all pages */
-function addPage(f = newPageFmt()) {
-  const n = LAST.pages.length,
-    breaks = D.root.children.filter((c) => c.type === 'pagebreak').length;
-  if (breaks < n) D.root.children.push(N.pagebreak());
-  const p = JSON.parse(JSON.stringify(D.pages[n - 1]));
-  setPageFormat(p, f);
-  D.pages.length = n;
-  D.pages.push(p);
-  D.pageCount = n + 1;
+/* a new, empty page after page k, with the settings of page k */
+function addPage(k) {
+  const breaks = breaksOf(D),
+    next = breaks[k]; /* the page break that starts page k+1 */
+  const at = next ? D.root.children.indexOf(next) : D.root.children.length;
+  D.root.children.splice(at, 0, N.pagebreak());
+  D.pages.splice(k + 1, 0, copyPage(D.pages[k]));
   render();
-  showPage(n);
+  const i = firstOut(k + 1);
+  showPage(i);
+  document.querySelector(`[data-phead="${k + 1}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-/* deletes a page: its settings, its blocks and the page break it starts with */
-function deletePage(i) {
-  const P = LAST,
-    n = P.pages.length;
-  if (n < 2) return;
-  const pg = P.pages[i],
-    gone = new Set(pg.blocks.map((b) => b.id));
-  if (pg.start.kind === 'break') gone.add(pg.start.id);
-  else if (i === 0 && P.pages[1].start.kind === 'break') gone.add(P.pages[1].start.id);
+/* deletes page k: its settings, its blocks and its page break */
+function deletePage(k) {
+  if (D.pages.length < 2) return;
+  const breaks = breaksOf(D),
+    gone = new Set(blocksOfPage(k).map((b) => b.id));
+  gone.add((k ? breaks[k - 1] : breaks[0]).id);
   D.root.children = D.root.children.filter((c) => !gone.has(c.id));
-  D.pages.splice(i, 1);
-  D.pageCount = n - 1;
+  D.pages.splice(k, 1);
   render();
   clampView();
   applyView();
+}
+/* an automatic page break becomes a real one: the page gets its own settings (a copy) */
+function convertAuto(bid) {
+  const pg = LAST.pages.find((p) => p.auto && p.start.id === bid),
+    at = D.root.children.findIndex((c) => c.id === bid);
+  if (!pg || at < 0) return;
+  D.root.children.splice(at, 0, N.pagebreak());
+  D.pages.splice(pg.set + 1, 0, copyPage(D.pages[pg.set]));
+  render();
 }

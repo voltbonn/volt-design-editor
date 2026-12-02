@@ -1,113 +1,138 @@
-/* pages in the layers list */
-.phead {
-  background: var(--p);
-  color: #fff;
-  border-radius: 10px;
-  padding: 6px 8px 8px 12px;
-  margin: 0 0 8px;
-}
-.phead .pt {
+/* =====================================================================
+   The layers panel. Corners follow css/variables.css: a block (card) has --r-card,
+   the fields inside it --r-in (card corner minus the card's padding).
+   ===================================================================== */
+/* top: the format of all pages, Export */
+.ptop {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
+  margin: 0 0 14px;
 }
-.phead .pt b {
-  font: 700 16px Ubuntu;
-}
-.phead .pt small {
-  opacity: 0.75;
-  font-size: 12.5px;
-}
-.phead .ib {
-  color: #fff;
-}
-.phead .grow {
+.ptop .grow {
   flex: 1;
 }
-.phead .pf {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.ptop .dd {
+  font: 700 15px var(--ui-font);
+  padding: 4px 10px 4px 12px;
 }
-.phead .pf .dd {
-  flex: 1 1 140px;
-  background: #ffffff26;
-  font-size: 14px;
-  min-height: 36px;
-  padding: 3px 6px 3px 8px;
-}
-.phead .pf .dd .th {
-  height: 26px;
+.ptop .dd .th {
+  height: 22px;
   width: auto;
 }
-.empty.pe {
-  color: #fff;
-  opacity: 0.85;
-  padding: 0 4px 12px;
+.ptop .xbtn .ms:first-child {
+  font-size: 20px;
 }
-.pbreak {
-  margin: 22px 0 18px;
-  position: relative;
-  display: flex;
-  justify-content: center;
+/* the head of a page: its settings, then a line */
+.pg {
+  margin-bottom: 26px;
 }
-.pbreak::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  border-top: 3px dashed #fff;
-  opacity: 0.9;
-}
-.pbl {
-  position: relative;
+.phead {
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: var(--pd);
-  color: #fff;
-  border-radius: 20px;
-  padding: 2px 4px 2px 6px;
-  font-size: 14px;
+  gap: 10px;
+  margin: 0 0 10px;
 }
-.pbl .ib {
-  color: #fff;
-}
-.pbl span {
-  padding: 0 4px;
-}
-/* panel */
-.phd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-}
-.phd h2 {
-  margin: 0;
-  color: #fff;
-  font: 700 16px Ubuntu;
-  flex: 1;
-}
-.ghost {
+.pgbtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 40px;
   border: 0;
-  background: #ffffff33;
-  color: #fff;
-  border-radius: 16px;
-  padding: 5px 12px 5px 8px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--pd);
+  font: 700 15px var(--ui-font);
+  padding: 0 10px 0 12px;
   cursor: pointer;
-  font-size: 14px;
+  flex: none;
 }
-.ghost .ms {
+.pgbtn .ms {
   font-size: 20px;
 }
-.ghost:hover {
-  background: #ffffff55;
+.pgbtn:hover,
+.pgbtn[aria-expanded='true'] {
+  background: #f3f0f6;
+}
+.pline {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: #fff;
+}
+.pflag {
+  color: #fff;
+  font: 700 12.5px var(--ui-font);
+  opacity: 0.9;
+  white-space: nowrap;
+}
+/* an automatic page break: dashed, click to make it a fixed page */
+.pauto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.pauto .pline {
+  background: none;
+  height: 0;
+  border-top: 3px dashed #ffffffcc;
+}
+.pauto button {
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 700 13px var(--ui-font);
+  padding: 6px 10px;
+  border-radius: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pauto button small {
+  font-weight: 400;
+  opacity: 0.8;
+  margin-left: 4px;
+}
+.pauto button:hover,
+.pauto button[aria-expanded='true'] {
+  background: #ffffff33;
+}
+/* at the end of every page: Add page, Add block */
+.pacts {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--pd);
+  font: 700 15px var(--ui-font);
+  padding: 0 16px 0 12px;
+  cursor: pointer;
+}
+.pact .ms {
+  font-size: 22px;
+}
+.pact .ms:last-child:not(:first-child) {
+  margin: 0 -4px 0 -2px;
+}
+.pact:hover,
+.pact[aria-expanded='true'] {
+  background: #f3f0f6;
+}
+.empty.pe {
+  color: #fff;
+  opacity: 0.9;
+  padding: 2px 4px 4px;
+  font-size: 14px;
 }
 .node {
   margin-bottom: 8px;
@@ -115,14 +140,15 @@
 }
 .card {
   background: #fff;
-  border-radius: 6px;
-  padding: 6px 10px 10px;
+  border-radius: var(--r-card);
+  padding: 4px var(--pad-card) var(--pad-card);
 }
 .hd {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 40px;
+  padding: 0 4px 0 6px;
 }
 .hd b {
   flex: 1;
@@ -141,7 +167,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 50%;
   flex: none;
 }
 .handle {
@@ -172,7 +198,8 @@
   flex: 1 1 130px;
   font-size: 14px;
   min-height: 36px;
-  padding: 3px 6px 3px 8px;
+  border-radius: var(--r-in);
+  padding: 3px 8px 3px 12px;
 }
 .fields .dd > .ms:last-child {
   font-size: 22px;
@@ -195,8 +222,8 @@ textarea {
   color: var(--p);
   background: #fff;
   border: 2px solid var(--p);
-  border-radius: 2px;
-  padding: 6px 8px;
+  border-radius: var(--r-in);
+  padding: 8px 12px;
   resize: vertical;
   min-height: 44px;
   display: block;
@@ -222,7 +249,7 @@ textarea {
   font-size: 14px;
   padding: 2px 10px 2px 2px;
   flex: 1 1 100%;
-  border-radius: 4px;
+  border-radius: var(--r-in);
 }
 .pick:hover {
   background: var(--tint);
@@ -235,7 +262,7 @@ textarea {
   display: grid;
   place-items: center;
   color: #fff;
-  border-radius: 3px;
+  border-radius: 50%;
 }
 .pick .th .ms {
   font-size: 26px;
@@ -244,8 +271,8 @@ textarea {
 .sec > .shd {
   background: var(--pd);
   color: #fff;
-  border-radius: 10px 10px 10px 0;
-  padding: 3px 6px;
+  border-radius: 22px 22px 22px 0;
+  padding: 4px 6px;
   gap: 8px;
 }
 .sec > .shd .handle {
@@ -325,56 +352,6 @@ textarea {
   color: var(--pd);
   padding: 10px 4px;
 }
-.start {
-  background: #fff;
-  border-radius: 6px;
-  padding: 14px;
-}
-.start b {
-  font: 700 17px Ubuntu;
-  display: block;
-  margin-bottom: 10px;
-}
-.tgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 10px;
-  align-items: start;
-}
-.tcard {
-  border: 0;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-  font-size: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.tcard canvas {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 3px;
-  outline: 1px solid #29123d1a;
-}
-.tcard:hover canvas {
-  outline: 3px solid var(--pl);
-}
-.tcard span {
-  display: block;
-  line-height: 1.25;
-}
-.tcard small {
-  opacity: 0.7;
-  font-size: 12px;
-}
-.start p {
-  font-size: 13px;
-  margin: 12px 0 0;
-  opacity: 0.8;
-}
 .node.dragging {
   opacity: 0.4;
 }
@@ -397,52 +374,4 @@ textarea {
 }
 .drop-in > .kids {
   background: #29123d1f;
-}
-.addbtn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 0;
-  background: #fff;
-  color: var(--p);
-  font: 700 17px Ubuntu;
-  border-radius: 6px;
-  padding: 10px 12px;
-  cursor: pointer;
-  margin-top: 8px;
-}
-.addbtn .ms {
-  font-size: 26px;
-}
-.addbtn[aria-expanded='true'] {
-  outline: 3px solid var(--pd);
-}
-
-/* "Add block" at the end of every page, a note where a full page continues */
-.addbtn.inpage {
-  font-size: 15px;
-  padding: 6px 10px;
-  margin: 2px 0 10px;
-  background: #ffffff;
-  opacity: 0.92;
-}
-.addbtn.inpage .ms {
-  font-size: 22px;
-}
-.addbtn.inpage:hover {
-  opacity: 1;
-}
-.pbl small {
-  opacity: 0.7;
-  font-size: 12.5px;
-  margin-left: 4px;
-}
-.pauto {
-  font-size: 12.5px;
-  color: #fff;
-  opacity: 0.85;
-  border-top: 1.5px dashed #ffffff99;
-  padding: 4px 2px 6px;
-  margin: 4px 0;
 }

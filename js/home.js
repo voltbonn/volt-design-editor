@@ -89,7 +89,7 @@ async function renderDesignList() {
           THUMB_URLS.push(u);
           th = `<img src="${u}" alt="">`;
         }
-        return `<div class="drow" role="listitem"><button class="dopen" data-open="${esc(r.id)}"><span class="dth">${th}</span><span class="dname">${esc(r.name || SAVE_FILE.untitled)}<small>${r.pages || 1} ${r.pages > 1 ? 'pages' : 'page'} · ${esc((r.formats || [r.format]).map((f) => FMT[f]?.name || '').join(', '))}</small></span><span class="ddate">${esc(fmtDate(r.modified))}</span><span class="dsize">${fmtSize(r.size || 0)}</span></button><button class="ib" data-dl="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Download the save file of ${esc(r.name || '')}" title="Download save file">${ms('download')}</button><button class="ib" data-deldesign="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Delete ${esc(r.name || '')}" title="Delete">${ms('delete')}</button></div>`;
+        return `<div class="drow" role="listitem"><button class="dopen" data-open="${esc(r.id)}"><span class="dth">${th}</span><span class="dname">${esc(r.name || SAVE_FILE.untitled)}<small>${r.pages || 1} ${r.pages > 1 ? 'pages' : 'page'} · ${esc(FMT[r.format]?.name || '')}</small></span><span class="ddate">${esc(fmtDate(r.modified))}</span><span class="dsize">${fmtSize(r.size || 0)}</span></button><button class="ib" data-dl="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Download the save file of ${esc(r.name || '')}" title="Download save file">${ms('download')}</button><button class="ib" data-deldesign="${esc(r.id)}" data-name="${esc(r.name || '')}" aria-label="Delete ${esc(r.name || '')}" title="Delete">${ms('delete')}</button></div>`;
       })
       .join('');
 }

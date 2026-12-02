@@ -21,44 +21,44 @@
       content="Make Volt social media posts, stories and print designs that follow the Volt design."
     />
     <meta name="theme-color" content="#f3f0f6" />
-    <meta name="build" content="8a3474b265" />
+    <meta name="build" content="1353662b6b" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/app/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Volt Design" />
 
-    <link rel="stylesheet" href="css/variables.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/fonts.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/base.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/toolbar.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/preview.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/layers.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/popups.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/modal.css?v=8a3474b265" />
-    <link rel="stylesheet" href="css/home.css?v=8a3474b265" />
+    <link rel="stylesheet" href="css/variables.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/fonts.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/base.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/toolbar.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/preview.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/layers.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/popups.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/modal.css?v=1353662b6b" />
+    <link rel="stylesheet" href="css/home.css?v=1353662b6b" />
 
     <!-- the scripts share one global scope and run in this order -->
-    <script defer src="js/config.js?v=8a3474b265"></script>
-    <script defer src="js/assets.js?v=8a3474b265"></script>
-    <script defer src="js/model.js?v=8a3474b265"></script>
-    <script defer src="js/colors.js?v=8a3474b265"></script>
-    <script defer src="js/drawing.js?v=8a3474b265"></script>
-    <script defer src="js/text.js?v=8a3474b265"></script>
-    <script defer src="js/layout.js?v=8a3474b265"></script>
-    <script defer src="js/pages.js?v=8a3474b265"></script>
-    <script defer src="js/preview.js?v=8a3474b265"></script>
-    <script defer src="js/layers.js?v=8a3474b265"></script>
-    <script defer src="js/popups.js?v=8a3474b265"></script>
-    <script defer src="js/events.js?v=8a3474b265"></script>
-    <script defer src="js/zip.js?v=8a3474b265"></script>
-    <script defer src="js/project-file.js?v=8a3474b265"></script>
-    <script defer src="js/export.js?v=8a3474b265"></script>
-    <script defer src="js/pdf.js?v=8a3474b265"></script>
-    <script defer src="js/svg.js?v=8a3474b265"></script>
-    <script defer src="js/library.js?v=8a3474b265"></script>
-    <script defer src="js/home.js?v=8a3474b265"></script>
-    <script defer src="js/offline.js?v=8a3474b265"></script>
-    <script defer src="js/main.js?v=8a3474b265"></script>
+    <script defer src="js/config.js?v=1353662b6b"></script>
+    <script defer src="js/assets.js?v=1353662b6b"></script>
+    <script defer src="js/model.js?v=1353662b6b"></script>
+    <script defer src="js/colors.js?v=1353662b6b"></script>
+    <script defer src="js/drawing.js?v=1353662b6b"></script>
+    <script defer src="js/text.js?v=1353662b6b"></script>
+    <script defer src="js/layout.js?v=1353662b6b"></script>
+    <script defer src="js/pages.js?v=1353662b6b"></script>
+    <script defer src="js/preview.js?v=1353662b6b"></script>
+    <script defer src="js/layers.js?v=1353662b6b"></script>
+    <script defer src="js/popups.js?v=1353662b6b"></script>
+    <script defer src="js/events.js?v=1353662b6b"></script>
+    <script defer src="js/zip.js?v=1353662b6b"></script>
+    <script defer src="js/project-file.js?v=1353662b6b"></script>
+    <script defer src="js/export.js?v=1353662b6b"></script>
+    <script defer src="js/pdf.js?v=1353662b6b"></script>
+    <script defer src="js/svg.js?v=1353662b6b"></script>
+    <script defer src="js/library.js?v=1353662b6b"></script>
+    <script defer src="js/home.js?v=1353662b6b"></script>
+    <script defer src="js/offline.js?v=1353662b6b"></script>
+    <script defer src="js/main.js?v=1353662b6b"></script>
   </head>
   <body data-view="boot">
     <div class="tbdrag" aria-hidden="true"></div>
@@ -88,13 +88,37 @@
                 maxlength="120"
             /></span>
           </div>
-          <div class="pill apill">
-            <button class="pbtn savebtn" id="saveBtn" data-state="saved" disabled>
-              <span class="ms">check</span><span>Saved</span>
-            </button>
-            <button class="pbtn xbtn" data-pop="export" aria-haspopup="true" aria-expanded="false">
-              <span class="ms">download</span>Export
-            </button>
+          <div class="rgroup">
+            <div class="pill zbar" id="zbar">
+              <div class="zcombo" id="zcombo">
+                <input
+                  id="zpct"
+                  value="100%"
+                  aria-label="Zoom in percent"
+                  title="Zoom: type a number or pick one"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="decimal"
+                /><button id="zmenuBtn" aria-label="Zoom options" aria-haspopup="true" aria-expanded="false">
+                  <span class="ms">expand_more</span>
+                </button>
+                <div class="zmenu" id="zmenu" role="menu" hidden></div>
+              </div>
+              <button
+                class="ztog"
+                id="guidesBtn"
+                aria-pressed="false"
+                aria-label="Grid &amp; Helplines"
+                title="Show grid, paddings, gaps and page edges"
+              >
+                <span class="ms">grid_4x4</span><span class="zlbl">Grid &amp; Helplines</span>
+              </button>
+            </div>
+            <div class="pill spill">
+              <button class="pbtn savebtn" id="saveBtn" data-state="saved" disabled>
+                <span class="ms">check</span><span>Saved</span>
+              </button>
+            </div>
           </div>
         </div>
         <div class="view" id="view">
@@ -103,41 +127,39 @@
             ><canvas id="ov" width="1080" height="1440" aria-hidden="true"></canvas>
           </div>
           <div class="hov" id="hov"><span></span></div>
-          <div class="pageui" id="pageui"></div>
-          <div class="zbar" id="zbar">
-            <button id="zout" aria-label="Zoom out" title="Zoom out"><span class="ms">zoom_out</span></button>
-            <div class="zs">
-              <input type="range" id="zoom" min="0" max="1000" step="1" aria-label="Zoom" />
-              <div class="zmarks" id="zmarks" aria-hidden="true"></div>
-            </div>
-            <button id="zin" aria-label="Zoom in" title="Zoom in"><span class="ms">zoom_in</span></button>
-            <div class="zcombo" id="zcombo">
-              <input
-                id="zpct"
-                value="100%"
-                aria-label="Zoom in percent"
-                title="Zoom: type a number or pick one"
-                autocomplete="off"
-                spellcheck="false"
-                inputmode="decimal"
-              /><button id="zmenuBtn" aria-label="Zoom options" aria-haspopup="true" aria-expanded="false">
-                <span class="ms">expand_less</span>
-              </button>
-              <div class="zmenu" id="zmenu" role="menu" hidden></div>
-            </div>
-            <span class="zsep"></span
-            ><button class="ztog" id="guidesBtn" aria-pressed="false" title="Show grid, paddings, gaps and page edges">
-              <span class="ms">grid_4x4</span>Grid &amp; Helplines
-            </button>
-          </div>
         </div>
         <div class="warn" id="warn"><span class="ms">warning</span><span id="warnText"></span></div>
       </div>
-      <div class="right" id="panel">
-        <div id="tree"></div>
-        <button class="addbtn" id="addBtn" data-pop="add" aria-haspopup="true" aria-expanded="false">
-          <span class="ms">add</span>Add block
-        </button>
+      <div class="right">
+        <div class="panel" id="panel">
+          <button
+            class="grip"
+            id="grip"
+            aria-label="Drag to make the layers panel taller or smaller"
+            title="Drag up or down"
+          >
+            <i></i>
+          </button>
+          <div class="pscroll" id="pscroll">
+            <div class="ptop">
+              <button
+                class="dd fmtbtn"
+                id="fmtBtn"
+                data-pop="dfmt"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Format of all pages"
+              >
+                Format
+              </button>
+              <span class="grow"></span>
+              <button class="dd xbtn" data-pop="export" aria-haspopup="true" aria-expanded="false">
+                <span class="ms">download</span><span class="lbl">Export</span><span class="ms">expand_more</span>
+              </button>
+            </div>
+            <div id="tree"></div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">

@@ -3,11 +3,11 @@
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 20px;
   background: var(--p);
   color: #fff;
   min-height: 40px;
-  padding: 4px 8px 4px 10px;
+  padding: 4px 10px 4px 14px;
   cursor: pointer;
   font-size: 16px;
   text-align: left;
@@ -33,7 +33,7 @@
 .dd .sw0 {
   width: 22px;
   height: 22px;
-  border-radius: 3px;
+  border-radius: 50%;
   flex: none;
   box-shadow: inset 0 0 0 1.5px #ffffffaa;
   background: center/cover;
@@ -46,11 +46,11 @@
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 20px;
   background: var(--p);
   color: #fff;
   min-height: 40px;
-  padding: 4px 14px 4px 10px;
+  padding: 4px 18px 4px 14px;
   cursor: pointer;
   font-size: 16px;
 }
@@ -139,8 +139,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  /* in the installed app with a see-through title bar, the pills start after the window buttons */
-  padding: max(12px, env(titlebar-area-y, 0px)) 12px 0 max(12px, calc(env(titlebar-area-x, 0px) + 4px));
+  /* in the installed app with a see-through title bar, the pills start below the window buttons */
+  padding: max(16px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 8px)) 16px 0 16px;
   pointer-events: none;
 }
 .tpill {
@@ -148,9 +148,14 @@
   min-width: 0;
   padding-right: 18px;
 }
-.apill {
+.rgroup {
   flex: none;
   margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  pointer-events: none;
 }
 .homebtn {
   border: 0;
@@ -194,7 +199,7 @@
   color: var(--p);
   border: 0;
   background: none;
-  border-radius: 6px;
+  border-radius: 18px;
   height: 36px;
   text-overflow: ellipsis;
 }
@@ -238,8 +243,10 @@
   text-overflow: ellipsis;
 }
 .savebtn[data-state='saved'] {
-  background: var(--green);
+  background: none;
+  color: #12a35c;
   cursor: default;
+  padding: 0 14px 0 10px;
 }
 .savebtn[data-state='dirty'] {
   background: var(--yellow);
@@ -301,5 +308,15 @@
   .spin,
   .spin circle {
     animation-duration: 4s;
+  }
+}
+
+/* small phones: Grid & Helplines as an icon, so zoom, grid and Save fit in one row */
+@media (max-width: 520px) {
+  .zlbl {
+    display: none;
+  }
+  .zbar > .ztog {
+    padding: 0 10px;
   }
 }

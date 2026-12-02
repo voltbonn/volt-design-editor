@@ -96,7 +96,7 @@ async function doExport(kind) {
     if (k === 'savefile') return save(await exportProjectZip(), saveFileName());
     if (k === 'pdf') {
       const b = await buildPdf(D, i == null ? null : [i]);
-      const din = (i == null ? D.pages.slice(0, n) : [D.pages[i]]).some((p) => p.fmt === 'dina');
+      const din = fmtOf(D) === 'dina';
       return save(b, `${i == null ? base : nm(i)}${din ? '-' + UI.din : ''}.pdf`);
     }
   } catch (err) {

@@ -17,6 +17,18 @@
   --pill-pad: 5px; /* space around the buttons in a pill */
   --pill-in: 40px; /* height of a button in a pill */
   --pill-shadow: 0 4px 16px #29123d26;
+  /* corners: a corner inside a box with padding is that box's corner minus the padding,
+     so the curves run in parallel */
+  --r-panel: 40px; /* the layers panel */
+  --pad-panel: 14px;
+  --r-card: calc(var(--r-panel) - var(--pad-panel)); /* blocks in the panel: 26px */
+  --pad-card: 8px;
+  --r-in: calc(var(--r-card) - var(--pad-card)); /* fields inside a block: 18px, a 36px field is a pill */
+  --r-pop: 22px; /* menus */
+  --pad-pop: 6px;
+  --r-opt: calc(var(--r-pop) - var(--pad-pop)); /* rows in a menu: 16px */
+  --r-modal: 28px; /* dialogs */
+  --pad-modal: 20px;
   color-scheme: light;
 }
 :root {

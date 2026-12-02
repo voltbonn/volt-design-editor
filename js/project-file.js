@@ -2,7 +2,7 @@
    Save files ("volt-design" format). Templates use exactly the same format.
 
    A save file is a ZIP (name.voltdesign.zip) with
-     document.json   the design
+     document.json   the design: documents, each with a format and pages, each page with its blocks
      assets/…        the images
    A template is the same thing: either such a ZIP, or the same files
    unzipped in a folder of templates/ (templates/index.json lists them).
@@ -11,7 +11,8 @@
    ===================================================================== */
 
 const FILE_FORMAT = 'volt-design';
-const FILE_VERSION = 1; /* raise when the format changes in a way older editors can't read */
+const FILE_VERSION = 2; /* raise when the format changes in a way older editors can't read.
+   2: documents → pages → blocks (1: one list of blocks with page breaks) */
 
 /* names in the file ↔ names inside the editor */
 const FILE_NAMES = {
@@ -151,8 +152,8 @@ function docToFile(d, { zip = false } = {}) {
     }
     return { ...n.x, ...b };
   };
-  const P = paginate(d);
-  const page = (p) => {
+  normalizeDoc(d);
+  const page = (p, blocks) => {
     const lg = p.logo,
       size = +lg.size;
     const logo = !size
@@ -164,33 +165,58 @@ function docToFile(d, { zip = false } = {}) {
     if (p.photo) background.photo = p.photoSrc ? asset(p.photoSrc, 'image') : BUILTIN_PHOTO;
     return {
       ...p.x,
-      canvas: FILE_NAMES.canvas[p.fmt] || FILE_NAMES.canvas.post,
       layout: FILE_NAMES.layout[p.layout] || p.layout,
       background,
       logo,
+      overflow: p.overflow === false ? 'cut' : 'continue',
+      blocks: blocks.map(block),
     };
   };
+  /* the editor's one list of blocks → the blocks of every page */
+  const segs = [[]];
+  for (const n of d.root.children) {
+    if (n.type === 'pagebreak') segs.push([]);
+    else segs[segs.length - 1].push(n);
+  }
   const now = new Date().toISOString();
   const document = {
-    canvas: FILE_NAMES.canvas[fmtOf(d, 0)] /* the first page; every page has its own "canvas" too */,
-    ...(d.pages.some((p) => FMT[p.fmt]?.print) ? { paper: UI.din } : {}),
-    pageCount: +d.pageCount || 1,
+    ...d.docExtra,
+    canvas: FILE_NAMES.canvas[fmtOf(d)],
+    ...(FMT[fmtOf(d)]?.print ? { paper: UI.din } : {}),
     ...(d.view ? { view: { ...d.view } } : {}),
+    pages: segs.map((blocks, k) => page(d.pages[k], blocks)),
   };
-  const pages = d.pages.slice(0, P.pages.length).map(page);
-  const blocks = d.root.children.map(block);
+  /* more documents (from another editor): kept as they were, with their images */
+  const more = (d.moreDocs || []).map((raw) => {
+    const c = JSON.parse(JSON.stringify(raw));
+    mapAssetRefs(c, (old) => {
+      const a = d.moreAssets?.[old];
+      return a && a.src
+        ? asset(a.src, a.entry.type || 'image', extras(a.entry, ['id', 'type', 'mimeType', 'src']))
+        : old;
+    });
+    return c;
+  });
   const data = {
     ...d.extra,
     format: FILE_FORMAT,
     version: FILE_VERSION,
     generator: { name: APP.name, version: APP.version, url: APP.url },
     meta: { ...d.meta, created: d.meta?.created || now, modified: now },
-    document,
-    pages,
-    blocks,
+    documents: [document, ...more],
     assets: [...assets.values()],
   };
   return { data, files };
+}
+/* every reference to an asset inside a document: blocks ("asset", icon {"asset"}) and backgrounds ("photo") */
+function mapAssetRefs(o, fn) {
+  if (Array.isArray(o)) return o.forEach((x) => mapAssetRefs(x, fn));
+  if (!o || typeof o !== 'object') return;
+  for (const k in o) {
+    const v = o[k];
+    if ((k === 'asset' || k === 'photo') && typeof v === 'string' && v !== BUILTIN_PHOTO) o[k] = fn(v);
+    else mapAssetRefs(v, fn);
+  }
 }
 
 function dataUrlToBlob(src) {
@@ -263,8 +289,12 @@ async function fileToDoc(data, ctx = {}) {
     if (a.type === 'icon' && srcOf[a.id] && !CUSTOM[a.id])
       await addSvg(await (await fetch(srcOf[a.id])).text(), a.label || 'Icon', a.id);
 
-  const fmt = fromFile('canvas', data.document?.canvas, 'post');
-  if (DIN_SIZES[data.document?.paper]) UI.din = data.document.paper;
+  /* version 2: documents → pages → blocks. Version 1: one document, its pages and one list of blocks */
+  const v2 = Array.isArray(data.documents);
+  const docIn = v2 ? data.documents[0] || {} : data.document || {};
+  const pagesIn = v2 ? docIn.pages || [] : data.pages || [];
+  const fmt = fromFile('canvas', docIn.canvas || pagesIn[0]?.canvas, 'post');
+  if (DIN_SIZES[docIn.paper]) UI.din = docIn.paper;
   const used = new Set();
   const nodeId = (want) => {
     const ok = typeof want === 'string' && want && !used.has(want);
@@ -335,11 +365,12 @@ async function fileToDoc(data, ctx = {}) {
     const show = lg.show || 'logo';
     const size = show === 'none' ? 0 : show === 'claim' ? 920 : widthFromFile(lg.width, undefined);
     const photo = bg.photo ? (bg.photo === BUILTIN_PHOTO ? null : srcOf[bg.photo] || null) : null;
-    const p = page0(q.canvas ? fromFile('canvas', q.canvas, fmt) : fmt, {
+    const p = page0(fmt, {
       layout: fromFile('layout', q.layout, undefined),
       bg: BGS.includes(bg.color) ? bg.color : 'purple',
       photo: !!bg.photo,
       photoSrc: photo,
+      overflow: q.overflow !== 'cut',
       logo: {
         ...(size !== undefined ? { size } : {}),
         kind: show === 'claim' ? 'claim' : 'logo',
@@ -348,18 +379,84 @@ async function fileToDoc(data, ctx = {}) {
         color: ['white', 'purple'].includes(lg.color) ? lg.color : 'auto',
       },
     });
-    p.x = extras(q, ['canvas', 'layout', 'background', 'logo']);
+    p.x = extras(q, ['canvas', 'layout', 'background', 'logo', 'overflow', 'blocks']);
     return p;
   };
-  const pages = (data.pages || []).map(page);
-  return {
-    pageCount: +data.document?.pageCount || pages.length || 1,
+  const pages = pagesIn.map(page);
+  let children;
+  if (v2) {
+    children = [];
+    pagesIn.forEach((q, k) => {
+      if (k) children.push(N.pagebreak());
+      children.push(...(q.blocks || []).map(block).filter(Boolean));
+    });
+  } else children = (data.blocks || []).map(block).filter(Boolean);
+  const d = {
+    fmt,
     pages: pages.length ? pages : [page0(fmt)],
-    root: N.section((data.blocks || []).map(block).filter(Boolean)),
-    view: data.document?.view && data.document.view.zoom > 0 ? { ...data.document.view } : undefined,
+    root: N.section(children),
+    view: docIn.view && docIn.view.zoom > 0 ? { ...docIn.view } : undefined,
     meta: data.meta ? { ...data.meta } : undefined,
-    extra: extras(data, ['format', 'version', 'generator', 'meta', 'document', 'pages', 'blocks', 'assets']),
+    extra: extras(data, [
+      'format',
+      'version',
+      'generator',
+      'meta',
+      'document',
+      'documents',
+      'pages',
+      'blocks',
+      'assets',
+    ]),
+    docExtra: v2 ? extras(docIn, ['canvas', 'paper', 'view', 'pages']) : undefined,
   };
+  if (v2 && data.documents.length > 1) {
+    d.moreDocs = data.documents.slice(1);
+    d.moreAssets = {};
+    const byId = Object.fromEntries((data.assets || []).map((a) => [a.id, a]));
+    mapAssetRefs(JSON.parse(JSON.stringify(d.moreDocs)), (id) => {
+      if (byId[id]) d.moreAssets[id] = { entry: byId[id], src: srcOf[id] };
+      return id;
+    });
+  }
+  if (!v2) v1Breaks(d, +docIn.pageCount || 1);
+  return normalizeDoc(d);
+}
+/* version 1 files: a page full of blocks continued on the next page, which had its own settings.
+   Those places become real page breaks, so the pages look as before */
+function v1Breaks(d, pageCount) {
+  const F = FMT[fmtOf(d)],
+    avail = F.h - 2 * F.pad,
+    v = { fmt: fmtOf(d), layout: d.pages[0].layout, bg: 'purple', logo: d.pages[0].logo, root: { children: [] } },
+    out = [];
+  let page = 0,
+    h = 0,
+    first = true;
+  for (const n of [...d.root.children]) {
+    if (n.type === 'pagebreak') {
+      page++;
+      h = 0;
+      first = true;
+      continue;
+    }
+    const bh = measure(MCTX, n, 920, v, 'left').h;
+    if (!first && h + 80 + bh > avail + 0.5) {
+      page++;
+      h = 0;
+      if (page < d.pages.length) out.push(n.id); /* this page had its own settings: a real break */
+    }
+    h += (first ? 0 : 80) + bh;
+    first = false;
+  }
+  for (const nid of out)
+    d.root.children.splice(
+      d.root.children.findIndex((c) => c.id === nid),
+      0,
+      N.pagebreak(),
+    );
+  /* empty pages at the end (the old "pageCount": the minimum number of pages) */
+  for (let k = page + 1; k < pageCount; k++) d.root.children.push(N.pagebreak());
+  d.pages.length = Math.min(d.pages.length, breaksOf(d).length + 1);
 }
 const page0 = (fmt, o) => page(fmt, o);
 
@@ -392,11 +489,9 @@ function legacyToDoc(data) {
       },
     }),
   );
-  return {
-    pageCount: +p.pageCount || pages.length,
-    pages: pages.length ? pages : [page(fmt)],
-    root: N.section((p.blocks || []).map(fix)),
-  };
+  const d = { fmt, pages: pages.length ? pages : [page(fmt)], root: N.section((p.blocks || []).map(fix)) };
+  v1Breaks(d, +p.pageCount || pages.length);
+  return normalizeDoc(d);
 }
 
 /* reads a save file (ZIP: .voltdesign.zip or .volt), an old .json file, or the text of a JSON file */
@@ -486,5 +581,5 @@ const dateTimeLabel = (t = new Date()) =>
 async function snippetBlocks(i) {
   const t = SNIPPETS[i];
   const d = await fileToDoc(t.data, t.ctx);
-  return d.root.children;
+  return d.root.children.filter((n) => n.type !== 'pagebreak');
 }
