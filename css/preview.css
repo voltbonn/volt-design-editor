@@ -221,15 +221,34 @@
   z-index: 3;
 }
 /* where it lands: faded, with a dashed outline (like in the layers panel) */
-.rslot {
-  outline: 5px dashed var(--c-highlight);
-  outline-offset: 8px;
-  border-radius: 8px;
-}
 .rslot canvas {
   opacity: 0.35;
 }
 .view.reordering,
 .view.reordering * {
   cursor: grabbing !important;
+}
+.rgrps {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.rgrp {
+  position: absolute;
+  box-sizing: border-box;
+  border: calc(var(--u) * 2) dashed var(--c-neon-blue);
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgb(var(--c-white-rgb) / 55%);
+  border-radius: calc(var(--u) * 4);
+}
+.rgrp.pg {
+  border: calc(var(--u) * 2) solid rgb(var(--c-neon-blue-rgb) / 50%);
+  box-shadow: none;
+}
+.rgrp.on {
+  border: calc(var(--u) * 3) solid var(--c-neon-green);
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgb(var(--c-purple-dark-rgb) / 40%);
+}
+.rgrp.near {
+  border: calc(var(--u) * 3) dashed var(--c-neon-green);
+  background: rgb(var(--c-neon-green-rgb) / 10%);
 }

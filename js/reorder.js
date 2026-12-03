@@ -73,6 +73,46 @@ function place(el, b) {
   moveTo(el, b[0], b[1]);
 }
 const moveTo = (el, x, y) => (el.style.transform = `translate3d(${x - el._b[0]}px,${y - el._b[1]}px,0)`);
+/* while dragging, the outlines of the groups: the one the block is in (neon green), the one it would go
+   into (dashed neon green), the others (neon blue). Widths stay the same on screen at every zoom */
+const keyOf = (c) => (c.kind === 'page' ? 'page:' + c.i : c.id);
+function showGroups() {
+  let g = rlayer.querySelector('.rgrps');
+  if (!g) {
+    g = document.createElement('div');
+    g.className = 'rgrps';
+    rlayer.prepend(g);
+  }
+  rlayer.style.setProperty('--u', 1 / VIEW.z + 'px');
+  const dn = find(RD.id).node,
+    WL = worldLayout(D, LAST.pages.length),
+    boxes = WL.pos.map((b, i) => ['page:' + i, b, true]);
+  for (const b of VIEW.rec.boxes) {
+    const id = b[5];
+    if (b[4] !== 'group' || !id || contains(dn, id)) continue;
+    const n = find(id)?.node;
+    if (n && n.type === 'section' && n.dir !== 'grid') boxes.push([id, b, false]);
+  }
+  const cur = keyOf(RD.cont);
+  g.innerHTML = boxes
+    .map(
+      ([k, b, pg]) =>
+        `<div class="rgrp${pg ? ' pg' : ''}${k === cur ? ' on' : ''}" data-k="${k}" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"></div>`,
+    )
+    .join('');
+  markNear();
+}
+function markNear() {
+  const g = rlayer.querySelector('.rgrps');
+  if (!g || !RD.last) return;
+  const [wx, wy] = worldAt(RD.last),
+    tc = containerAt(wx, wy),
+    k = tc && !sameCont(tc, RD.cont) ? keyOf(tc) : null;
+  if (k === RD.near) return;
+  RD.near = k;
+  g.querySelectorAll('.near').forEach((el) => el.classList.remove('near'));
+  if (k) g.querySelector(`[data-k="${CSS.escape(k)}"]`)?.classList.add('near');
+}
 /* the shadow where the dragged block lands if you let go: its picture, faded, with a dashed outline */
 function showSlot() {
   const b = boxOf(RD.id);
@@ -129,6 +169,7 @@ function beginReorder(r, e) {
   RD.items.get(r.id).classList.add('lifted');
   liftGroup();
   showSlot();
+  showGroups();
   viewEl.classList.add('reordering');
   return true;
 }
@@ -221,18 +262,20 @@ function switchTo(tc, wx, wy) {
   RD.sibs = siblingsOf(RD.cont);
   liftGroup();
   showSlot();
+  showGroups();
 }
 /* the dragged picture follows the pointer at once; the others only change places once the pointer has
-   rested for a moment (or every 350ms while it keeps moving), so the layout doesn't jump around */
+   rested for 100ms (or every 200ms while it keeps moving), so the layout doesn't jump around */
 function moveReorder(e) {
   RD.last = e;
   const [wx, wy] = worldAt(e);
   moveTo(RD.items.get(RD.id), wx - RD.grab[0], wy - RD.grab[1]);
   autoScroll(e);
+  markNear();
   clearTimeout(RD.timer);
-  RD.timer = setTimeout(settle, 140);
+  RD.timer = setTimeout(settle, 100);
   if (!RD.since) RD.since = performance.now();
-  else if (performance.now() - RD.since > 350) settle();
+  else if (performance.now() - RD.since > 200) settle();
 }
 function settle() {
   if (!RD) return;
@@ -268,6 +311,7 @@ function settle() {
     if (el && nb) place(el, nb);
   }
   showSlot();
+  showGroups();
 }
 /* near the edges of the window the preview moves, so you reach the rest of the pages */
 function autoScroll(e) {
