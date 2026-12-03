@@ -211,12 +211,12 @@ class SvgCtx {
     this.groups++;
   }
   /* the photo overlay: Purple Dark, fading out */
-  bands(y0, y1, low, stops) {
+  bands(y0, y1, low, stops, W = 1080) {
     const id = 'g' + ++this.n;
     this.defs.push(
       `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f3(low ? y0 : y1)}" x2="0" y2="${f3(low ? y1 : y0)}">${stops.map(([o, a]) => `<stop offset="${o}" stop-color="${PAL['purple-dark']}" stop-opacity="${a}"/>`).join('')}</linearGradient>`,
     );
-    this.out.push(`<path d="${rectD(0, y0, 1080, y1 - y0)}" fill="url(#${id})"${this.tf}/>`);
+    this.out.push(`<path d="${rectD(0, y0, W, y1 - y0)}" fill="url(#${id})"${this.tf}/>`);
   }
   imageUrl(im) {
     if (this.imageUrls.has(im)) return this.imageUrls.get(im);
@@ -298,20 +298,21 @@ class SvgCtx {
   }
 }
 
-/* one page as an SVG file, 1080 px wide */
+/* one page as an SVG file, in px of the format */
 async function buildSvg(d, i) {
   await loadTTF();
   const P = paginate(d),
     H = FMT[fmtOf(d, i)].h,
+    W = FMT[fmtOf(d, i)].w,
     ctx = new SvgCtx();
   renderPage(ctx, d, i, P.pages[i].blocks);
   while (ctx.stack.length) ctx.restore();
   const title = xmlEsc(d.meta?.name || SAVE_FILE.untitled);
   const svg =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${H}" viewBox="0 0 1080 ${H}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
     `<title>${title}</title><desc>Made with ${xmlEsc(APP.name)}, ${xmlEsc(APP.url)}</desc>` +
-    `<defs><clipPath id="page"><rect width="1080" height="${H}"/></clipPath>${ctx.defs.join('')}</defs>` +
+    `<defs><clipPath id="page"><rect width="${W}" height="${H}"/></clipPath>${ctx.defs.join('')}</defs>` +
     `<g clip-path="url(#page)">${ctx.out.join('')}</g></svg>\n`;
   return new Blob([svg], { type: 'image/svg+xml' });
 }

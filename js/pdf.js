@@ -389,12 +389,12 @@ class PdfCtx {
   clipD(d) {
     this.ops.push(pathOps(d), 'W n');
   }
-  bands(y0, y1, low, stops) {
+  bands(y0, y1, low, stops, W = 1080) {
     const k = 'G' + (this.grads.length + 1);
     /* in print, the overlay runs into the bleed at the page edges (the gradient stays where it is) */
     const b = this.bleed,
       x0 = -b,
-      w = 1080 + 2 * b,
+      w = W + 2 * b,
       t = b && y0 <= 0 ? -b : y0,
       e = b && y1 >= this.pageH ? this.pageH + b : y1;
     this.grads.push({ k, y0, y1, low, stops, box: [x0, t, x0 + w, e] });
@@ -535,10 +535,11 @@ async function buildPdf(d, idxs = null, { print = false, bleed = 0 } = {}) {
   for (const i of list) {
     const f = fmtOf(d, i),
       mmPt = 72 / 25.4,
-      wPt = f === 'dina' ? DIN_SIZES[UI.din] * mmPt : f === 'dinl' ? 99 * mmPt : 1080 * 0.75,
-      s = wPt / 1080,
-      /* DIN A: the exact paper height (the canvas is 1080 × 1528, a hair taller than √2); the design stays centred */
-      hPt = f === 'dina' ? DIN_HEIGHTS[UI.din] * mmPt : FMT[f].h * s,
+      [wMm, hMm] = paperMm(f),
+      wPt = wMm * mmPt,
+      s = wPt / FMT[f].w,
+      /* the exact paper height (the DIN A canvas is a hair taller than √2); the design stays centred */
+      hPt = hMm * mmPt,
       dy = (hPt - FMT[f].h * s) / 2,
       bPt = print ? bleed * mmPt : 0;
     ctx.bleed = bPt / s;

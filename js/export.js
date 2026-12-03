@@ -46,7 +46,7 @@ const toBlob = (c, type) =>
 function pageCanvas(i, scale = 1) {
   const H = FMT[fmtOf(D, i)].h,
     c = document.createElement('canvas');
-  c.width = 1080 * scale;
+  c.width = FMT[fmtOf(D, i)].w * scale;
   c.height = H * scale;
   const g = c.getContext('2d');
   g.setTransform(scale, 0, 0, scale, 0, 0);
@@ -96,12 +96,12 @@ async function doExport(kind) {
     if (k === 'savefile') return save(await exportProjectZip(), saveFileName());
     if (k === 'print') {
       const b = await buildPdf(D, i == null ? null : [i], { print: true, bleed: UI.bleed ?? PRINT.bleed });
-      const din = fmtOf(D) === 'dina';
+      const din = hasPaper(fmtOf(D));
       return save(b, `${i == null ? base : nm(i)}-print${din ? '-' + UI.din : ''}.pdf`);
     }
     if (k === 'pdf') {
       const b = await buildPdf(D, i == null ? null : [i]);
-      const din = fmtOf(D) === 'dina';
+      const din = hasPaper(fmtOf(D));
       return save(b, `${i == null ? base : nm(i)}${din ? '-' + UI.din : ''}.pdf`);
     }
   } catch (err) {

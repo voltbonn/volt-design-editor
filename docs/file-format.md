@@ -119,7 +119,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 
 ## Values
 
-**canvas**: `instagram-post` (1080 × 1440), `instagram-story` (1080 × 1920), `reel-cover`, `din-a`, `din-long`
+**canvas**: `instagram-post` (1080 × 1440), `instagram-story` (1080 × 1920), `reel-cover`, `linkedin-post` (1080 × 1350), `facebook-post` (1200 × 630), `slide-4-3` (1080 × 810), `slide-16-9` (1920 × 1080), `din-a`, `din-a-landscape`, `din-long`, `din-long-landscape`. Each canvas has its own grid (columns of 200 px, or 280 px for DIN A, with 40 px gaps); a width of `full` always means the whole content width of the canvas.
 
 **layout**: where the content sits, a 3 × 3 grid: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`, or `top-and-bottom` (the last block sits at the bottom). Every format has every layout. Older files may say `text-top`: that is `top-left` with the logo `top-right`.
 

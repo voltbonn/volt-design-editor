@@ -5,17 +5,29 @@ const fmtOf = (d) => (FMT[d.fmt] ? d.fmt : 'post');
 function worldLayout(d, n, gap = PAGE_GAP) {
   const f = fmtOf(d),
     h = FMT[f].h,
+    w = FMT[f].w,
     vert = f === 'dina' && n > 0,
     g = f === 'post' ? 0 : gap,
     pos = [];
-  for (let i = 0; i < n; i++) pos.push(vert ? [0, i * (h + gap), 1080, h] : [i * (1080 + g), 0, 1080, h]);
+  for (let i = 0; i < n; i++) pos.push(vert ? [0, i * (h + gap), w, h] : [i * (w + g), 0, w, h]);
   return {
     pos,
-    W: vert ? 1080 : Math.max(1080, n * 1080 + (n - 1) * g),
+    W: vert ? w : Math.max(w, n * w + (n - 1) * g),
     H: vert ? Math.max(h, n * h + (n - 1) * gap) : h,
     vertical: vert,
   };
 }
+/* the size of the PDF page in mm: DIN A in the chosen paper size (upright or landscape), DIN lang
+   99 × 210 mm, screen formats 0.75 pt per px */
+function paperMm(f = fmtOf(D)) {
+  if (f === 'dina') return [DIN_SIZES[UI.din], DIN_HEIGHTS[UI.din]];
+  if (f === 'dinah') return [DIN_HEIGHTS[UI.din], DIN_SIZES[UI.din]];
+  if (f === 'dinl') return [99, 210];
+  if (f === 'dinlh') return [210, 99];
+  const k = (0.75 * 25.4) / 72;
+  return [FMT[f].w * k, FMT[f].h * k];
+}
+const hasPaper = (f) => f === 'dina' || f === 'dinah';
 const origin = (d, i, gap = PAGE_GAP) => worldLayout(d, i + 1, gap).pos[i].slice(0, 2);
 const worldSize = (d, n, gap = PAGE_GAP) => {
   const L = worldLayout(d, n, gap);
@@ -71,7 +83,7 @@ function paginate(d) {
       h = 0,
       st = start;
     for (const n of blocks) {
-      const bh = measure(MCTX, n, 920, v, 'left').h;
+      const bh = measure(MCTX, n, F.cw, v, 'left').h;
       if (cur.length && h + 80 + bh > avail + 0.5) {
         out.push({ blocks: cur, set: k, auto: st.kind === 'auto', start: st });
         sets.push(k);
@@ -116,30 +128,30 @@ function renderPage(ctx, d, i, blocks) {
   /* the print PDF has a bleed: the background and the photo run into it */
   const b = ctx.bleed || 0;
   ctx.fillStyle = PAL[v.bg];
-  ctx.fillRect(-b, -b, 1080 + 2 * b, H + 2 * b);
+  ctx.fillRect(-b, -b, F.w + 2 * b, H + 2 * b);
   const R = placeRoot(ctx, v);
   if (v.photo) {
     const im = img(v.photoSrc) || img(PATHS.examplePhoto);
-    if (im) cover(ctx, im, -b, -b, 1080 + 2 * b, H + 2 * b);
+    if (im) cover(ctx, im, -b, -b, F.w + 2 * b, H + 2 * b);
     if (blocks.length) {
       const top = R.parts[R.low && R.parts.length > 1 ? 1 : 0][1],
         last = R.parts[R.parts.length - 1],
         bot = last[1] + last[0].h;
-      if (R.low) overlay(ctx, top - F.pad, H, true);
-      else overlay(ctx, 0, bot + F.pad, false);
+      if (R.low) overlay(ctx, top - F.pad, H, true, F.w);
+      else overlay(ctx, 0, bot + F.pad, false, F.w);
     }
   }
-  for (const [c, y] of R.parts) c.draw(80, y);
+  for (const [c, y] of R.parts) c.draw(F.m, y);
   /* guides: treat all layers as one column section with 80px gaps (also between the top and bottom part of the split layout) */
   if (REC && R.parts.length && blocks.length) {
     const t = R.parts[0][1],
       l = R.parts[R.parts.length - 1],
       b = l[1] + l[0].h;
-    REC.box(80, t, 920, b - t, 'group', null);
+    REC.box(F.m, t, F.cw, b - t, 'group', null);
     for (let k = 1; k < R.parts.length; k++) {
       const p = R.parts[k - 1],
         e = p[1] + p[0].h;
-      REC.gap(80, e, 920, R.parts[k][1] - e, 'flex');
+      REC.gap(F.m, e, F.cw, R.parts[k][1] - e, 'flex');
     }
   }
   const lb = logoBox(v);
@@ -165,14 +177,14 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null) {
   ctx.save();
   ctx.setTransform(res, 0, 0, res, 0, 0);
   P.pages.forEach((p, i) => {
-    const [ox, oy, , H] = L.pos[i];
+    const [ox, oy, PW, H] = L.pos[i];
     ctx.save();
     ctx.translate(ox, oy);
     ctx.beginPath();
-    ctx.rect(-0.75, -0.75, 1081.5, H + 1.5);
+    ctx.rect(-0.75, -0.75, PW + 1.5, H + 1.5);
     ctx.clip(); /* a hair of overlap: no seam between pages */
     ctx.fillStyle = PAL[pv(d, i).bg];
-    ctx.fillRect(-0.75, -0.75, 1081.5, H + 1.5);
+    ctx.fillRect(-0.75, -0.75, PW + 1.5, H + 1.5);
     if (rec) {
       rec.ox = ox;
       rec.oy = oy;

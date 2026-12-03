@@ -53,15 +53,17 @@ const colorLabel = (n) => {
 const colorTrig = (n) =>
   trig(`color:${n.id}`, `<span class="sw0" style="background:${swatchOf(n, pvOf(n))}"></span>`, colorLabel(n));
 function fmtThumb(f, c) {
-  const r = FMT[f].h / 1080;
-  return `<svg class="th" width="${Math.round(26 / r) + 2}" height="28" viewBox="0 0 ${Math.round(26 / r) + 2} 28" aria-hidden="true"><rect x="1" y="1" width="${Math.round(26 / r)}" height="26" rx="2" fill="${c}"/></svg>`;
+  const r = FMT[f].h / FMT[f].w,
+    w = Math.min(40, Math.round(26 / r)),
+    h = Math.round(w * r);
+  return `<svg class="th" width="${w + 2}" height="28" viewBox="0 0 ${w + 2} 28" aria-hidden="true"><rect x="1" y="${(28 - h) / 2}" width="${w}" height="${h}" rx="2" fill="${c}"/></svg>`;
 }
 /* small picture of a page's layout: where the content and the logo sit (k: scale) */
 function layoutThumb(f, p, c, bg, k = 1) {
   const L = layoutOf(p),
-    r = FMT[f].h / 1080,
-    W = 24,
-    H = Math.round(W * r),
+    r = FMT[f].h / FMT[f].w,
+    W = r < 1 ? Math.min(44, Math.round(20 / r)) : 24,
+    H = r < 1 ? Math.round(W * r) : Math.round(W * r),
     pad = Math.max(3, Math.round((H * FMT[f].pad) / FMT[f].h));
   const bars = [14, 11, 16].map((bw) => [
     L.align === 'center' ? (W - bw) / 2 : L.align === 'right' ? W - 3 - bw : 3,

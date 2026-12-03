@@ -62,7 +62,46 @@ const FMT = {
     ratio: '9:16',
     sub: 'Story size, content inside the 3:4 crop',
   },
-  dina: { h: 1528, pad: 114, name: 'DIN A', ratio: 'A4, A3 …', sub: 'Posters and flyers, print grid', print: true },
+  linkedin: { h: 1350, pad: 80, name: 'LinkedIn post', ratio: '4:5', sub: '1080 × 1350' },
+  facebook: {
+    w: 1200,
+    h: 630,
+    pad: 105,
+    name: 'Facebook post',
+    ratio: '1.91:1',
+    sub: '1200 × 630, also link previews',
+  },
+  slide43: { h: 810, pad: 85, name: 'Slide 4:3', ratio: '4:3', sub: '1080 × 810, presentations' },
+  slide169: {
+    w: 1920,
+    h: 1080,
+    pad: 85,
+    cols: 7,
+    name: 'Slide 16:9',
+    ratio: '16:9',
+    sub: '1920 × 1080, presentations',
+  },
+  dina: {
+    h: 1528,
+    pad: 114,
+    cols: 3,
+    col: 280,
+    name: 'DIN A',
+    ratio: 'A4, A3 …',
+    sub: 'Posters and flyers, print grid',
+    print: true,
+  },
+  dinah: {
+    w: 1528,
+    h: 1080,
+    pad: 110,
+    cols: 4,
+    col: 280,
+    name: 'DIN A landscape',
+    ratio: 'A4, A3 …',
+    sub: 'Posters and flyers, print grid',
+    print: true,
+  },
   dinl: {
     h: 2291,
     pad: 165,
@@ -71,7 +110,26 @@ const FMT = {
     sub: 'Also 1/3 A4 flyers, print grid',
     print: true,
   },
+  dinlh: {
+    w: 2291,
+    h: 1080,
+    pad: 110,
+    cols: 9,
+    name: 'DIN lang landscape',
+    ratio: '210 × 99 mm',
+    sub: 'Also 1/3 A4 flyers, print grid',
+    print: true,
+  },
 };
+/* every format: w = canvas width (default 1080), cols columns of col px (default 4 × 200) with 40px
+   gaps, centred. cw = the content width, m = the margin left and right (both worked out here) */
+for (const f of Object.values(FMT)) {
+  f.w = f.w || 1080;
+  f.cols = f.cols || 4;
+  f.col = f.col || 200;
+  f.cw = f.cols * f.col + (f.cols - 1) * 40;
+  f.m = (f.w - f.cw) / 2;
+}
 /* paper widths in mm for the DIN A export */
 const DIN_SIZES = { A0: 841, A1: 594, A2: 420, A3: 297, A4: 210, A5: 148, A6: 105 };
 /* their heights in mm (the PDF uses the exact paper size) */
@@ -90,13 +148,19 @@ const PAGE_DEFAULTS = {
   reel: { layout: 'bl', logo: 80 },
   dina: { layout: 'bl', logo: 200 },
   dinl: { layout: 'bl', logo: 200 },
+  dinah: { layout: 'bl', logo: 200 },
+  dinlh: { layout: 'bl', logo: 200 },
+  linkedin: { layout: 'bl', logo: 200 },
+  facebook: { layout: 'ml', logo: 200 },
+  slide43: { layout: 'tl', logo: 200 },
+  slide169: { layout: 'tl', logo: 200 },
 };
 /* the logo of a page: Tiny or One column. It sits in a corner when the content is on the left or
    right, and top or bottom in the middle when the content is centred. The full width logo and the
    claim are blocks of their own (Add block) */
 const LOGO_SIZES = [
   [80, 'Tiny'],
-  [200, 'One column'],
+  [200, 'One column'] /* one column of the format: 280px on DIN A */,
 ];
 /* scripts of the Volt logo (ISO 15924 codes) */
 const SCRIPTS = ['Latn', 'Grek', 'Cyrl'];

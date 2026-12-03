@@ -92,18 +92,20 @@ function drawGuides(rec, P) {
     g.translate(x0, y0);
     /* padding (red like the Figma grid) */
     g.fillStyle = clrA('red', 0.22);
-    g.fillRect(0, 0, 1080, F.pad);
-    g.fillRect(0, H - F.pad, 1080, F.pad);
-    g.fillRect(0, F.pad, 80, H - 2 * F.pad);
-    g.fillRect(1000, F.pad, 80, H - 2 * F.pad);
-    /* 4 columns of 200px with 40px gaps, rows of 90px with 20px gaps */
+    const W = F.w,
+      m = F.m;
+    g.fillRect(0, 0, W, F.pad);
+    g.fillRect(0, H - F.pad, W, F.pad);
+    g.fillRect(0, F.pad, m, H - 2 * F.pad);
+    g.fillRect(W - m, F.pad, m, H - 2 * F.pad);
+    /* columns (200 or 280px) with 40px gaps, rows of 90px with 20px gaps */
     g.fillStyle = clrA('blue', 0.22);
-    for (let x = 280; x < 1000; x += 240) g.fillRect(x, F.pad, 40, H - 2 * F.pad);
-    for (let y = F.pad + 90; y < H - F.pad; y += 110) g.fillRect(80, y, 920, 20);
-    pill(g, 540, F.pad / 2, String(F.pad), clr('red'));
-    pill(g, 540, H - F.pad / 2, String(F.pad), clr('red'));
-    pill(g, 40, H / 2, '80', clr('red'));
-    pill(g, 1040, H / 2, '80', clr('red'));
+    for (let k = 1; k < F.cols; k++) g.fillRect(m + k * (F.col + 40) - 40, F.pad, 40, H - 2 * F.pad);
+    for (let y = F.pad + 90; y < H - F.pad; y += 110) g.fillRect(m, y, F.cw, 20);
+    pill(g, W / 2, F.pad / 2, String(F.pad), clr('red'));
+    pill(g, W / 2, H - F.pad / 2, String(F.pad), clr('red'));
+    pill(g, m / 2, H / 2, String(Math.round(m)), clr('red'));
+    pill(g, W - m / 2, H / 2, String(Math.round(m)), clr('red'));
     if (fmtOf(D) === 'reel') {
       g.setLineDash([14, 10]);
       g.strokeStyle = clr('white');
@@ -123,9 +125,9 @@ function drawGuides(rec, P) {
     g.setLineDash([18, 12]);
     g.lineWidth = 3;
     g.strokeStyle = clrA('purple-dark', 0.45);
-    g.strokeRect(1.5, 1.5, 1077, H - 3);
+    g.strokeRect(1.5, 1.5, W - 3, H - 3);
     g.setLineDash([]);
-    if (P.pages.length > 1) pill(g, 1080 - 70, F.pad / 2, `Page ${i + 1}`, clr('purple-dark'));
+    if (P.pages.length > 1) pill(g, W - 70, F.pad / 2, `Page ${i + 1}`, clr('purple-dark'));
     g.restore();
   });
   /* blocks and gaps */
@@ -175,9 +177,10 @@ function insets() {
 function fitZ(kind) {
   const a = area(),
     H = FMT[fmtOf(D)].h,
+    PW = FMT[fmtOf(D)].w,
     w = insets().w - 48,
     h = insets().h - 32;
-  return kind === 'page' ? Math.min(w / 1080, h / H) : Math.min(w / VIEW.W, h / VIEW.H);
+  return kind === 'page' ? Math.min(w / PW, h / H) : Math.min(w / VIEW.W, h / VIEW.H);
 }
 /* zoom limits: 5% (or half of "fit all pages", if smaller) up to 400% */
 const ZOOM_MIN = 0.05,
@@ -239,7 +242,7 @@ function fitView(kind) {
     VIEW.tx = (I.w - VIEW.W * z) / 2;
     VIEW.ty = I.t + (I.h - VIEW.H * z) / 2;
   } else {
-    VIEW.tx = vert ? (I.w - 1080 * z) / 2 : 24;
+    VIEW.tx = vert ? (I.w - FMT[fmtOf(D)].w * z) / 2 : 24;
     VIEW.ty = vert ? I.t + 16 : I.t + (I.h - H * z) / 2;
   }
   clampView();
@@ -569,7 +572,7 @@ function hitAt(sx, sy) {
   const WL = worldLayout(D, LAST ? LAST.pages.length : 0);
   for (let i = 0; i < WL.pos.length; i++) {
     const [ox0, oy0, , H] = WL.pos[i];
-    if (x >= ox0 && x <= ox0 + 1080 && y >= oy0 && y <= oy0 + H) return { id: 'page:' + i, page: i };
+    if (x >= ox0 && x <= ox0 + FMT[fmtOf(D)].w && y >= oy0 && y <= oy0 + H) return { id: 'page:' + i, page: i };
   }
   return null;
 }

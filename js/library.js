@@ -190,17 +190,20 @@ function drawPages(c, d, maxW, maxH, gap = 8) {
   const P = paginate(d),
     n = P.pages.length,
     maxPage = Math.max(...P.pages.map((_, i) => FMT[fmtOf(d, i)].h)),
-    s = Math.min(maxH / maxPage, (maxW - gap * (n - 1)) / (n * 1080)),
-    pw = 1080 * s;
-  c.width = Math.max(1, Math.ceil(n * pw + gap * (n - 1)));
+    widths = P.pages.map((_, i) => FMT[fmtOf(d, i)].w),
+    sumW = widths.reduce((a, b) => a + b, 0),
+    s = Math.min(maxH / maxPage, (maxW - gap * (n - 1)) / sumW);
+  c.width = Math.max(1, Math.ceil(sumW * s + gap * (n - 1)));
   c.height = Math.max(1, Math.ceil(maxPage * s));
   const g = c.getContext('2d');
+  let x = 0;
   P.pages.forEach((p, i) => {
     const H = FMT[fmtOf(d, i)].h;
     g.save();
-    g.setTransform(s, 0, 0, s, i * (pw + gap), 0);
+    g.setTransform(s, 0, 0, s, x, 0);
+    x += widths[i] * s + gap;
     g.beginPath();
-    g.rect(0, 0, 1080, H);
+    g.rect(0, 0, widths[i], H);
     g.clip();
     renderPage(g, d, i, p.blocks);
     g.restore();

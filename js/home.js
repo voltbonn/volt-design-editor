@@ -36,8 +36,9 @@ function drawHomeThumbs() {
     const d = TEMPLATES[c.dataset.th]?.doc;
     if (!d) return;
     const H = FMT[fmtOf(d, 0)].h,
-      s = Math.min(320 / 1080, 400 / H);
-    c.width = Math.round(1080 * s);
+      W = FMT[fmtOf(d, 0)].w,
+      s = Math.min(320 / W, 400 / H);
+    c.width = Math.round(W * s);
     c.height = Math.round(H * s);
     renderPost(c.getContext('2d'), d, s);
   });

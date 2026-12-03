@@ -100,11 +100,6 @@ const seg = (label, items) =>
     .map(([v, t, on]) => `<button class="sg${on ? ' on' : ''}" data-v="${v}" aria-pressed="${on}">${t}</button>`)
     .join('')}</div>`;
 const xhd = (title, right = '') => `<div class="xhd"><h4>${title}</h4>${right}</div>`;
-/* the size of the printed page in mm (DIN A in the chosen paper size, DIN lang 99 mm wide, screens 0.75 pt per px) */
-function paperMm(f = fmtOf(D)) {
-  const w = f === 'dina' ? DIN_SIZES[UI.din] : f === 'dinl' ? 99 : (1080 * 0.75 * 25.4) / 72;
-  return [w, f === 'dina' ? DIN_HEIGHTS[UI.din] : (w * FMT[f].h) / 1080];
-}
 const mm = (v) => String(Math.round(v * 10) / 10);
 const bleedMm = () => UI.bleed ?? PRINT.bleed;
 function printSize() {
@@ -116,7 +111,7 @@ function printNote() {
   const [w, h] = paperMm(),
     b = bleedMm();
   return (
-    `${fmtOf(D) === 'dina' ? UI.din + ', ' : ''}${mm(w)} × ${mm(h)} mm` +
+    `${hasPaper(fmtOf(D)) ? UI.din + ', ' : ''}${mm(w)} × ${mm(h)} mm` +
     (b ? ` plus ${mm(b)} mm bleed on every side, which the background and photo run into.` : ', no bleed.') +
     ` Colours in CMYK for ${esc(PRINT.profileName)} (${esc(PRINT.condition)}). Fonts (Inter Black, Ubuntu) and colour profile embedded.`
   );
@@ -136,7 +131,7 @@ function exportPop(i) {
   const n = LAST.pages.length,
     F = FMT[fmtOf(D)],
     multi = i == null && n > 1,
-    hasDin = fmtOf(D) === 'dina',
+    hasDin = hasPaper(fmtOf(D)),
     sc = UI.scale || 1,
     bl = bleedMm(),
     [W, H] = worldSize(D, n, 0),
@@ -156,12 +151,12 @@ function exportPop(i) {
   const x = (v, icon, label, o) => opt(v, ms(icon), label, o).replace('class="opt', 'class="opt xopt');
   const zipSub = `Every page on its own, as ZIP (${n} files)`;
   const raster = multi
-    ? x('zip-png', 'folder_zip', 'PNG', { sub: zipSub, meta: px(1080, F.h) }) +
-      x('zip-jpg', 'folder_zip', 'JPG', { sub: zipSub, meta: px(1080, F.h) }) +
+    ? x('zip-png', 'folder_zip', 'PNG', { sub: zipSub, meta: px(F.w, F.h) }) +
+      x('zip-jpg', 'folder_zip', 'JPG', { sub: zipSub, meta: px(F.w, F.h) }) +
       x('all-png', 'image', 'PNG', { sub: 'All pages in one image', meta: px(W, H) }) +
       x('all-jpg', 'image', 'JPG', { sub: 'All pages in one image', meta: px(W, H) })
-    : x('png' + s, 'image', 'PNG', { sub: 'Sharp, for posting', meta: px(1080, F.h) }) +
-      x('jpg' + s, 'image', 'JPG', { sub: 'Smaller file', meta: px(1080, F.h) });
+    : x('png' + s, 'image', 'PNG', { sub: 'Sharp, for posting', meta: px(F.w, F.h) }) +
+      x('jpg' + s, 'image', 'JPG', { sub: 'Smaller file', meta: px(F.w, F.h) });
   const pdfMeta = hasDin ? `${UI.din}, ${mm(pw)} × ${mm(ph)} mm` : `${mm(pw)} × ${mm(ph)} mm`;
   const vector =
     x('pdf' + s, 'picture_as_pdf', 'PDF', {
@@ -170,7 +165,7 @@ function exportPop(i) {
     }) +
     x('svg' + s, 'shapes', 'SVG', {
       sub: multi ? zipSub : 'For Figma, Illustrator and the web',
-      meta: `1080 × ${F.h}`,
+      meta: `${F.w} × ${F.h}`,
     });
   const print =
     `<div class="xrow"><label class="xlbl" for="bleedIn">Bleed</label><span class="xin"><input id="bleedIn" type="number" inputmode="decimal" min="0" max="${PRINT.maxBleed}" step="0.5" value="${bl}" data-bleed aria-describedby="bleedTip"><span>mm</span></span></div>` +

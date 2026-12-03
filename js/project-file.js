@@ -16,7 +16,19 @@ const FILE_VERSION = 2; /* raise when the format changes in a way older editors 
 
 /* names in the file ↔ names inside the editor */
 const FILE_NAMES = {
-  canvas: { post: 'instagram-post', story: 'instagram-story', reel: 'reel-cover', dina: 'din-a', dinl: 'din-long' },
+  canvas: {
+    post: 'instagram-post',
+    story: 'instagram-story',
+    reel: 'reel-cover',
+    dina: 'din-a',
+    dinl: 'din-long',
+    linkedin: 'linkedin-post',
+    facebook: 'facebook-post',
+    slide43: 'slide-4-3',
+    slide169: 'slide-16-9',
+    dinah: 'din-a-landscape',
+    dinlh: 'din-long-landscape',
+  },
   layout: {
     tl: 'top-left',
     tc: 'top-center',

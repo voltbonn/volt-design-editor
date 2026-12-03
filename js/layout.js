@@ -14,17 +14,17 @@ function measure0(ctx, n, W, d, al, pad) {
       return measureText(ctx, n, W, d, al);
     case 'icon': {
       const a = iconArt(n, d),
-        w = Math.min(+n.size, W),
+        w = +n.size >= 920 ? W : Math.min(+n.size, W),
         h = (w * a.h) / a.w;
       return { w, h, draw: (x, y) => drawIcon(ctx, n, x, y, w, d) };
     }
     case 'image': {
-      const w = Math.min(+n.width, W),
+      const w = +n.width >= 920 ? W : Math.min(+n.width, W),
         h = n.style === 'normal' ? (w * 4) / 3 : w;
       return { w, h, stretch: n.style === 'event', draw: (x, y, hh) => drawImage(ctx, n, x, y, w, hh || h) };
     }
     case 'divider': {
-      const w = Math.min(+n.width, W);
+      const w = +n.width >= 920 ? W : Math.min(+n.width, W);
       return {
         w,
         h: 20,
@@ -36,13 +36,13 @@ function measure0(ctx, n, W, d, al, pad) {
     }
     case 'claim': {
       const c = claimArt(n.lang),
-        w = Math.min(920, W),
+        w = W,
         h = (w * c.h) / c.w;
       return { w, h, draw: (x, y) => fillPaths(ctx, c.paths, x, y, w / c.w, colorOf(n, d)) };
     }
     case 'logo': {
       const c = logoArt(n.script, 920),
-        w = Math.min(920, W),
+        w = W,
         h = (w * c.h) / c.w;
       return { w, h, draw: (x, y) => fillPaths(ctx, c.paths, x, y, w / c.w, colorOf(n, d)) };
     }
@@ -93,7 +93,9 @@ function measureRow(ctx, n, W, d, al) {
   const gap = 40,
     kids = n.children;
   if (!kids.length) return { w: 0, h: 0, draw() {} };
-  const fixed = kids.filter((k) => !isFlex(k)).reduce((s, k) => s + Math.min(+(k.size || k.width || 920), W), 0),
+  const fixed = kids
+      .filter((k) => !isFlex(k))
+      .reduce((s, k) => s + Math.min(+(k.size || k.width || 920) >= 920 ? W : +(k.size || k.width), W), 0),
     nf = kids.filter(isFlex).length;
   const fw = nf ? Math.max(40, (W - fixed - gap * (kids.length - 1)) / nf) : 0,
     person = kids.some((k) => k.type === 'image' && k.style === 'person');
@@ -135,11 +137,11 @@ function rowRtl(n) {
 /* where the logo of a page sits (pos: tl, tc, tr, bl, bc, br; another pos for the drag preview) */
 function logoBox(d, pos = d.logo.pos, force = false) {
   const F = FMT[d.fmt],
-    w = Math.min(200, +d.logo.size || 200);
+    w = +d.logo.size <= 80 ? 80 : F.col;
   if (!force && (!d.logo.show || +d.logo.size >= 920)) return null;
   const art = logoArt(d.logo.script, w),
     h = (w * art.h) / art.w;
-  const x = pos[1] === 'l' ? 80 : pos[1] === 'r' ? 1000 - w : (1080 - w) / 2;
+  const x = pos[1] === 'l' ? F.m : pos[1] === 'r' ? F.w - F.m - w : (F.w - w) / 2;
   const bottom = d.fmt === 'reel' ? F.h - 125 : F.h - F.pad;
   return { x, y: pos[0] === 't' ? F.pad : bottom - h, w, h, art };
 }
@@ -152,13 +154,13 @@ function placeRoot(ctx, d) {
     al = L.align,
     parts = [];
   if (L.anchor === 'split' && kids.length > 1) {
-    const a = measureCol(ctx, kids.slice(0, -1), 920, 80, d, al),
-      b = measureCol(ctx, kids.slice(-1), 920, 80, d, al);
+    const a = measureCol(ctx, kids.slice(0, -1), F.cw, 80, d, al),
+      b = measureCol(ctx, kids.slice(-1), F.cw, 80, d, al);
     const by = Math.max(F.pad + a.h + 80, H - F.pad - b.h);
     parts.push([a, F.pad], [b, by]);
     return { parts, h: a.h + 80 + b.h, low: true };
   }
-  const c = measureCol(ctx, kids, 920, 80, d, al);
+  const c = measureCol(ctx, kids, F.cw, 80, d, al);
   const y =
     L.anchor === 'bottom'
       ? Math.max(F.pad, H - F.pad - c.h)
@@ -175,12 +177,12 @@ const STOPS = [
   [0.5, 0.6],
   [1, 1],
 ];
-function overlay(ctx, y0, y1, low) {
+function overlay(ctx, y0, y1, low, W = 1080) {
   const H = Math.abs(y1 - y0);
   if (H <= 0) return;
-  if (ctx.isPdf) return ctx.bands(y0, y1, low, STOPS);
+  if (ctx.isPdf) return ctx.bands(y0, y1, low, STOPS, W);
   const g = low ? ctx.createLinearGradient(0, y0, 0, y1) : ctx.createLinearGradient(0, y1, 0, y0);
   STOPS.forEach(([o, a]) => g.addColorStop(o, clrA('purple-dark', a)));
   ctx.fillStyle = g;
-  ctx.fillRect(0, y0, 1080, y1 - y0);
+  ctx.fillRect(0, y0, W, y1 - y0);
 }
