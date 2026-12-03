@@ -1,5 +1,22 @@
 /* ================= layout ================= */
 let REC = null; /* records boxes (with their layer) and gaps, for guides and hover */
+/* while a block is dragged in the preview: HIDE, blocks not drawn (they float above the canvas); SOLO, the only
+   block drawn (for its floating picture), with SOLO_PATH the groups around it */
+let HIDE = null,
+  SOLO = null,
+  SOLO_PATH = null,
+  SOLO_IN = 0;
+function drawItem(it, ...a) {
+  if (HIDE && HIDE.has(it.id)) return;
+  if (SOLO && !SOLO_IN && !SOLO_PATH.has(it.id)) return;
+  const enter = SOLO && it.id === SOLO;
+  if (enter) SOLO_IN++;
+  try {
+    it.draw(...a);
+  } finally {
+    if (enter) SOLO_IN--;
+  }
+}
 const isFlex = (n) => n.type === 'text' || n.type === 'claim' || n.type === 'section';
 const KIND_NAME = { text: 'Text', icon: 'Icon', image: 'Image', divider: 'Divider', claim: 'Claim', logo: 'Volt logo' };
 const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid' };
@@ -87,7 +104,7 @@ function measureCol(ctx, kids, W, gap, d, al, pad = 0, oy = 0) {
       let prev = null;
       for (const [it, cy] of place(y)) {
         const ix = x + (al === 'center' ? (W - it.w) / 2 : al === 'right' ? W - it.w : 0);
-        it.draw(ix, cy);
+        drawItem(it, ix, cy);
         if (REC) {
           REC.box(ix, cy, it.w, it.h, recKind(it), it.id, it.name);
           if (prev !== null) REC.gap(x, prev, W, cy - prev, 'v');
@@ -125,7 +142,7 @@ function measureRow(ctx, n, W, d, al, oy = 0) {
     draw(x, y) {
       let cx = x;
       (rtl ? [...items].reverse() : items).forEach((it, i) => {
-        it.draw(cx, y, it.stretch ? h : undefined);
+        drawItem(it, cx, y, it.stretch ? h : undefined);
         if (REC) {
           REC.box(cx, y, it.w, it.stretch ? h : it.h, recKind(it), it.id, it.name);
           if (i < items.length - 1) REC.gap(cx + it.w, y, gap, h, 'h');
@@ -206,7 +223,7 @@ function measureGrid(ctx, n, W, d, al) {
       for (const g of items) {
         const px = x + g.x * (F.col + COL_GAP),
           py = y + g.y * ROW_STEP;
-        g.it.draw(px, py + g.dy);
+        drawItem(g.it, px, py + g.dy);
         if (REC) {
           REC.box(px, py, spanW(F, g.w), spanH(g.R), recKind(g.it), g.k.id, g.it.name);
           REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);

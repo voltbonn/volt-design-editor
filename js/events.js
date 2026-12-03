@@ -235,89 +235,97 @@ function detach(nid) {
   r.parent.children.splice(r.parent.children.indexOf(r.node), 1);
   return r.node;
 }
-let drag = null,
-  target = null;
+/* the layers list: drag a block or group by its handle. The others make room (animated), the list scrolls
+   at its edges, Escape puts everything back (SortableJS, js/vendor/sortable.min.js) */
 const tree = document.getElementById('tree');
-tree.addEventListener('pointerdown', (e) => {
-  const h = e.target.closest('[data-handle]');
-  if (h) h.closest('.node').draggable = true;
-});
-tree.addEventListener('pointerup', () => {
-  if (!drag) tree.querySelectorAll('.node[draggable]').forEach((n) => (n.draggable = false));
-});
-tree.addEventListener('dragstart', (e) => {
-  const n = e.target.closest('.node');
-  if (!n) return;
-  closePop();
-  drag = n.dataset.node;
-  n.classList.add('dragging');
-  e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('text/plain', drag);
-});
-const clearMarks = () =>
-  tree
-    .querySelectorAll('.drop-before,.drop-after,.drop-in')
-    .forEach((x) => x.classList.remove('drop-before', 'drop-after', 'drop-in'));
-tree.addEventListener('dragover', (e) => {
-  if (!drag) return;
-  const n = e.target.closest('.node');
-  if (!n) return;
-  e.preventDefault();
-  clearMarks();
-  const nid = n.dataset.node;
-  /* on the head of a page: to the start of that page */
-  if (n.classList.contains('phead')) {
-    target = { nid, pos: 'after' };
-    n.classList.add('drop-after');
-    return;
+let SORTS = [],
+  sortCancel = false,
+  sorting = false;
+function initSort() {
+  SORTS.forEach((s) => s.destroy());
+  SORTS = [...tree.querySelectorAll('.blist,.kids')].map(
+    (el) =>
+      new Sortable(el, {
+        group: 'blocks',
+        handle: '.handle',
+        draggable: '.node',
+        filter: '.pauto,.empty',
+        preventOnFilter: false,
+        animation: 180,
+        easing: 'cubic-bezier(.2,.8,.2,1)',
+        forceFallback: true,
+        fallbackOnBody: true,
+        fallbackTolerance: 3,
+        swapThreshold: 0.65,
+        emptyInsertThreshold: 24,
+        scroll: true,
+        scrollSensitivity: 90,
+        scrollSpeed: 16,
+        bubbleScroll: true,
+        ghostClass: 'sort-ghost',
+        chosenClass: 'sort-chosen',
+        dragClass: 'sort-drag',
+        fallbackClass: 'sort-drag',
+        onStart() {
+          closePop();
+          sorting = true;
+          sortCancel = false;
+          document.body.classList.add('sorting');
+        },
+        onEnd(e) {
+          sorting = false;
+          document.body.classList.remove('sorting');
+          if (sortCancel) {
+            sortCancel = false;
+            render();
+            return;
+          }
+          if (e.from === e.to && e.oldIndex === e.newIndex) return;
+          moveFromTree(e.item.dataset.node, e.to);
+        },
+      }),
+  );
+}
+/* the block was dropped into a list: put it there in the design too */
+function moveFromTree(nid, list) {
+  const r = find(nid);
+  if (!r) return render();
+  const order = [...list.children].filter((el) => el.matches('.node')).map((el) => el.dataset.node),
+    i = order.indexOf(nid),
+    from = r.parent,
+    node = detach(nid);
+  if (list.dataset.kids) {
+    const to = find(list.dataset.kids).node;
+    to.children.splice(Math.min(i, to.children.length), 0, node);
+    if (to !== from && to.dir === 'grid') delete node.g;
+  } else {
+    /* a page: in front of the block that now follows it, or at the end of the page */
+    const k = +list.dataset.page,
+      next = order
+        .slice(i + 1)
+        .map((id) => D.root.children.find((c) => c.id === id))
+        .find(Boolean),
+      br = breaksOf(D)[k];
+    const at = next ? D.root.children.indexOf(next) : br ? D.root.children.indexOf(br) : D.root.children.length;
+    D.root.children.splice(at, 0, node);
   }
-  const dn = find(drag).node;
-  if (contains(dn, nid)) {
-    target = null;
-    return;
-  }
-  const isS = n.classList.contains('sec'),
-    inKids = isS && e.target.closest('.kids') === n.querySelector(':scope>.kids');
-  const hd = n.querySelector(':scope>.hd,:scope>.card'),
-    r = hd.getBoundingClientRect(),
-    y = (e.clientY - r.top) / r.height;
-  const pos = inKids ? 'in' : y < 0.5 ? 'before' : isS ? 'in' : 'after';
-  target = { nid, pos };
-  n.classList.add(pos === 'in' ? 'drop-in' : 'drop-' + pos);
-});
-tree.addEventListener('drop', (e) => {
-  e.preventDefault();
-  clearMarks();
-  if (!drag || !target) return;
-  const from = find(drag)?.parent,
-    node = detach(drag);
-  if (target.nid === '__p0') {
-    D.root.children.unshift(node);
-    target = null;
-    render();
-    return;
-  }
-  const r = find(target.nid);
-  if (target.pos === 'in') r.node.children.push(node);
-  else {
-    const i = r.parent.children.indexOf(r.node);
-    r.parent.children.splice(target.pos === 'before' ? i : i + 1, 0, node);
-  }
-  /* a block that comes into a grid group gets a new place there: below the others */
-  const to = target.pos === 'in' ? r.node : r.parent;
-  if (to !== from && to.dir === 'grid') delete node.g;
-  target = null;
   render();
-});
-tree.addEventListener('dragend', () => {
-  drag = null;
-  target = null;
-  clearMarks();
-  tree.querySelectorAll('.node[draggable]').forEach((n) => {
-    n.draggable = false;
-    n.classList.remove('dragging');
-  });
-});
+}
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.key !== 'Escape' || !sorting) return;
+    e.preventDefault();
+    e.stopPropagation();
+    sortCancel = true;
+    /* ends the drag; onEnd then puts everything back */
+    for (const t of ['pointerup', 'mouseup', 'touchend'])
+      document.dispatchEvent(
+        new (t === 'touchend' ? Event : t === 'pointerup' ? PointerEvent : MouseEvent)(t, { bubbles: true }),
+      );
+  },
+  true,
+);
 /* phones: the layers panel is a sheet at the bottom. Drag its grip up or down (a tap toggles small/half) */
 {
   const grip = document.getElementById('grip'),

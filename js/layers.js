@@ -155,7 +155,7 @@ function layer(n, parent = null) {
       n.dir === 'column'
         ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
         : '';
-    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}${gap}<span class="grow"></span>${pos}</div><div class="kids">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}${gap}<span class="grow"></span>${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
   }
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
 }
@@ -169,6 +169,10 @@ const pageName = (k) => `Page ${firstOut(k) + 1}`;
 /* the list: per page its head (settings), its blocks with the automatic page breaks between them,
    and "Add page" and "Add block" at its end */
 function renderTree() {
+  renderTree0();
+  if (typeof initSort === 'function') initSort();
+}
+function renderTree0() {
   const t = document.getElementById('tree'),
     P = LAST,
     segs = [[]],
@@ -199,7 +203,7 @@ function renderTree() {
           ? ''
           : '<div class="empty pe">Empty page. Add text, icons, images or mini templates.</div>',
         acts = `<div class="pacts"><button class="pact" data-addpage="${k}" title="A new page after this one">${ms('add')}Add page</button><button class="pact" data-pop="add:${heads[k + 1] || ''}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block${ms('expand_more')}</button></div>`;
-      return `<section class="pg" aria-label="${pageName(k)}">${head}${body}${empty}${acts}</section>`;
+      return `<section class="pg" aria-label="${pageName(k)}">${head}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
     })
     .join('');
 }

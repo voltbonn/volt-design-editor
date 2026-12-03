@@ -431,7 +431,8 @@ const PTR = new Map();
 let drag0 = null,
   pinch = null,
   ldrag = null,
-  gdrag = null;
+  gdrag = null,
+  rdrag = null;
 viewEl.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.zbar')) return;
   PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -444,6 +445,8 @@ viewEl.addEventListener('pointerdown', (e) => {
     drag0 = null;
     endLogoDrag(false);
     endGridDrag(false);
+    if (RD) endReorder(false);
+    rdrag = null;
     return;
   }
   const r = viewEl.getBoundingClientRect(),
@@ -453,9 +456,18 @@ viewEl.addEventListener('pointerdown', (e) => {
     drag0 = null;
     return;
   }
-  const gk = gridKidAt(e.clientX - r.left, e.clientY - r.top);
-  if (gk) {
+  const gk = gridKidAt(e.clientX - r.left, e.clientY - r.top),
+    hid = h && h.box ? h.id : null,
+    canMove = reorderable(hid);
+  /* a block in a grid group (or the edge of one): move or resize it on the grid */
+  if (gk && (gk.edge !== 'move' || !canMove || hid === gk.k.id)) {
     gdrag = { ...gk, x0: e.clientX, y0: e.clientY, moved: false, h };
+    drag0 = null;
+    return;
+  }
+  /* a block in a column, a row or on a page: move it among the others */
+  if (canMove) {
+    rdrag = { id: hid, x0: e.clientX, y0: e.clientY, moved: false, h };
     drag0 = null;
     return;
   }
@@ -640,6 +652,14 @@ viewEl.addEventListener('pointermove', (e) => {
     zoomTo((pinch.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
     return;
   }
+  if (rdrag && PTR.has(e.pointerId)) {
+    if (!rdrag.moved && Math.hypot(e.clientX - rdrag.x0, e.clientY - rdrag.y0) > 5) {
+      rdrag.moved = true;
+      if (!beginReorder(rdrag, e)) rdrag = null;
+    }
+    if (rdrag && rdrag.moved && RD) moveReorder(e);
+    return;
+  }
   if (gdrag && PTR.has(e.pointerId)) {
     if (!gdrag.moved && Math.hypot(e.clientX - gdrag.x0, e.clientY - gdrag.y0) > 4) {
       gdrag.moved = true;
@@ -689,6 +709,13 @@ const endPtr = (e) => {
     endGridDrag(e.type === 'pointerup');
     return;
   }
+  if (rdrag) {
+    const rd = rdrag;
+    rdrag = null;
+    if (RD) endReorder(e.type === 'pointerup');
+    else if (!rd.moved && e.type === 'pointerup') jumpTo(rd.h);
+    return;
+  }
   viewEl.classList.remove('panning');
   if (was && !was.moved && e.type === 'pointerup' && PTR.size === 0) {
     const h = hitAt(e.clientX - r.left, e.clientY - r.top);
@@ -734,7 +761,7 @@ function hoverAt(sx, sy) {
   }
   showHover(h.box, h.name);
   const gk = gridKidAt(sx, sy);
-  viewEl.style.cursor = gk ? GRID_CURSOR[gk.edge] : h.box[4] === 'logo' ? 'grab' : 'pointer';
+  viewEl.style.cursor = gk ? GRID_CURSOR[gk.edge] : h.box[4] === 'logo' || reorderable(h.id) ? 'grab' : 'pointer';
 }
 function showHover(box, name) {
   const [x, y, w, hh] = box;

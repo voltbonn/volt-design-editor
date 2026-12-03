@@ -194,3 +194,33 @@
     caret-color: transparent;
   }
 }
+
+/* moving blocks in the preview: the blocks of the group float above the canvas and glide to their places */
+.rlayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.ritem {
+  position: absolute;
+  transition:
+    left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ritem canvas {
+  position: absolute;
+  display: block;
+}
+.ritem.lifted {
+  transition: none;
+  z-index: 2;
+  filter: drop-shadow(0 10px 24px rgb(var(--c-purple-dark-rgb) / 55%));
+}
+.ritem.landing {
+  z-index: 2;
+}
+.view.reordering,
+.view.reordering * {
+  cursor: grabbing !important;
+}

@@ -345,30 +345,6 @@ textarea {
   color: var(--pd);
   padding: 10px 4px;
 }
-.node.dragging {
-  opacity: 0.4;
-}
-.drop-before::before,
-.drop-after::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--pd);
-  border-radius: 2px;
-  z-index: 2;
-}
-.drop-before::before {
-  top: -6px;
-}
-.drop-after::after {
-  bottom: -6px;
-}
-.drop-in > .kids {
-  background: rgb(var(--c-purple-dark-rgb) / 12%);
-}
-
 /* the name in the head of a group or block opens its menu */
 .hmenu,
 .bmenu {
@@ -421,4 +397,27 @@ textarea {
 }
 .hd > .grow {
   flex: 1;
+}
+
+/* dragging in the layers list (SortableJS): the place where the block will go, and the block in your hand */
+.sort-ghost {
+  opacity: 0.35;
+}
+.sort-ghost > .card,
+.sort-ghost > .shd {
+  outline: 2px dashed var(--c-white);
+  outline-offset: 2px;
+}
+.sort-drag {
+  opacity: 0.95 !important;
+  box-shadow: 0 12px 32px rgb(var(--c-purple-dark-rgb) / 35%);
+  border-radius: var(--r-card);
+  transform: rotate(1deg);
+}
+body.sorting,
+body.sorting * {
+  cursor: grabbing !important;
+}
+.blist {
+  min-height: 12px;
 }

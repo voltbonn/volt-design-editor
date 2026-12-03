@@ -131,10 +131,12 @@ function renderPage(ctx, d, i, blocks) {
     avail = H - 2 * F.pad;
   /* the print PDF has a bleed: the background and the photo run into it */
   const b = ctx.bleed || 0;
-  ctx.fillStyle = PAL[v.bg];
-  ctx.fillRect(-b, -b, F.w + 2 * b, H + 2 * b);
+  if (!SOLO) {
+    ctx.fillStyle = PAL[v.bg];
+    ctx.fillRect(-b, -b, F.w + 2 * b, H + 2 * b);
+  }
   const R = placeRoot(ctx, v);
-  if (v.photo) {
+  if (v.photo && !SOLO) {
     const im = img(v.photoSrc) || img(PATHS.examplePhoto);
     if (im) cover(ctx, im, -b, -b, F.w + 2 * b, H + 2 * b);
     if (blocks.length) {
@@ -158,7 +160,7 @@ function renderPage(ctx, d, i, blocks) {
       REC.gap(F.m, e, F.cw, R.parts[k][1] - e, 'flex');
     }
   }
-  const lb = logoBox(v);
+  const lb = SOLO ? null : logoBox(v);
   if (lb) {
     fillPaths(ctx, lb.art.paths, lb.x, lb.y, lb.w / lb.art.w, PAL[pageLogoKey(v)]);
     if (REC) REC.box(lb.x, lb.y, lb.w, lb.h, 'logo', 'page:' + i, 'Volt logo · drag to move');
@@ -182,11 +184,11 @@ function renderPost(ctx, d, s = 1, i = 0) {
   return o;
 }
 /* every page on one canvas */
-function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null) {
+function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null, off = [0, 0]) {
   const L = worldLayout(d, P.pages.length, gap),
     over = [];
   ctx.save();
-  ctx.setTransform(res, 0, 0, res, 0, 0);
+  ctx.setTransform(res, 0, 0, res, -off[0] * res, -off[1] * res);
   P.pages.forEach((p, i) => {
     const [ox, oy, PW, H] = L.pos[i];
     ctx.save();
@@ -194,8 +196,10 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null) {
     ctx.beginPath();
     ctx.rect(-0.75, -0.75, PW + 1.5, H + 1.5);
     ctx.clip(); /* a hair of overlap: no seam between pages */
-    ctx.fillStyle = PAL[pv(d, i).bg];
-    ctx.fillRect(-0.75, -0.75, PW + 1.5, H + 1.5);
+    if (!SOLO) {
+      ctx.fillStyle = PAL[pv(d, i).bg];
+      ctx.fillRect(-0.75, -0.75, PW + 1.5, H + 1.5);
+    }
     if (rec) {
       rec.ox = ox;
       rec.oy = oy;
@@ -210,7 +214,7 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null) {
     }
     ctx.restore();
     /* in the preview, what a page without overflow cuts off shows faded below it, so you see it is there */
-    if (rec && o > 0.5) {
+    if (rec && o > 0.5 && !SOLO) {
       ctx.save();
       ctx.translate(ox, oy);
       ctx.beginPath();
