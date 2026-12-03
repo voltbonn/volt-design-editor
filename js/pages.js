@@ -216,7 +216,7 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null) {
       ctx.beginPath();
       ctx.rect(-0.75, H + 0.75, PW + 1.5, o + FMT[fmtOf(d)].pad);
       ctx.clip();
-      ctx.globalAlpha = 0.6;
+      ctx.globalAlpha = 0.4;
       ctx.fillStyle = PAL[pv(d, i).bg]; /* the page colour, faded, so white text shows too */
       ctx.fillRect(-0.75, H, PW + 1.5, o + FMT[fmtOf(d)].pad);
       renderPage(ctx, d, i, p.blocks);
