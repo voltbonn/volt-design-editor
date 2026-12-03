@@ -127,13 +127,22 @@ function dirOf(t) {
   return 'ltr';
 }
 const isRtlNode = (n) => n.type === 'text' && dirOf(n.text) === 'rtl';
+/* Shrink to fit (n.shrink) and Grow to fit (n.grow): every line gets the font size that makes it exactly as wide
+   as the text box, when it is too wide (shrink) or narrower (grow). The lines are found at the normal size */
+function fitSize(ctx, T, segs, W, n) {
+  if (!n.shrink && !n.grow) return T.size;
+  let sz = T.size;
+  for (let k = 0; k < 2; k++) {
+    const lw = width(ctx, T.fam, sz, segs);
+    if (!(lw > 0)) return T.size;
+    const next = (sz * W) / lw;
+    if ((next < T.size && !n.shrink) || (next > T.size && !n.grow)) return T.size;
+    sz = next;
+  }
+  return sz;
+}
 function measureText(ctx, n, W, d, align) {
-  const T = TS[n.size] || TS.sub,
-    lh = Math.round(T.size * T.lh),
-    cap = Math.round(T.size * CAP[T.fam]);
-  let b = cap,
-    prevP = -1,
-    idx = 0;
+  const T = TS[n.size] || TS.sub;
   const lines = [];
   String(n.text)
     .replace(/\r/g, '')
@@ -141,15 +150,18 @@ function measureText(ctx, n, W, d, align) {
     .forEach((p, pi) => {
       const dir = dirOf(p);
       p.split('\n').forEach((ln) => {
-        balance(ctx, T.fam, T.size, runsOf(ln), W).forEach((segs) => {
-          if (idx > 0) b += lh + (pi !== prevP ? T.ps : 0);
-          prevP = pi;
-          idx++;
-          lines.push({ segs, base: b, dir });
-        });
+        balance(ctx, T.fam, T.size, runsOf(ln), W).forEach((segs) => lines.push({ segs, dir, pi }));
       });
     });
-  const h = lines.length ? lines[lines.length - 1].base : cap;
+  let b = 0;
+  lines.forEach((l, i) => {
+    l.size = fitSize(ctx, T, l.segs, W, n);
+    const lh = Math.round(l.size * T.lh),
+      cap = Math.round(l.size * CAP[T.fam]);
+    b = i ? b + lh + (l.pi !== lines[i - 1].pi ? T.ps : 0) : cap;
+    l.base = b;
+  });
+  const h = lines.length ? lines[lines.length - 1].base : Math.round(T.size * CAP[T.fam]);
   return {
     w: W,
     h,
@@ -158,14 +170,14 @@ function measureText(ctx, n, W, d, align) {
       ctx.fillStyle = colorOf(n, d);
       ctx.textBaseline = 'alphabetic';
       for (const l of lines) {
-        const lw = width(ctx, T.fam, T.size, l.segs);
+        const lw = width(ctx, T.fam, l.size, l.segs);
         if (l.dir === 'rtl') {
           /* right to left: starts at the right edge, the runs go leftwards */
           let cx = align === 'center' ? x + (W + lw) / 2 : align === 'right' ? x + W : x + W;
           ctx.direction = 'rtl';
           ctx.textAlign = 'left';
           for (const s of l.segs) {
-            ctx.font = font(T.fam, T.size, s);
+            ctx.font = font(T.fam, l.size, s);
             const sw = ctx.measureText(s.t).width;
             cx -= sw;
             ctx.fillText(s.t, cx, y + l.base);
@@ -178,7 +190,7 @@ function measureText(ctx, n, W, d, align) {
         if (align === 'center') cx += (W - lw) / 2;
         else if (align === 'right') cx += W - lw;
         for (const s of l.segs) {
-          ctx.font = font(T.fam, T.size, s);
+          ctx.font = font(T.fam, l.size, s);
           ctx.fillText(s.t, cx, y + l.base);
           cx += ctx.measureText(s.t).width;
         }

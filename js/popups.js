@@ -296,16 +296,22 @@ function buildPop(key) {
     case 'pexp':
       return exportPop(firstOut(pIdx(nid)));
     case 'size':
-      return TS_ORDER.map((k) => {
-        const T = TS[k],
-          px = Math.round(3.2 * Math.sqrt(T.size));
-        return opt(
-          k,
-          '',
-          `<span class="sizeprev" style="font:${T.fam === 'inter' ? 900 : 400} ${px}px ${T.fam === 'inter' ? 'Inter' : 'Ubuntu'}">${T.name}</span>`,
-          { meta: `${Math.round(T.size * 10) / 10}px`, on: n.size === k },
-        );
-      }).join('');
+      return (
+        TS_ORDER.map((k) => {
+          const T = TS[k],
+            px = Math.round(3.2 * Math.sqrt(T.size));
+          return opt(
+            k,
+            '',
+            `<span class="sizeprev" style="font:${T.fam === 'inter' ? 900 : 400} ${px}px ${T.fam === 'inter' ? 'Inter' : 'Ubuntu'}">${T.name}</span>`,
+            { meta: `${Math.round(T.size * 10) / 10}px`, on: n.size === k },
+          );
+        }).join('') +
+        `<hr>` +
+        menuHead('Fit every line to the width') +
+        optToggle('fit:shrink', 'Shrink to fit', 'Lines too long for the box get smaller', n.shrink) +
+        optToggle('fit:grow', 'Grow to fit', 'Shorter lines get bigger, e.g. for a big number', n.grow)
+      );
     case 'color':
       return colorGrid(n);
     case 'icon': {
@@ -492,7 +498,12 @@ function pick(v) {
       doExport(v);
       return;
     case 'size':
-      n.size = v;
+      if (v.startsWith('fit:')) {
+        const k = v.slice(4);
+        if (n[k]) delete n[k];
+        else n[k] = true;
+        keep = true;
+      } else n.size = v;
       break;
     case 'color':
       n.color = v;

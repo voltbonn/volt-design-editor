@@ -112,12 +112,18 @@ const rotIcon = (deg) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(${deg} 12 12)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/></g></svg>`;
 const rotName = (deg) => (deg ? `Rotation ${deg > 0 ? '+' : '−'}${Math.abs(deg)}°` : 'No rotation');
 
+/* Shrink to fit / Grow to fit of a text, shown next to its size */
+const fitTag = (n) =>
+  n.shrink || n.grow
+    ? ` <small class="pre">· ${n.shrink && n.grow ? 'Fit width' : n.shrink ? 'Shrink to fit' : 'Grow to fit'}</small>`
+    : '';
+
 /* ================= layers ================= */
 function fields(n, inGrid = false) {
   switch (n.type) {
     case 'text':
       return (
-        trig(`size:${n.id}`, '', TS[n.size].name) +
+        trig(`size:${n.id}`, '', TS[n.size].name + fitTag(n)) +
         colorTrig(n) +
         `<textarea data-id="${n.id}" data-k="text" aria-label="Text" rows="1" dir="auto" title="**bold**, _italic_, an empty line starts a new paragraph">${esc(n.text)}</textarea>`
       );

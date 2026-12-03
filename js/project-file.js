@@ -106,6 +106,7 @@ const KNOWN = [
   'children',
   'grid',
   'rotation',
+  'fit',
 ];
 const extras = (o, known) => {
   const x = {};
@@ -140,6 +141,8 @@ function docToFile(d, { zip = false } = {}) {
     switch (n.type) {
       case 'text':
         Object.assign(b, { type: 'text', style: FILE_NAMES.textStyle[n.size] || n.size, color: n.color, text: n.text });
+        /* every line made as wide as the box: smaller when too wide (shrink), bigger when narrower (grow) */
+        if (n.shrink || n.grow) b.fit = { shrink: !!n.shrink, grow: !!n.grow };
         break;
       case 'icon':
         Object.assign(b, {
@@ -367,6 +370,8 @@ async function fileToDoc(data, ctx = {}) {
           size: fromFile('textStyle', b.style, 'sub'),
           color: b.color || 'auto',
           text: String(b.text ?? ''),
+          ...(b.fit && b.fit.shrink ? { shrink: true } : {}),
+          ...(b.fit && b.fit.grow ? { grow: true } : {}),
         });
       case 'icon': {
         const icon = b.icon && typeof b.icon === 'object' ? b.icon.asset : b.icon;
