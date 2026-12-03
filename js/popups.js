@@ -79,7 +79,9 @@ function groupIcon(t) {
       ? r(3, 5, 5, 14) + r(9.5, 5, 5, 14) + r(16, 5, 5, 14)
       : t === 'column'
         ? r(4, 3, 16, 5) + r(4, 9.5, 16, 5) + r(4, 16, 16, 5)
-        : r(3, 3, 8, 8) + r(13, 3, 8, 8) + r(3, 13, 8, 8) + r(13, 13, 8, 8);
+        : t === 'free'
+          ? r(2.5, 4, 9, 7) + r(12, 2.5, 8, 9.5) + r(6, 14, 13, 7)
+          : r(3, 3, 8, 8) + r(13, 3, 8, 8) + r(3, 13, 8, 8) + r(13, 13, 8, 8);
   return `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${shapes}</svg>`;
 }
 /* ---- the parts every menu is built from, so all menus look and work the same ----
@@ -548,6 +550,7 @@ function pick(v) {
       if (v.startsWith('dir:')) {
         const t = v.slice(4);
         if (t === 'grid' && n.dir === 'row') gridFromRow(n);
+        if (t === 'free' && n.dir !== 'free') freeFromLayout(n);
         n.dir = t;
       } else if (v.startsWith('gap:')) n.gap = +v.slice(4);
       render();
@@ -624,9 +627,10 @@ function duplicateNode(nid) {
   const r = find(nid);
   if (!r || !r.parent) return;
   const c = cloneNode(r.node);
-  /* in a grid group the copy goes below the other blocks */
+  /* in a grid group the copy goes below the other blocks, in a free group a little to the right and down */
   if (r.parent.dir === 'grid' && c.g)
     c.g.y = Math.max(0, ...r.parent.children.map((k) => (GINFO[k.id] ? GINFO[k.id].y + GINFO[k.id].h : 0)));
+  if (r.parent.dir === 'free' && c.fr) c.fr = { ...c.fr, x: c.fr.x + 40, y: c.fr.y + 40 };
   r.parent.children.splice(r.parent.children.indexOf(r.node) + 1, 0, c);
   render();
   const el = document.querySelector(`[data-node="${c.id}"]`);

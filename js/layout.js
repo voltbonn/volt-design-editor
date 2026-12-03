@@ -32,7 +32,7 @@ function inBar(nid) {
 }
 const isFlex = (n) => n.type === 'text' || n.type === 'claim' || n.type === 'section';
 const KIND_NAME = { text: 'Text', icon: 'Icon', image: 'Image', divider: 'Divider', claim: 'Claim', logo: 'Volt logo' };
-const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid' };
+const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid', free: 'Free' };
 /* oy: how far below a row line of the page grid the block starts (for grid groups, which snap to the rows) */
 function measure(ctx, n, W, d, al, pad = 0, oy = 0) {
   const it = measure0(ctx, n, W, d, al, pad, oy);
@@ -83,7 +83,9 @@ function measure0(ctx, n, W, d, al, pad, oy) {
         ? measureRow(ctx, n, W, d, al, oy)
         : n.dir === 'grid'
           ? measureGrid(ctx, n, W, d, al)
-          : measureCol(ctx, n.children, W, +n.gap || 80, d, al, pad, oy);
+          : n.dir === 'free'
+            ? measureFree(ctx, n, W, d, al)
+            : measureCol(ctx, n.children, W, +n.gap || 80, d, al, pad, oy);
   }
   return { w: 0, h: 0, draw() {} };
 }
@@ -269,6 +271,66 @@ function measureGrid(ctx, n, W, d, al) {
       }
     },
   };
+}
+/* ================= free groups =================
+   The blocks of a free group sit anywhere, to the pixel: n.fr = {x, y, w, h} in px from the top left of the
+   group (they move with it). Images fill w × h, icons are w wide (their height follows), everything else is
+   w wide and as high as it needs. Blocks may reach above or beside the group (to lie over other blocks).
+   The group is as high as its blocks reach below its top */
+const FINFO = {}; /* id → the box of a block in its free group, as last laid out (for the layers list) */
+const placesKids = (n) => !!n && n.type === 'section' && (n.dir === 'grid' || n.dir === 'free' || isChart(n));
+function freeStart(k, W, y) {
+  const w = k.type === 'icon' ? iconW(k, W) : k.type === 'image' ? Math.min(+k.width >= 920 ? W : +k.width, W) : W,
+    fr = { x: 0, y: Math.round(y), w: Math.round(w) };
+  if (k.type === 'image') fr.h = Math.round(k.style === 'normal' ? (w * 4) / 3 : w);
+  return fr;
+}
+function measureFree(ctx, n, W, d, al) {
+  let bottom = 0;
+  const items = n.children.map((k) => {
+    if (!k.fr || !(k.fr.w > 0)) k.fr = freeStart(k, W, bottom);
+    const f = k.fr,
+      w = Math.max(10, +f.w),
+      x = Math.round(+f.x || 0),
+      y = Math.round(+f.y || 0);
+    let it;
+    if (k.type === 'image') {
+      const h = Math.max(10, +f.h || w);
+      it = { w, h, draw: (px, py) => drawImage(ctx, k, px, py, w, h) };
+      it.id = k.id;
+      it.name = KIND_NAME.image;
+    } else it = measure(ctx, gridNode(k), w, d, al);
+    bottom = Math.max(bottom, y + it.h);
+    FINFO[k.id] = { x, y, w: Math.round(it.w), h: Math.round(it.h) };
+    return { k, it, x, y };
+  });
+  return {
+    w: W,
+    h: Math.max(0, bottom),
+    col: true,
+    free: true,
+    draw(x, y) {
+      for (const g of items) {
+        drawItem(g.it, x + g.x, y + g.y);
+        if (REC) {
+          REC.box(x + g.x, y + g.y, g.it.w, g.it.h, recKind(g.it), g.k.id, g.it.name);
+          REC.fkid(g.k.id, n.id, x, y, g);
+        }
+      }
+    },
+  };
+}
+/* a group becomes free: its blocks keep the places they had */
+function freeFromLayout(n) {
+  const box = (id) => VIEW.rec && VIEW.rec.boxes.find((b) => b[5] === id),
+    gb = box(n.id);
+  if (!gb) return;
+  for (const c of n.children) {
+    const cb = box(c.id);
+    if (!cb) continue;
+    c.fr = { x: Math.round(cb[0] - gb[0]), y: Math.round(cb[1] - gb[1]), w: Math.round(cb[2]) };
+    if (c.type === 'image') c.fr.h = Math.round(cb[3]);
+  }
 }
 /* a row becomes a grid: its blocks side by side in the first rows (texts share the columns that are left) */
 function gridFromRow(n) {

@@ -76,6 +76,7 @@ document.addEventListener('click', (e) => {
     const [i, v] = d.dir.split(':'),
       n = find(i).node;
     if (v === 'grid' && n.dir === 'row') gridFromRow(n);
+    if (v === 'free' && n.dir !== 'free') freeFromLayout(n);
     n.dir = v;
     render();
   } else if (b.id === 'guidesBtn') {
@@ -298,6 +299,7 @@ function moveFromTree(nid, list) {
     const to = find(list.dataset.kids).node;
     to.children.splice(Math.min(i, to.children.length), 0, node);
     if (to !== from && to.dir === 'grid') delete node.g;
+    if (to !== from && to.dir === 'free') delete node.fr;
   } else {
     /* a page: in front of the block that now follows it, or at the end of the page */
     const k = +list.dataset.page,

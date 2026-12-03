@@ -213,6 +213,7 @@ const GROUP_TYPES = [
   ['row', 'Row', 'Side by side'],
   ['column', 'Column', 'Stacked'],
   ['grid', 'Grid', 'Move everything freely on the page grid'],
+  ['free', 'Free', 'Move and size everything to the pixel, also over other blocks'],
 ];
 const GAPS = [
   [80, 'Gap 80', 'Between blocks'],

@@ -41,6 +41,22 @@ function newRec() {
         top: cy + this.oy,
       });
     },
+    /* a block in a free group: its group's top left (gx, gy) and its box there */
+    fkids: [],
+    fkid(id, gid, gx, gy, g) {
+      this.fkids.push({
+        id,
+        gid,
+        free: true,
+        gx: gx + this.ox,
+        gy: gy + this.oy,
+        x: g.x,
+        y: g.y,
+        w: g.it.w,
+        h: g.it.h,
+        type: g.k.type,
+      });
+    },
   };
 }
 function draw() {
@@ -505,10 +521,107 @@ function gridKidAt(sx, sy) {
       best = { k, edge };
     }
   }
+  /* blocks of free groups: images change width and height, icons their size, everything else its width */
+  for (const k of VIEW.rec.fkids || []) {
+    const bx = k.gx + k.x,
+      by = k.gy + k.y,
+      bw = k.w,
+      bh = k.h;
+    if (x < bx - t / 2 || y < by - t / 2 || x > bx + bw + t / 2 || y > by + bh + t / 2) continue;
+    if (bw * bh >= ba) continue;
+    ba = bw * bh;
+    const m = Math.min(t, bw / 4, bh / 4),
+      tall = k.type === 'image' || k.type === 'icon',
+      edge =
+        Math.abs(x - (bx + bw)) < m
+          ? 'r'
+          : Math.abs(x - bx) < m
+            ? 'l'
+            : tall && Math.abs(y - (by + bh)) < m
+              ? 'b'
+              : tall && Math.abs(y - by) < m
+                ? 't'
+                : 'move';
+    best = { k, edge, free: true };
+  }
   return best;
+}
+/* moving or sizing a block of a free group, to the pixel. It snaps to the edges of the group and to the
+   columns of the page grid when it comes near them (hold Alt to place it without snapping) */
+function moveFreeDrag(e) {
+  const k = gdrag.k,
+    r = find(k.id);
+  if (!r) return;
+  const n = r.node,
+    dx = (e.clientX - gdrag.x0) / VIEW.z,
+    dy = (e.clientY - gdrag.y0) / VIEW.z,
+    img = k.type === 'image',
+    ic = k.type === 'icon',
+    ratio = k.h / Math.max(1, k.w),
+    E = gdrag.edge,
+    F = FMT[fmtOf(D)],
+    S = F.col + COL_GAP,
+    gb = VIEW.rec.boxes.find((b) => b[5] === k.gid) || [0, 0, F.cw, 0],
+    th = e.altKey ? 0 : 8 / VIEW.z;
+  /* snap lines: the left and right edge and the top of the group, and the columns of the page grid (from the left
+     of the group). Not its bottom: the block itself may be what makes the group that high */
+  const xs = [0, gb[2]],
+    ys = [0];
+  for (let i = 0; i <= F.cols; i++) xs.push(i * S, i * S - COL_GAP);
+  /* the nearest snap line for one or two edges (a: start, b: end; the move that brings either onto a line) */
+  const snap = (v, lines) => {
+    let best = v,
+      bd = th;
+    for (const l of lines)
+      if (Math.abs(l - v) < bd) {
+        bd = Math.abs(l - v);
+        best = l;
+      }
+    return best;
+  };
+  const snapMove = (a, len, lines) => {
+    const sa = snap(a, lines) - a,
+      sb = snap(a + len, lines) - (a + len);
+    const d = sa && (!sb || Math.abs(sa) <= Math.abs(sb)) ? sa : sb;
+    return a + d;
+  };
+  let x = k.x,
+    y = k.y,
+    w = k.w,
+    h = k.h;
+  if (E === 'move') {
+    x = snapMove(k.x + dx, k.w, xs);
+    y = snapMove(k.y + dy, k.h, ys);
+  } else if (E === 'r') {
+    w = Math.max(20, snap(k.x + k.w + dx, xs) - k.x);
+    if (ic) h = w * ratio;
+  } else if (E === 'l') {
+    x = Math.min(k.x + k.w - 20, snap(k.x + dx, xs));
+    w = k.x + k.w - x;
+    if (ic) h = w * ratio;
+  } else if (E === 'b') {
+    h = Math.max(20, snap(k.y + k.h + dy, ys) - k.y);
+    if (ic) w = h / ratio;
+  } else if (E === 't') {
+    y = Math.min(k.y + k.h - 20, snap(k.y + dy, ys));
+    h = k.y + k.h - y;
+    if (ic) {
+      w = h / ratio;
+    }
+  }
+  const fr = { x: Math.round(x), y: Math.round(y), w: Math.round(w) };
+  if (img) fr.h = Math.round(h);
+  const o = n.fr || {};
+  if (o.x === fr.x && o.y === fr.y && o.w === fr.w && o.h === fr.h) return;
+  n.fr = fr;
+  gdrag.changed = true;
+  draw();
+  const b = VIEW.rec.boxes.find((q) => q[5] === k.id);
+  if (b) showHover(b, b[6]);
 }
 const GRID_CURSOR = { l: 'ew-resize', r: 'ew-resize', t: 'ns-resize', b: 'ns-resize', move: 'move' };
 function moveGridDrag(e) {
+  if (gdrag.free) return moveFreeDrag(e);
   const k = gdrag.k,
     r = find(k.id);
   if (!r) return;

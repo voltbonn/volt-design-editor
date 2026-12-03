@@ -171,12 +171,19 @@ function gridPos(n) {
 }
 /* the head of a group or block: its name opens a menu (type and gap of a group, duplicate, delete);
    on the right, the place in a grid group */
+/* where a block of a free group sits: px from the top left of the group, width × height */
+function freePos(n) {
+  const f = FINFO[n.id];
+  if (!f) return '';
+  return `<span class="gpos" title="${f.x}px from the left and ${f.y}px from the top of the group, ${f.w} × ${f.h}px. Drag it in the preview to move it, drag its edges to resize it">X ${f.x} · Y ${f.y} · ${f.w}×${f.h}</span>`;
+}
 function layer(n, parent = null) {
-  const inGrid = parent && parent.dir === 'grid',
+  const inFree = parent && parent.dir === 'free',
+    inGrid = (parent && parent.dir === 'grid') || inFree,
     hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
     menu = (cls, label) =>
       `<button class="${cls}" data-pop="node:${n.id}" aria-haspopup="true" aria-expanded="false" title="Type, duplicate, delete">${label}${ms('expand_more')}</button>`,
-    pos = inGrid ? gridPos(n) : '';
+    pos = inFree ? freePos(n) : inGrid ? gridPos(n) : '';
   if (n.type === 'section') {
     const gap =
       n.dir === 'column'

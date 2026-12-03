@@ -107,6 +107,7 @@ const KNOWN = [
   'grid',
   'rotation',
   'fit',
+  'free',
 ];
 const extras = (o, known) => {
   const x = {};
@@ -182,7 +183,7 @@ function docToFile(d, { zip = false } = {}) {
       case 'section':
         Object.assign(b, {
           type: 'group',
-          direction: n.dir === 'row' || n.dir === 'grid' ? n.dir : 'column',
+          direction: ['row', 'grid', 'free'].includes(n.dir) ? n.dir : 'column',
           gap: +n.gap || 80,
           children: n.children.map(block),
         });
@@ -190,6 +191,8 @@ function docToFile(d, { zip = false } = {}) {
     }
     /* the place of a block in a grid group: column and row (from 0) from its top left, columns and rows it takes */
     if (n.g) b.grid = { column: n.g.x, row: n.g.y, columns: n.g.w, rows: n.g.h, align: n.g.va || 'top' };
+    /* the place of a block in a free group: px from its top left, width (and height of images) */
+    if (n.fr) b.free = { x: n.fr.x, y: n.fr.y, width: n.fr.w, ...(n.fr.h ? { height: n.fr.h } : {}) };
     return { ...n.x, ...b };
   };
   normalizeDoc(d);
@@ -357,6 +360,11 @@ async function fileToDoc(data, ctx = {}) {
         h: Math.max(1, Math.round(+g.rows) || 1),
         va: ['top', 'middle', 'bottom'].includes(g.align) ? g.align : 'top',
       };
+    const f = b && b.free;
+    if (n && f && +f.width > 0) {
+      n.fr = { x: Math.round(+f.x) || 0, y: Math.round(+f.y) || 0, w: Math.round(+f.width) };
+      if (+f.height > 0) n.fr.h = Math.round(+f.height);
+    }
     return n;
   };
   const block0 = (b) => {
@@ -409,7 +417,7 @@ async function fileToDoc(data, ctx = {}) {
         return N.section((b.children || []).map(block).filter(Boolean), {
           x,
           id: nodeId(b.id),
-          dir: b.direction === 'row' || b.direction === 'grid' ? b.direction : 'column',
+          dir: ['row', 'grid', 'free'].includes(b.direction) ? b.direction : 'column',
           gap: +b.gap || 80,
         });
       default:

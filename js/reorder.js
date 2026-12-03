@@ -11,11 +11,11 @@ const rlayer = document.createElement('div');
 rlayer.className = 'rlayer';
 stage.append(rlayer);
 
-/* a block that can be moved this way: in a column, a row or directly on a page (not in a grid) */
+/* a block that can be moved this way: in a column, a row or directly on a page (not in a grid, free group or chart) */
 function reorderable(id) {
   if (!id || id.startsWith('page:')) return false;
   const r = find(id);
-  return !!(r && r.parent && r.parent.dir !== 'grid');
+  return !!(r && r.parent && !placesKids(r.parent));
 }
 const boxOf = (id) => VIEW.rec.boxes.find((b) => b[5] === id);
 function worldAt(e) {
@@ -91,7 +91,7 @@ function showGroups() {
     const id = b[5];
     if (b[4] !== 'group' || !id || contains(dn, id)) continue;
     const n = find(id)?.node;
-    if (n && n.type === 'section' && n.dir !== 'grid') boxes.push([id, b, false]);
+    if (n && n.type === 'section' && !placesKids(n)) boxes.push([id, b, false]);
   }
   const cur = keyOf(RD.cont);
   g.innerHTML = boxes
@@ -209,7 +209,7 @@ function containerAt(wx, wy) {
     const [x, y, w, h, k, id] = b;
     if (k !== 'group' || !id || contains(dn, id)) continue;
     const n = find(id)?.node;
-    if (!n || n.type !== 'section' || n.dir === 'grid') continue;
+    if (!n || n.type !== 'section' || placesKids(n)) continue;
     if (wx < x || wy < y || wx > x + w || wy > y + h) continue;
     if (w * h < ba) {
       ba = w * h;
