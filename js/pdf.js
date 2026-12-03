@@ -343,7 +343,6 @@ class PdfCtx {
     this.images = [];
     this.imgKey = new Map();
     this.alphas = new Set();
-    this.grads = [];
     this._m = document.createElement('canvas').getContext('2d');
     this.fontStr = '10px Ubuntu';
     this.textBaseline = 'alphabetic';
@@ -389,16 +388,33 @@ class PdfCtx {
   clipD(d) {
     this.ops.push(pathOps(d), 'W n');
   }
+  /* the photo overlay: a purple image one pixel wide whose soft mask holds the gradient, stretched over the page.
+     Image soft masks show the same in every PDF viewer (a shading soft mask was misplaced in Apple's viewer) */
   bands(y0, y1, low, stops, W = 1080) {
-    const k = 'G' + (this.grads.length + 1);
     /* in print, the overlay runs into the bleed at the page edges (the gradient stays where it is) */
     const b = this.bleed,
       x0 = -b,
       w = W + 2 * b,
       t = b && y0 <= 0 ? -b : y0,
-      e = b && y1 >= this.pageH ? this.pageH + b : y1;
-    this.grads.push({ k, y0, y1, low, stops, box: [x0, t, x0 + w, e] });
-    this.ops.push(`q /${k} gs ${this.fill(PAL['purple-dark'])} ${f3(x0)} ${f3(t)} ${f3(w)} ${f3(e - t)} re f Q`);
+      e = b && y1 >= this.pageH ? this.pageH + b : y1,
+      n = Math.max(2, Math.min(2048, Math.ceil(e - t))),
+      ramp = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const y = t + ((i + 0.5) * (e - t)) / n,
+        u = Math.max(0, Math.min(1, low ? (y - y0) / (y1 - y0) : (y1 - y) / (y1 - y0)));
+      let a = stops[stops.length - 1][1];
+      for (let j = 1; j < stops.length; j++)
+        if (u <= stops[j][0]) {
+          const [o0, a0] = stops[j - 1],
+            [o1, a1] = stops[j];
+          a = a0 + ((a1 - a0) * (u - o0)) / (o1 - o0 || 1);
+          break;
+        }
+      ramp[i] = Math.round(a * 255);
+    }
+    const k = 'Im' + (this.images.length + 1);
+    this.images.push({ k, ramp, color: PAL['purple-dark'] });
+    this.ops.push(`q ${f3(w)} 0 0 ${f3(-(e - t))} ${f3(x0)} ${f3(e)} cm /${k} Do Q`);
   }
   drawImage(im, x, y, w, h) {
     let k = this.imgKey.get(im);
@@ -671,7 +687,22 @@ ${' '.repeat(100)}
   const imgRefs = [];
   for (const im of ctx.images) {
     const n = obj();
-    if (im.alpha) {
+    if (im.ramp) {
+      const N = im.ramp.length,
+        cc = print ? cmykOf(im.color).map((v) => Math.round(v * 255)) : hexRgb(im.color),
+        col = new Uint8Array(N * cc.length).map((_, i) => cc[i % cc.length]),
+        sm = obj();
+      await stream(
+        sm,
+        `/Type /XObject /Subtype /Image /Width 1 /Height ${N} /ColorSpace /DeviceGray /BitsPerComponent 8`,
+        im.ramp,
+      );
+      await stream(
+        n,
+        `/Type /XObject /Subtype /Image /Width 1 /Height ${N} /ColorSpace /${print ? 'DeviceCMYK' : 'DeviceRGB'} /BitsPerComponent 8 /SMask ${sm} 0 R`,
+        col,
+      );
+    } else if (im.alpha) {
       const c = im.alpha,
         px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data,
         N = c.width * c.height,
@@ -732,30 +763,6 @@ ${' '.repeat(100)}
     const n = obj();
     set(n, `<< /Type /ExtGState /ca ${a / 100} >>`);
     gsRefs.push(`/A${a} ${n} 0 R`);
-  }
-  /* smooth photo overlay: a luminosity soft mask with an axial shading (real PDF gradient, no banding) */
-  for (const g of ctx.grads) {
-    const sh = obj(),
-      fm = obj(),
-      gs = obj(),
-      st = g.stops,
-      fns = [];
-    for (let i = 1; i < st.length; i++)
-      fns.push(`<< /FunctionType 2 /Domain [0 1] /C0 [${st[i - 1][1]}] /C1 [${st[i][1]}] /N 1 >>`);
-    set(
-      sh,
-      `<< /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 ${f3(g.low ? g.y0 : g.y1)} 0 ${f3(g.low ? g.y1 : g.y0)}] /Extend [true true] /Function << /FunctionType 3 /Domain [0 1] /Functions [${fns.join(' ')}] /Bounds [${st
-        .slice(1, -1)
-        .map((x) => x[0])
-        .join(' ')}] /Encode [${fns.map(() => '0 1').join(' ')}] >> >>`,
-    );
-    await stream(
-      fm,
-      `/Type /XObject /Subtype /Form /BBox [${g.box.map(f3).join(' ')}] /Group << /Type /Group /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /Sh ${sh} 0 R >> >>`,
-      enc.encode('/Sh sh'),
-    );
-    set(gs, `<< /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G ${fm} 0 R >> >>`);
-    gsRefs.push(`/${g.k} ${gs} 0 R`);
   }
   set(
     res,
