@@ -223,6 +223,11 @@ function buildPop(key) {
           meta: p.photo ? 'Photo' : cname(p.bg),
         }) +
         opt('go:pexp', ms('download'), 'Download this page') +
+        opt('duplicate', ms('content_copy'), 'Duplicate page', {
+          sub: LAST.pages.some((q, j) => j > firstOut(k) && q.auto && setOf(D, j) === k)
+            ? 'Only what is on this page, not the automatic pages after it'
+            : '',
+        }) +
         `<hr><button class="opt otog" data-v="overflow" role="switch" aria-checked="${on}"><span class="grow">Automatic overflow<small>When the page is full, the rest continues on automatic pages with the same settings. Off: what doesn’t fit is cut off.</small></span><span class="sw-t${on ? ' on' : ''}" aria-hidden="true"><i></i></span></button>` +
         (D.pages.length > 1
           ? `<hr>` +
@@ -366,6 +371,11 @@ function pick(v) {
         D.pages[i].overflow = D.pages[i].overflow === false;
         render();
         fillPop();
+        return;
+      }
+      if (v === 'duplicate') {
+        closePop(true);
+        duplicatePage(i);
         return;
       }
       if (v === 'delete') {
@@ -533,6 +543,32 @@ function addPage(k) {
   const i = firstOut(k + 1);
   showPage(i);
   document.querySelector(`[data-phead="${k + 1}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* duplicates page k as you see it: its settings and the blocks on it (not what flowed on to automatic pages) */
+function duplicatePage(k) {
+  const breaks = breaksOf(D),
+    next = breaks[k],
+    shown = LAST.pages[firstOut(k)]?.blocks || [];
+  const at = next ? D.root.children.indexOf(next) : D.root.children.length;
+  D.root.children.splice(at, 0, N.pagebreak(), ...shown.map(cloneNode));
+  D.pages.splice(k + 1, 0, copyPage(D.pages[k]));
+  render();
+  showPage(firstOut(k + 1));
+  document.querySelector(`[data-phead="${k + 1}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* duplicates a block or a row/column (with everything in it), right below it */
+function duplicateNode(nid) {
+  const r = find(nid);
+  if (!r || !r.parent) return;
+  const c = cloneNode(r.node);
+  r.parent.children.splice(r.parent.children.indexOf(r.node) + 1, 0, c);
+  render();
+  const el = document.querySelector(`[data-node="${c.id}"]`);
+  const box = el && (el.querySelector(':scope>.card,:scope>.shd') || el);
+  if (box) {
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    box.classList.add('flash');
+  }
 }
 /* deletes page k: its settings, its blocks and its page break */
 function deletePage(k) {

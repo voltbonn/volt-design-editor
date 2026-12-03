@@ -39,6 +39,16 @@ function doc(o, children) {
   return { fmt, pages: [page(fmt, p)], root: N.section(children) };
 }
 const copyPage = (p) => JSON.parse(JSON.stringify(p));
+/* a copy of a block (a row or column with everything in it), with new ids */
+function cloneNode(n) {
+  const c = JSON.parse(JSON.stringify(n));
+  const re = (x) => {
+    x.id = id();
+    (x.children || []).forEach(re);
+  };
+  re(c);
+  return c;
+}
 const breaksOf = (d) => d.root.children.filter((c) => c.type === 'pagebreak');
 /* every page has its settings and its page break: adds what is missing */
 function normalizeDoc(d) {

@@ -129,7 +129,8 @@ function fields(n) {
 }
 function layer(n) {
   const hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
-    del = (l) => `<button class="ib" data-del="${n.id}" aria-label="${l}" title="${l}">${ms('delete')}</button>`;
+    del = (l) =>
+      `<button class="ib" data-dup="${n.id}" aria-label="Duplicate" title="Duplicate">${ms('content_copy')}</button><button class="ib" data-del="${n.id}" aria-label="${l}" title="${l}">${ms('delete')}</button>`;
   if (n.type === 'section')
     return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}<div class="dirs" role="group" aria-label="Direction"><button data-dir="${n.id}:row" class="${n.dir === 'row' ? 'on' : ''}" aria-pressed="${n.dir === 'row'}">Row</button><button data-dir="${n.id}:column" class="${n.dir === 'column' ? 'on' : ''}" aria-pressed="${n.dir === 'column'}">Column</button></div><span class="grow"></span>${n.dir === 'row' ? '<span class="fixgap">Gap 40</span>' : trig(`gap:${n.id}`, '', `Gap ${n.gap}`)}${del('Delete row or column')}</div><div class="kids">${n.children.map(layer).join('') || '<div class="empty">Empty. Drag blocks here.</div>'}</div></div>`;
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}<b>${BLOCKS[n.type][1]}</b>${del('Delete')}</div><div class="fields">${fields(n)}</div></div></div>`;

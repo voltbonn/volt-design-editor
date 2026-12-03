@@ -70,6 +70,8 @@ document.addEventListener('click', (e) => {
   else if (d.del) {
     detach(d.del);
     render();
+  } else if (d.dup) {
+    duplicateNode(d.dup);
   } else if (d.dir) {
     const [i, v] = d.dir.split(':');
     find(i).node.dir = v;
