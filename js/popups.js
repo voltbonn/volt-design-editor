@@ -41,7 +41,6 @@ function fillPop() {
         : '';
   POP.el.innerHTML = back + buildPop(POP.key);
   POP.el.classList.toggle('xpop', /^(export|pexp|savefile)/.test(POP.key));
-  POP.el.classList.toggle('npop', POP.key.startsWith('node:'));
   placePop();
   POP.el.scrollTop = st;
 }
@@ -83,8 +82,15 @@ function groupIcon(t) {
         : r(3, 3, 8, 8) + r(13, 3, 8, 8) + r(3, 13, 8, 8) + r(13, 13, 8, 8);
   return `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${shapes}</svg>`;
 }
-const opt = (v, lead, label, { sub = '', meta = '', on = false } = {}) =>
-  `<button class="opt${on ? ' on' : ''}" data-v="${esc(v)}" role="option" aria-selected="${on}">${lead ? `<span class="lead">${lead}</span>` : ''}<span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${ms('check').replace('class="ms"', 'class="ms chk"')}</button>`;
+/* ---- the parts every menu is built from, so all menus look and work the same ----
+   menuHead: a small heading. opt: one option (an icon or picture, a bold title, a lighter line below,
+   a value on the right, a check mark when chosen; danger: red, for deleting). optToggle: an option with
+   a switch. All styles are in css/popups.css (.pop h4, .opt, .opt.otog) */
+const menuHead = (t) => `<h4>${t}</h4>`;
+const opt = (v, lead, label, { sub = '', meta = '', on = false, danger = false, cls = '' } = {}) =>
+  `<button class="opt${on ? ' on' : ''}${danger ? ' danger' : ''}${cls ? ' ' + cls : ''}" data-v="${esc(v)}" role="option" aria-selected="${on}">${lead ? `<span class="lead">${lead}</span>` : ''}<span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${ms('check').replace('class="ms"', 'class="ms chk"')}</button>`;
+const optToggle = (v, label, sub, on) =>
+  `<button class="opt otog" data-v="${esc(v)}" role="switch" aria-checked="${!!on}"><span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="sw-t${on ? ' on' : ''}" aria-hidden="true"><i></i></span></button>`;
 function colorGrid(n) {
   const cur = n.color,
     v = pvOf(n),
@@ -160,7 +166,7 @@ function exportPop(i) {
         Object.keys(DIN_SIZES).map((k) => [`din:${k}`, k, UI.din === k]),
       )
     : '';
-  const x = (v, icon, label, o) => opt(v, ms(icon), label, o).replace('class="opt', 'class="opt xopt');
+  const x = (v, icon, label, o) => opt(v, ms(icon), label, { ...o, cls: 'xopt' });
   const zipSub = `Every page on its own, as ZIP (${n} files)`;
   const raster = multi
     ? x('zip-png', 'folder_zip', 'PNG', { sub: zipSub, meta: px(F.w, F.h) }) +
@@ -198,22 +204,17 @@ function buildPop(key) {
   switch (kind) {
     case 'savefile':
       return (
-        `<h4>Save file</h4>` +
+        menuHead(`Save file`) +
         `<p class="xnote sfnote">Your design in one file, with all its images. It stays editable: keep it as a backup, send it to others, and open it again on the start page.</p>` +
-        opt('savefile', ms('folder_zip'), 'Download save file', { sub: esc(saveFileName()) }).replace(
-          'class="opt',
-          'class="opt xopt',
-        ) +
+        opt('savefile', ms('folder_zip'), 'Download save file', { sub: esc(saveFileName()), cls: 'xopt' }) +
         `<p class="xnote">${CUR.lastSaved ? `Last saved in this browser ${esc(ago(CUR.lastSaved))}.` : 'Your designs are also kept in this browser.'}</p>`
       );
     case 'dfmt': {
       const cur = fmtOf(D);
       return (
-        `<h4>Format of all pages</h4>` +
+        menuHead(`Format of all pages`) +
         Object.entries(FMT)
-          .map(([k, f]) =>
-            opt(k, fmtThumb(k, PAL['purple-light']), f.name, { sub: f.sub, meta: f.ratio, on: cur === k }),
-          )
+          .map(([k, f]) => opt(k, fmtThumb(k, PAL.purple), f.name, { sub: f.sub, meta: f.ratio, on: cur === k }))
           .join('')
       );
     }
@@ -223,7 +224,7 @@ function buildPop(key) {
         f = fmtOf(D),
         on = p.overflow !== false;
       return (
-        `<h4>${pageName(k)}</h4>` +
+        menuHead(`${pageName(k)}`) +
         opt('go:layout', layoutThumb(f, p, PAL.white, PAL.purple), 'Layout', { meta: layoutName(p.layout) }) +
         opt('go:bg', `<span class="sw0" style="${swatchCss(p)}"></span>`, 'Background', {
           meta: p.photo ? 'Photo' : cname(p.bg),
@@ -234,12 +235,19 @@ function buildPop(key) {
             ? 'Only what is on this page, not the automatic pages after it'
             : '',
         }) +
-        `<hr><button class="opt otog" data-v="overflow" role="switch" aria-checked="${on}"><span class="grow">Automatic overflow<small>When the page is full, the rest continues on automatic pages with the same settings. Off: what doesn’t fit is cut off.</small></span><span class="sw-t${on ? ' on' : ''}" aria-hidden="true"><i></i></span></button>` +
+        `<hr>` +
+        optToggle(
+          'overflow',
+          'Automatic overflow',
+          'When the page is full, the rest continues on automatic pages with the same settings. Off: what doesn’t fit is cut off.',
+          on,
+        ) +
         (D.pages.length > 1
           ? `<hr>` +
             opt('delete', ms('delete'), 'Delete page', {
               sub: blocksOfPage(k).length ? 'Its blocks are deleted too' : '',
-            }).replace('class="opt', 'class="opt danger')
+              danger: true,
+            })
           : '')
       );
     }
@@ -262,7 +270,13 @@ function buildPop(key) {
         `<h4>Content</h4><div class="lay"><div class="agrid" role="group" aria-label="Where the content sits">${ALIGNS.map(cell).join('')}</div>` +
         `<div class="lprev">${layoutThumb(f, p, PAL.white, PAL.purple, 2.4)}<span>${layoutName(p.layout)}</span></div></div>` +
         `<div class="chips lsplit"><button class="chip${p.layout === 'split' ? ' on' : ''}" data-v="l:split">Top and bottom <small>the last block at the bottom</small></button></div>` +
-        `<hr><button class="opt otog" data-v="t:logo" role="switch" aria-checked="${!!lg.show}"><span class="grow">Volt logo<small>The full width logo and the claim are blocks of their own (Add block).</small></span><span class="sw-t${lg.show ? ' on' : ''}" aria-hidden="true"><i></i></span></button>` +
+        `<hr>` +
+        optToggle(
+          't:logo',
+          'Volt logo',
+          'The full width logo and the claim are blocks of their own (Add block).',
+          lg.show,
+        ) +
         (lg.show
           ? `<div class="lay lpos"><div><h4>Position</h4><div class="agrid sm" role="group" aria-label="Where the logo sits">${['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map((a) => (a[0] === 'm' ? '<span class="acell off"></span>' : spot(a))).join('')}</div></div>` +
             `<div class="lopts"><h4>Size</h4><div class="chips">${LOGO_SIZES.map(([v, l]) => `<button class="chip${+lg.size === v ? ' on' : ''}" data-v="s:${v}">${l} <small>${v}</small></button>`).join('')}</div>` +
@@ -330,27 +344,28 @@ function buildPop(key) {
         what = isSec ? 'group' : 'block';
       return (
         (isSec
-          ? `<h4>Type of group</h4>` +
+          ? menuHead(`Type of group`) +
             GROUP_TYPES.map(([v, l, s]) => opt('dir:' + v, groupIcon(v), l, { sub: s, on: n.dir === v })).join('') +
             (n.dir === 'column'
-              ? `<h4>Gap</h4>` + GAPS.map(([v, l, s]) => opt('gap:' + v, '', l, { sub: s, on: +n.gap === v })).join('')
+              ? menuHead(`Gap`) + GAPS.map(([v, l, s]) => opt('gap:' + v, '', l, { sub: s, on: +n.gap === v })).join('')
               : '') +
             '<hr>'
           : '') +
         opt('dup', ms('content_copy'), `Duplicate ${what}`, { sub: isSec ? 'With everything in it' : '' }) +
         opt('del', ms('delete'), `Delete ${what}`, {
           sub: isSec && n.children.length ? 'Its blocks are deleted too' : '',
-        }).replace('class="opt', 'class="opt danger')
+          danger: true,
+        })
       );
     }
     case 'add':
       return (
-        `<h4>Blocks</h4>` +
+        menuHead(`Blocks`) +
         Object.entries(BLOCKS)
           .map(([k, [ic, l, s]]) => opt('b:' + k, ms(ic), l, { sub: s }))
           .join('') +
         (SNIPPETS.length
-          ? `<h4>Mini templates</h4>` +
+          ? menuHead(`Mini templates`) +
             SNIPPETS.map((t, i) =>
               opt('m:' + i, ms(t.icon || 'widgets'), esc(t.name), { sub: esc(t.description) }),
             ).join('')
