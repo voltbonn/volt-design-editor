@@ -313,6 +313,24 @@ function buildPop(key) {
       );
     case 'gap':
       return GAPS.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.gap === v })).join('');
+    case 'node': {
+      const isSec = n.type === 'section',
+        what = isSec ? 'group' : 'block';
+      return (
+        (isSec
+          ? `<h4>Type of group</h4>` +
+            GROUP_TYPES.map(([v, l, s]) => opt('dir:' + v, '', l, { sub: s, on: n.dir === v })).join('') +
+            (n.dir === 'column'
+              ? `<h4>Gap</h4>` + GAPS.map(([v, l, s]) => opt('gap:' + v, '', l, { sub: s, on: +n.gap === v })).join('')
+              : '') +
+            '<hr>'
+          : '') +
+        opt('dup', ms('content_copy'), `Duplicate ${what}`, { sub: isSec ? 'With everything in it' : '' }) +
+        opt('del', ms('delete'), `Delete ${what}`, {
+          sub: isSec && n.children.length ? 'Its blocks are deleted too' : '',
+        }).replace('class="opt', 'class="opt danger')
+      );
+    }
     case 'add':
       return (
         `<h4>Blocks</h4>` +
@@ -461,6 +479,21 @@ function pick(v) {
     case 'gap':
       n.gap = +v;
       break;
+    case 'node':
+      closePop(true);
+      if (v === 'dup') return duplicateNode(nid);
+      if (v === 'del') {
+        detach(nid);
+        render();
+        return;
+      }
+      if (v.startsWith('dir:')) {
+        const t = v.slice(4);
+        if (t === 'grid' && n.dir === 'row') gridFromRow(n);
+        n.dir = t;
+      } else if (v.startsWith('gap:')) n.gap = +v.slice(4);
+      render();
+      return;
     case 'add': {
       const [t, k] = v.split(':');
       closePop();

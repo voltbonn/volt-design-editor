@@ -203,6 +203,12 @@ const DIV_W = [
   [920, 'Full width', '920px'],
   [440, 'Half width', '440px'],
 ];
+/* the types of a group, in the menu of its head */
+const GROUP_TYPES = [
+  ['row', 'Row', 'Side by side'],
+  ['column', 'Column', 'Stacked, with a gap you choose'],
+  ['grid', 'Grid', 'Freely on the page grid: drag blocks in the preview'],
+];
 const GAPS = [
   [80, 'Gap 80', 'Between blocks'],
   [40, 'Gap 40', 'Very small things, e.g. date and details'],

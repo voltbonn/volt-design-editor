@@ -325,31 +325,6 @@ textarea {
 .sec > .kids > .node:last-child {
   margin-bottom: 0;
 }
-.dirs {
-  display: flex;
-  background: rgb(var(--c-white-rgb) / 15%);
-  border-radius: calc(var(--r-card) - 4px);
-  padding: 2px;
-}
-.dirs button {
-  border: 0;
-  background: none;
-  color: var(--c-white);
-  font-size: 14px;
-  padding: 5px 10px;
-  border-radius: calc(var(--r-card) - 6px);
-  cursor: pointer;
-}
-.dirs button.on {
-  background: var(--c-white);
-  color: var(--pd);
-  font-weight: 700;
-}
-.fixgap {
-  font-size: 13px;
-  opacity: 0.75;
-  white-space: nowrap;
-}
 /* where a block of a grid group sits (column, row, columns × rows) */
 .gpos {
   font-size: 12px;
@@ -392,4 +367,55 @@ textarea {
 }
 .drop-in > .kids {
   background: rgb(var(--c-purple-dark-rgb) / 12%);
+}
+
+/* the name in the head of a group or block opens its menu */
+.hmenu,
+.bmenu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  cursor: pointer;
+  min-width: 0;
+  font: inherit;
+}
+.hmenu {
+  background: var(--c-white);
+  color: var(--pd);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 5px 6px 5px 12px;
+  border-radius: calc(var(--r-card) - 4px);
+  white-space: nowrap;
+}
+.hmenu small {
+  font-weight: 400;
+  opacity: 0.75;
+  margin-left: 4px;
+}
+.bmenu {
+  background: none;
+  color: inherit;
+  padding: 4px 4px 4px 6px;
+  border-radius: 8px;
+}
+.bmenu b {
+  font: 700 17px Ubuntu;
+  white-space: nowrap;
+}
+.bmenu:hover,
+.bmenu[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--pd) 8%, transparent);
+}
+.hmenu:hover,
+.hmenu[aria-expanded='true'] {
+  box-shadow: 0 0 0 2px rgb(var(--c-white-rgb) / 40%);
+}
+.hmenu .ms,
+.bmenu .ms {
+  font-size: 20px;
+}
+.hd > .grow {
+  flex: 1;
 }

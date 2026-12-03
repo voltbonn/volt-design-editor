@@ -140,25 +140,21 @@ function fields(n, inGrid = false) {
 function gridPos(n) {
   const g = GINFO[n.id];
   if (!g) return '';
-  return `<span class="gpos" title="Column ${g.x + 1}, row ${g.y + 1}, ${g.w} column${g.w > 1 ? 's' : ''} wide, ${g.h} row${g.h > 1 ? 's' : ''} high. Drag it in the preview to move it, drag its edges to resize it">X ${g.x + 1} · Y ${g.y + 1} · ${g.w}×${g.h}</span>`;
+  return `<span class="gpos" title="Column ${g.x + 1}, row ${g.y + 1}, ${g.w} column${g.w > 1 ? 's' : ''} wide, ${g.h} row${g.h > 1 ? 's' : ''} high. Drag it in the preview to move it, drag its edges to resize it">X${g.x + 1} · Y${g.y + 1} · ${g.w}×${g.h}</span>`;
 }
+/* the head of a group or block: its name opens a menu (type and gap of a group, duplicate, delete);
+   on the right, the place in a grid group */
 function layer(n, parent = null) {
   const inGrid = parent && parent.dir === 'grid',
     hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
-    del = (l) =>
-      `<button class="ib" data-dup="${n.id}" aria-label="Duplicate" title="Duplicate">${ms('content_copy')}</button><button class="ib" data-del="${n.id}" aria-label="${l}" title="${l}">${ms('delete')}</button>`;
+    menu = (cls, label) =>
+      `<button class="${cls}" data-pop="node:${n.id}" aria-haspopup="true" aria-expanded="false" title="Type, duplicate, delete">${label}${ms('expand_more')}</button>`,
+    pos = inGrid ? gridPos(n) : '';
   if (n.type === 'section') {
-    const dirs = ['row', 'column', 'grid']
-      .map(
-        (v) =>
-          `<button data-dir="${n.id}:${v}" class="${n.dir === v ? 'on' : ''}" aria-pressed="${n.dir === v}">${DIR_NAME[v]}</button>`,
-      )
-      .join('');
-    /* only a column has a gap you can change; rows and grids use the gaps of the grid, so none is shown */
-    const gap = n.dir === 'column' ? trig(`gap:${n.id}`, '', `Gap ${n.gap}`) : '';
-    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}<div class="dirs" role="group" aria-label="Type of group">${dirs}</div>${inGrid ? gridPos(n) : ''}<span class="grow"></span>${gap}${del('Delete group')}</div><div class="kids">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+    const gap = n.dir === 'column' ? ` <small>Gap ${n.gap}</small>` : '';
+    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}${gap}</span>`)}<span class="grow"></span>${pos}</div><div class="kids">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
   }
-  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}<b>${BLOCKS[n.type][1]}</b>${inGrid ? gridPos(n) : ''}${del('Delete')}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
+  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
 }
 /* the number of page k in the preview (automatic pages count too) */
 const firstOut = (k) =>
