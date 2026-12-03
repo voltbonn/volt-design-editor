@@ -157,6 +157,7 @@ function renderPage(ctx, d, i, blocks) {
     }
   }
   for (const [c, y] of R.parts) c.draw(F.m, y);
+  if (!SOLO && !ONLY) fromNeighbours(ctx, d, i, F);
   /* guides: treat all layers as one column section with 80px gaps (also between the top and bottom part of the split layout) */
   if (REC && R.parts.length && blocks.length) {
     const t = R.parts[0][1],
@@ -175,6 +176,61 @@ function renderPage(ctx, d, i, blocks) {
     if (REC) REC.box(lb.x, lb.y, lb.w, lb.h, 'logo', 'page:' + i, 'Volt logo · drag to move');
   }
   return blocks.length ? R.h - avail : 0;
+}
+/* a carousel (Insta posts side by side): a block of a free group that reaches over the edge of its page goes on
+   on the next page, exactly where it would be if the pages were one picture. Page i draws those parts of its
+   neighbours too (only the blocks that reach into it, clipped to the page and its bleed), so every export shows it */
+const joinsPages = (d) => fmtOf(d) === 'post';
+const hasFree = (kids) =>
+  kids.some((k) => (k.type === 'section' && k.dir === 'free') || (k.children && hasFree(k.children)));
+function fromNeighbours(ctx, d, i, F) {
+  if (!joinsPages(d) || !hasFree(d.root.children)) return;
+  const P = d === D && LAST ? LAST : paginate(d);
+  if (!P.pages[i]) return;
+  const b = ctx.bleed || 0;
+  for (const j of [i - 1, i + 1]) {
+    const pg = P.pages[j];
+    if (!pg || !hasFree(pg.blocks)) continue;
+    const v = pv(d, j, pg.blocks),
+      dx = (j - i) * F.w;
+    /* which blocks of free groups reach into page i: lay the page out once, without drawing anywhere that shows */
+    const keep = REC,
+      probe = newRec();
+    let leaf = [];
+    try {
+      REC = probe;
+      for (const [c, y] of placeRoot(MCTX, v).parts) c.draw(F.m, y);
+    } finally {
+      REC = keep;
+    }
+    for (const k of probe.fkids) {
+      const m = 0.2 * Math.max(k.w, k.h) /* a turned icon reaches a little further than its box */,
+        x0 = k.gx + k.x - m + dx,
+        x1 = k.gx + k.x + k.w + m + dx;
+      if (x1 > -b && x0 < F.w + b) leaf.push(k.id);
+    }
+    if (!leaf.length) continue;
+    /* the groups around them */
+    const path = new Set(leaf),
+      up = (n, chain) => {
+        if (leaf.includes(n.id)) chain.forEach((c) => path.add(c));
+        (n.children || []).forEach((c) => up(c, [...chain, n.id]));
+      };
+    pg.blocks.forEach((n) => up(n, []));
+    ctx.save();
+    const e = b || 0.75; /* (the preview's pages overlap by a hair: no seam) */
+    clipVP(ctx, new VP(rectD(-e, -e, F.w + 2 * e, F.h + 2 * e)));
+    ctx.translate(dx, 0);
+    REC = null;
+    ONLY = { leaf: new Set(leaf), path };
+    try {
+      for (const [c, y] of placeRoot(ctx, v).parts) c.draw(F.m, y);
+    } finally {
+      ONLY = null;
+      REC = keep;
+      ctx.restore();
+    }
+  }
 }
 /* how far the content of page i runs past its bottom (pages without overflow cut it off) */
 function cutOff(d, P, i) {
@@ -200,14 +256,21 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null, off = [0, 0]) {
   ctx.setTransform(res, 0, 0, res, -off[0] * res, -off[1] * res);
   P.pages.forEach((p, i) => {
     const [ox, oy, PW, H] = L.pos[i];
+    /* the page's edges on whole pixels of the canvas: pages that touch (a carousel) meet without a seam, also
+       where a block goes on from one page to the next */
+    const px = (v, o) => Math.round((v - o) * res) / res + o,
+      x0 = px(ox, off[0]) - ox,
+      y0 = px(oy, off[1]) - oy,
+      x1 = px(ox + PW, off[0]) - ox,
+      y1 = px(oy + H, off[1]) - oy;
     ctx.save();
     ctx.translate(ox, oy);
     ctx.beginPath();
-    ctx.rect(-0.75, -0.75, PW + 1.5, H + 1.5);
-    ctx.clip(); /* a hair of overlap: no seam between pages */
+    ctx.rect(x0, y0, x1 - x0, y1 - y0);
+    ctx.clip();
     if (!SOLO) {
       ctx.fillStyle = PAL[pv(d, i).bg];
-      ctx.fillRect(-0.75, -0.75, PW + 1.5, H + 1.5);
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
     if (rec) {
       rec.ox = ox;

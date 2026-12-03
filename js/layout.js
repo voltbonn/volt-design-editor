@@ -6,15 +6,23 @@ let HIDE = null,
   SOLO = null,
   SOLO_PATH = null,
   SOLO_IN = 0;
+/* ONLY: draw nothing but these blocks (leaf) and the groups around them (path); for what reaches from a
+   neighbouring page of a carousel into this one */
+let ONLY = null,
+  ONLY_IN = 0;
 function drawItem(it, ...a) {
   if (HIDE && HIDE.has(it.id)) return;
   if (SOLO && !SOLO_IN && !SOLO_PATH.has(it.id)) return;
-  const enter = SOLO && it.id === SOLO;
+  if (ONLY && !ONLY_IN && !ONLY.path.has(it.id)) return;
+  const enter = SOLO && it.id === SOLO,
+    only = ONLY && !ONLY_IN && ONLY.leaf.has(it.id);
   if (enter) SOLO_IN++;
+  if (only) ONLY_IN++;
   try {
     it.draw(...a);
   } finally {
     if (enter) SOLO_IN--;
+    if (only) ONLY_IN--;
   }
 }
 /* bar charts: a group with chart 'bar'. Its groups that are rows or columns are its bars */
