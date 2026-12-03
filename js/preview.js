@@ -46,7 +46,9 @@ function newRec() {
 function draw() {
   const P = (LAST = paginate(D)),
     n = P.pages.length,
-    [W, H] = worldSize(D, n);
+    [W, H0] = worldSize(D, n),
+    /* room below the pages for what a page without overflow cuts off (shown faded) */
+    H = H0 + Math.max(0, ...P.pages.map((_, i) => cutOff(D, P, i)).map((o) => (o > 0.5 ? o + FMT[fmtOf(D)].pad : 0)));
   const changed = W !== VIEW.W || H !== VIEW.H;
   VIEW.W = W;
   VIEW.H = H;

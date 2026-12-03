@@ -165,6 +165,13 @@ function renderPage(ctx, d, i, blocks) {
   }
   return blocks.length ? R.h - avail : 0;
 }
+/* how far the content of page i runs past its bottom (pages without overflow cut it off) */
+function cutOff(d, P, i) {
+  const v = pv(d, i, P.pages[i].blocks),
+    F = FMT[v.fmt];
+  if (!P.pages[i].blocks.length) return 0;
+  return Math.max(0, placeRoot(MCTX, v).h - (F.h - 2 * F.pad));
+}
 /* one page into a canvas (thumbnails, single page export) */
 function renderPost(ctx, d, s = 1, i = 0) {
   const P = paginate(d);
@@ -194,12 +201,27 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null) {
       rec.oy = oy;
       REC = rec;
     }
+    let o = 0;
     try {
-      over.push(renderPage(ctx, d, i, p.blocks));
+      o = renderPage(ctx, d, i, p.blocks);
+      over.push(o);
     } finally {
       REC = null;
     }
     ctx.restore();
+    /* in the preview, what a page without overflow cuts off shows faded below it, so you see it is there */
+    if (rec && o > 0.5) {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.beginPath();
+      ctx.rect(-0.75, H + 0.75, PW + 1.5, o + FMT[fmtOf(d)].pad);
+      ctx.clip();
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = PAL[pv(d, i).bg]; /* the page colour, faded, so white text shows too */
+      ctx.fillRect(-0.75, H, PW + 1.5, o + FMT[fmtOf(d)].pad);
+      renderPage(ctx, d, i, p.blocks);
+      ctx.restore();
+    }
   });
   ctx.restore();
   return over;
