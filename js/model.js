@@ -17,21 +17,63 @@ const N = {
 };
 const row = (kids) => N.section(kids, { dir: 'row', gap: 40 });
 const col40 = (kids) => N.section(kids, { gap: 40 });
-const layoutsOf = (f) => LAYOUTS[f];
-const layoutOf = (d) => layoutsOf(d.fmt).find((l) => l.id === d.layout) || layoutsOf(d.fmt)[0];
-/* settings of one page: layout (of the document's format), background, the logo (or the claim),
+/* layouts: where the content sits (see ALIGNS in js/config.js) */
+const isLayout = (l) => l === 'split' || ALIGNS.includes(l);
+const layoutOf = (d) => {
+  const id = isLayout(d.layout) ? d.layout : 'bl';
+  if (id === 'split') return { id, anchor: 'split', align: 'left' };
+  return {
+    id,
+    anchor: { t: 'top', m: 'middle', b: 'bottom' }[id[0]],
+    align: { l: 'left', c: 'center', r: 'right' }[id[1]],
+  };
+};
+const layoutName = (id) =>
+  id === 'split' ? 'Top and bottom' : id === 'mc' ? 'Center' : `${LAYOUT_NAME[id[0]]} ${LAYOUT_NAME[id[1]]}`;
+/* where the logo may sit: any corner when the content is on the left or right, top or bottom in the
+   middle when it is centred */
+const logoSpots = (layout) => (layout !== 'split' && layout[1] === 'c' ? ['tc', 'bc'] : ['tl', 'tr', 'bl', 'br']);
+/* where the logo goes when you pick a layout: away from the content, on its side */
+function defaultLogoPos(layout, fmt) {
+  if (layout === 'split') return 'tr';
+  const [v, h] = layout;
+  if (h === 'c') return v === 't' ? 'bc' : 'tc';
+  if (fmt === 'reel') return 'b' + h; /* below the 3:4 crop */
+  return (v === 't' ? 'b' : 't') + h;
+}
+const logoPosName = (p) => (p[0] === 't' ? 'Top' : 'Bottom') + ' ' + { l: 'left', c: 'center', r: 'right' }[p[1]];
+/* settings of one page: layout, background, the logo (on or off, Tiny or One column, where, which script),
    and whether a full page continues on automatic pages (overflow) or cuts off what doesn't fit */
 function page(fmt, o = {}) {
-  const L = LAYOUTS[fmt].find((l) => l.id === o.layout) || LAYOUTS[fmt][0];
   const { fmt: _f, ...rest } = o;
+  const def = PAGE_DEFAULTS[fmt] || PAGE_DEFAULTS.post;
+  let layout = o.layout,
+    pos0 = null;
+  if (layout === 'pt') {
+    layout = 'tl'; /* the old layout "Pure text": text from the top, logo top right */
+    pos0 = 'tr';
+  }
+  if (!isLayout(layout)) layout = def.layout;
+  const lg = { ...(o.logo || {}) },
+    size = +(lg.size ?? def.logo);
+  const logo = {
+    script: 'Latn',
+    color: 'auto',
+    ...lg,
+    show: lg.show ?? size > 0,
+    /* 920: the old full width logo or claim, made a block by normalizeDoc */
+    size: size >= 920 ? 920 : size === 80 ? 80 : size > 0 ? 200 : def.logo || 200,
+    pos: lg.pos || pos0 || defaultLogoPos(layout, fmt),
+  };
+  if (!logoSpots(layout).includes(logo.pos)) logo.pos = defaultLogoPos(layout, fmt);
   return {
     bg: 'purple',
     photo: false,
     photoSrc: null,
     overflow: true,
     ...rest,
-    layout: L.id,
-    logo: { size: L.size, script: 'Latn', kind: 'logo', lang: 'en', color: 'auto', ...(o.logo || {}) },
+    layout,
+    logo,
   };
 }
 function doc(o, children) {
@@ -61,6 +103,26 @@ function normalizeDoc(d) {
     delete p.fmt;
     if (p.overflow === undefined) p.overflow = true;
   }
+  /* a full width logo or claim of a page (before December 2026) becomes a block at the top or bottom of the page */
+  d.pages.forEach((p, k) => {
+    const lg = p.logo;
+    if (!lg) return;
+    if (+lg.size >= 920) {
+      const b =
+        lg.kind === 'claim'
+          ? N.claim({ lang: lg.lang || 'en', color: lg.color || 'auto' })
+          : N.logo({ script: lg.script || 'Latn', color: lg.color || 'auto' });
+      const br = breaksOf(d),
+        start = k ? d.root.children.indexOf(br[k - 1]) + 1 : 0,
+        end = br[k] ? d.root.children.indexOf(br[k]) : d.root.children.length;
+      d.root.children.splice(lg.pos?.[0] === 'b' ? end : start, 0, b);
+      lg.show = false;
+      lg.size = 200;
+      lg.color = 'auto';
+    }
+    delete lg.kind;
+    delete lg.lang;
+  });
   delete d.pageCount;
   return d;
 }

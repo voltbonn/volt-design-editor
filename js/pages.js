@@ -145,7 +145,7 @@ function renderPage(ctx, d, i, blocks) {
   const lb = logoBox(v);
   if (lb) {
     fillPaths(ctx, lb.art.paths, lb.x, lb.y, lb.w / lb.art.w, PAL[pageLogoKey(v)]);
-    if (REC) REC.box(lb.x, lb.y, lb.w, lb.h, 'logo', 'page:' + i, lb.claim ? 'Claim' : 'Volt logo');
+    if (REC) REC.box(lb.x, lb.y, lb.w, lb.h, 'logo', 'page:' + i, 'Volt logo · drag to move');
   }
   return blocks.length ? R.h - avail : 0;
 }

@@ -56,30 +56,34 @@ function fmtThumb(f, c) {
   const r = FMT[f].h / 1080;
   return `<svg class="th" width="${Math.round(26 / r) + 2}" height="28" viewBox="0 0 ${Math.round(26 / r) + 2} 28" aria-hidden="true"><rect x="1" y="1" width="${Math.round(26 / r)}" height="26" rx="2" fill="${c}"/></svg>`;
 }
-/* small picture of a layout: where the content and the logo sit */
-function layoutThumb(f, L, c, bg) {
-  const r = FMT[f].h / 1080,
+/* small picture of a page's layout: where the content and the logo sit (k: scale) */
+function layoutThumb(f, p, c, bg, k = 1) {
+  const L = layoutOf(p),
+    r = FMT[f].h / 1080,
     W = 24,
     H = Math.round(W * r),
-    p = Math.max(3, Math.round((H * FMT[f].pad) / FMT[f].h)),
-    cx = L.align === 'center';
-  const bars = [0, 1, 2].map((i) => {
-    const bw = i === 0 ? 14 : i === 1 ? 11 : 16,
-      x = cx ? (W - bw) / 2 : 3;
-    return [x, bw];
-  });
-  let y0 = L.anchor === 'bottom' ? H - p - 14 : p + (L.logo[0] === 't' && L.logo !== 'tr' ? 6 : 0);
-  let s = `<svg class="th" width="${W + 2}" height="${H + 2}" viewBox="-1 -1 ${W + 2} ${H + 2}" aria-hidden="true"><rect x="0" y="0" width="${W}" height="${H}" rx="2" fill="${bg}"/>`;
+    pad = Math.max(3, Math.round((H * FMT[f].pad) / FMT[f].h));
+  const bars = [14, 11, 16].map((bw) => [
+    L.align === 'center' ? (W - bw) / 2 : L.align === 'right' ? W - 3 - bw : 3,
+    bw,
+  ]);
+  const y0 = L.anchor === 'bottom' ? H - pad - 13 : L.anchor === 'middle' ? (H - 13) / 2 : pad;
+  let s = `<svg class="th" width="${(W + 2) * k}" height="${(H + 2) * k}" viewBox="-1 -1 ${W + 2} ${H + 2}" aria-hidden="true"><rect x="0" y="0" width="${W}" height="${H}" rx="2" fill="${bg}"/>`;
   if (L.anchor === 'split') {
-    s += `<rect x="3" y="${p}" width="16" height="3" rx="1" fill="${c}"/><rect x="3" y="${p + 5}" width="12" height="3" rx="1" fill="${c}"/><rect x="3" y="${H - p - 4}" width="14" height="3" rx="1" fill="${c}"/>`;
+    s += `<rect x="3" y="${pad}" width="16" height="3" rx="1" fill="${c}"/><rect x="3" y="${pad + 5}" width="12" height="3" rx="1" fill="${c}"/><rect x="3" y="${H - pad - 4}" width="14" height="3" rx="1" fill="${c}"/>`;
   } else
     bars.forEach(([x, bw], i) => {
       s += `<rect x="${x}" y="${y0 + i * 5}" width="${bw}" height="3" rx="1" fill="${c}"/>`;
     });
-  const lw = L.logo === 'tc' ? 5 : 7,
-    lx = L.logo[1] === 'l' ? 3 : L.logo[1] === 'r' ? W - 3 - lw : (W - lw) / 2,
-    ly = L.logo[0] === 't' ? Math.max(2, p - 3) : H - Math.max(2, p - 3) - 3;
-  return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="${clr('highlight')}"/></svg>`;
+  const lg = p.logo || {};
+  if (lg.show && +lg.size < 920) {
+    const pos = lg.pos || 'tl',
+      lw = +lg.size <= 80 ? 4 : 7,
+      lx = pos[1] === 'l' ? 3 : pos[1] === 'r' ? W - 3 - lw : (W - lw) / 2,
+      ly = pos[0] === 't' ? Math.max(2, pad - 3) : H - Math.max(2, pad - 3) - 2;
+    s += `<rect x="${lx}" y="${ly}" width="${lw}" height="2.5" rx="1" fill="${clr('highlight')}"/>`;
+  }
+  return s + '</svg>';
 }
 
 /* ================= top bar and the top of the panel =================

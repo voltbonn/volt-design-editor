@@ -18,11 +18,8 @@ const multiName = (n) => MULTI_META[MULTI_OF[n.icon]]?.name || 'Multicolour';
 const logoKey = (d) => (d.photo || d.bg === 'purple' || d.bg === 'red' ? 'white' : 'purple');
 const logoAllowed = (d) =>
   new Set(d.photo || d.bg === 'purple' ? ['white'] : d.bg === 'white' ? ['purple'] : ['white', 'purple']);
-/* the logo (or claim) the layout places: at full width its colour can be chosen, smaller logos follow the background */
-const pageLogoKey = (d) => {
-  const c = d.logo.color;
-  return +d.logo.size >= 920 && c && c !== 'auto' && logoAllowed(d).has(c) ? c : logoKey(d);
-};
+/* the logo of a page follows the background */
+const pageLogoKey = (d) => logoKey(d);
 function autoColor(n, d) {
   const b = bgKind(d),
     big = isBig(n);

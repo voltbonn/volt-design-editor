@@ -214,11 +214,10 @@ function buildPop(key) {
       const k = pIdx(nid),
         p = D.pages[k],
         f = fmtOf(D),
-        L = layoutsOf(f).find((l) => l.id === p.layout) || layoutsOf(f)[0],
         on = p.overflow !== false;
       return (
         `<h4>${pageName(k)}</h4>` +
-        opt('go:layout', layoutThumb(f, L, PAL.white, PAL.purple), 'Layout', { meta: L.name }) +
+        opt('go:layout', layoutThumb(f, p, PAL.white, PAL.purple), 'Layout', { meta: layoutName(p.layout) }) +
         opt('go:bg', `<span class="sw0" style="${swatchCss(p)}"></span>`, 'Background', {
           meta: p.photo ? 'Photo' : cname(p.bg),
         }) +
@@ -240,40 +239,28 @@ function buildPop(key) {
     case 'auto':
       return `<h4>Automatic page break</h4><p class="pnote">The page before is full, so the rest continues here with the same settings. Convert to a fixed page?</p><div class="pyn"><button class="mbtn plain" data-v="no">No</button><button class="mbtn" data-v="yes">Yes, convert</button></div>`;
     case 'layout': {
-      const f = fmtOf(D),
-        p = D.pages[pIdx(nid)],
-        L = layoutsOf(f).find((l) => l.id === p.layout) || layoutsOf(f)[0],
-        sizes = L.sizes || LOGO_SIZES.map((s) => s[0]),
-        lg = p.logo;
+      const k = pIdx(nid),
+        p = D.pages[k],
+        f = fmtOf(D),
+        lg = p.logo,
+        spots = logoSpots(p.layout);
+      /* a 3 × 3 grid: where the content sits; next to it a small live preview */
+      const cell = (a) =>
+        `<button class="acell${p.layout === a ? ' on' : ''}" data-v="l:${a}" aria-pressed="${p.layout === a}" title="${layoutName(a)}" aria-label="${layoutName(a)}"><i></i></button>`;
+      const spot = (a) =>
+        spots.includes(a)
+          ? `<button class="acell lspot${lg.pos === a ? ' on' : ''}" data-v="p:${a}" aria-pressed="${lg.pos === a}" title="${logoPosName(a)}" aria-label="${logoPosName(a)}"><i></i></button>`
+          : `<span class="acell off"></span>`;
       return (
-        `<h4>Layout</h4>` +
-        layoutsOf(f)
-          .map((l) =>
-            opt('l:' + l.id, layoutThumb(f, l, PAL.white, PAL.purple), l.name, { sub: l.sub, on: L.id === l.id }),
-          )
-          .join('') +
-        `<h4>Logo size</h4><div class="chips">${LOGO_SIZES.filter((s) => sizes.includes(s[0]))
-          .map(
-            ([v, l]) =>
-              `<button class="chip${+lg.size === v ? ' on' : ''}" data-v="s:${v}">${l}${v ? ` <small>${v}</small>` : ''}</button>`,
-          )
-          .join('')}</div>` +
-        (+lg.size >= 920
-          ? `<h4>Show</h4><div class="chips"><button class="chip${lg.kind !== 'claim' ? ' on' : ''}" data-v="k:logo">Volt logo</button><button class="chip${lg.kind === 'claim' ? ' on' : ''}" data-v="k:claim">Claim</button></div>`
-          : '') +
-        (+lg.size && !(+lg.size >= 920 && lg.kind === 'claim')
-          ? `<h4>Script</h4><div class="chips">${SCRIPTS.map((s) => `<button class="chip${lg.script === s ? ' on' : ''}" data-v="c:${s}" title="${SCRIPT_NAME[s]}" aria-label="${SCRIPT_NAME[s]}">${logoSvg(s, 'currentColor')}</button>`).join('')}</div>`
-          : '') +
-        (+lg.size >= 920
-          ? (() => {
-              const v = pv(D, pIdx(nid)),
-                ok = logoAllowed(v),
-                cur = pageLogoKey(v);
-              return `<h4>Colour</h4><div class="chips">${['white', 'purple'].map((c) => `<button class="chip${cur === c ? ' on' : ''}" data-v="o:${c}"${ok.has(c) ? '' : ' disabled title="Not enough contrast on this background"'}><i class="sw" style="background:${PAL[c]}"></i>${cname(c)}</button>`).join('')}</div>`;
-            })()
-          : '') +
-        (+lg.size >= 920 && lg.kind === 'claim'
-          ? `<h4>Claim language</h4><div class="chips langs">${LANGS.map((l) => `<button class="chip${lg.lang === l ? ' on' : ''}" data-v="g:${esc(l)}">${esc(LANG_NAME[l])}</button>`).join('')}</div>`
+        `<h4>Content</h4><div class="lay"><div class="agrid" role="group" aria-label="Where the content sits">${ALIGNS.map(cell).join('')}</div>` +
+        `<div class="lprev">${layoutThumb(f, p, PAL.white, PAL.purple, 2.4)}<span>${layoutName(p.layout)}</span></div></div>` +
+        `<div class="chips lsplit"><button class="chip${p.layout === 'split' ? ' on' : ''}" data-v="l:split">Top and bottom <small>the last block at the bottom</small></button></div>` +
+        `<hr><button class="opt otog" data-v="t:logo" role="switch" aria-checked="${!!lg.show}"><span class="grow">Volt logo<small>The full width logo and the claim are blocks of their own (Add block).</small></span><span class="sw-t${lg.show ? ' on' : ''}" aria-hidden="true"><i></i></span></button>` +
+        (lg.show
+          ? `<div class="lay lpos"><div><h4>Position</h4><div class="agrid sm" role="group" aria-label="Where the logo sits">${['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map((a) => (a[0] === 'm' ? '<span class="acell off"></span>' : spot(a))).join('')}</div></div>` +
+            `<div class="lopts"><h4>Size</h4><div class="chips">${LOGO_SIZES.map(([v, l]) => `<button class="chip${+lg.size === v ? ' on' : ''}" data-v="s:${v}">${l} <small>${v}</small></button>`).join('')}</div>` +
+            `<h4>Script</h4><div class="chips">${SCRIPTS.map((sc) => `<button class="chip${lg.script === sc ? ' on' : ''}" data-v="c:${sc}" title="${SCRIPT_NAME[sc]}" aria-label="${SCRIPT_NAME[sc]}">${logoSvg(sc, 'currentColor')}</button>`).join('')}</div></div></div>` +
+            `<p class="pnote">Tip: drag the logo in the preview to another corner.</p>`
           : '')
       );
     }
@@ -412,13 +399,11 @@ function pick(v) {
         val = rest.join(':');
       if (k === 'l') {
         p.layout = val;
-        p.logo.size = (layoutsOf(fmtOf(D)).find((l) => l.id === val) || {}).size || 0;
-      } else if (k === 's') p.logo.size = +val;
+        p.logo.pos = defaultLogoPos(val, fmtOf(D));
+      } else if (k === 't') p.logo.show = !p.logo.show;
+      else if (k === 'p') p.logo.pos = val;
+      else if (k === 's') p.logo.size = +val;
       else if (k === 'c') p.logo.script = val;
-      else if (k === 'k') p.logo.kind = val;
-      else if (k === 'g') p.logo.lang = val;
-      else if (k === 'o') p.logo.color = val;
-      if (+p.logo.size < 920) p.logo.kind = 'logo';
       break;
     }
     case 'bg': {
@@ -520,17 +505,9 @@ function blocksOfPage(k) {
   }
   return out;
 }
-/* the document gets another format: every page keeps its layout if the new format has it */
+/* the document gets another format: every page keeps its layout and logo */
 function setDocFormat(f) {
   D.fmt = f;
-  for (const p of D.pages) {
-    const old = p.layout,
-      L = layoutsOf(f).find((l) => l.id === old) || layoutsOf(f)[0];
-    if (L.id !== old || !(L.sizes || [0, 80, 200, 920]).includes(+p.logo.size)) {
-      p.layout = L.id;
-      p.logo.size = L.size;
-    }
-  }
 }
 /* a new, empty page after page k, with the settings of page k */
 function addPage(k) {

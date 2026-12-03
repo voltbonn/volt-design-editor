@@ -78,98 +78,25 @@ const DIN_SIZES = { A0: 841, A1: 594, A2: 420, A3: 297, A4: 210, A5: 148, A6: 10
 const DIN_HEIGHTS = { A0: 1189, A1: 841, A2: 594, A3: 420, A4: 297, A5: 210, A6: 148 };
 const PAGE_GAP = 80; /* space between DIN A pages in the preview, like a real document */
 
-/* fixed layouts per format. anchor: where the content sits. align: left or center.
-   logo: where the logo sits (t/b = top/bottom, l/c/r = left/center/right). size: default logo width */
-const POST_LAYOUTS = [
-  {
-    id: 'bl',
-    name: 'Bottom left',
-    sub: 'Content at the bottom, logo top left',
-    anchor: 'bottom',
-    align: 'left',
-    logo: 'tl',
-    size: 200,
-  },
-  {
-    id: 'tl',
-    name: 'Top left',
-    sub: 'Content at the top, logo bottom left',
-    anchor: 'top',
-    align: 'left',
-    logo: 'bl',
-    size: 200,
-  },
-  {
-    id: 'bc',
-    name: 'Bottom center',
-    sub: 'Centered content, tiny logo on top',
-    anchor: 'bottom',
-    align: 'center',
-    logo: 'tc',
-    size: 80,
-  },
-  {
-    id: 'pt',
-    name: 'Pure text',
-    sub: 'Text from the top, logo top right',
-    anchor: 'top',
-    align: 'left',
-    logo: 'tr',
-    size: 200,
-  },
-  {
-    id: 'split',
-    name: 'Top and bottom',
-    sub: 'The last block sits at the bottom',
-    anchor: 'split',
-    align: 'left',
-    logo: 'tr',
-    size: 0,
-  },
-];
-const LAYOUTS = {
-  post: POST_LAYOUTS,
-  dina: POST_LAYOUTS,
-  dinl: POST_LAYOUTS,
-  story: [
-    {
-      id: 'bl',
-      name: 'Bottom left',
-      sub: 'Content at the bottom',
-      anchor: 'bottom',
-      align: 'left',
-      logo: 'tl',
-      size: 0,
-    },
-    {
-      id: 'bc',
-      name: 'Bottom center',
-      sub: 'Centered content, logo on top',
-      anchor: 'bottom',
-      align: 'center',
-      logo: 'tc',
-      size: 200,
-    },
-    { id: 'tl', name: 'Top left', sub: 'Content at the top', anchor: 'top', align: 'left', logo: 'bl', size: 0 },
-  ],
-  reel: [
-    {
-      id: 'bl',
-      name: 'Bottom left',
-      sub: 'Tiny logo outside the grid',
-      anchor: 'bottom',
-      align: 'left',
-      logo: 'bl',
-      size: 80,
-      sizes: [0, 80],
-    },
-  ],
+/* where the content sits on a page: a 3 × 3 grid (t/m/b = top, middle, bottom; l/c/r = left, center,
+   right), or "Top and bottom" (split: the last block sits at the bottom). Left or right content is
+   aligned to that side, centred content is centred. Every format has every layout */
+const ALIGNS = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'];
+const LAYOUT_NAME = { t: 'Top', m: 'Middle', b: 'Bottom', l: 'left', c: 'center', r: 'right' };
+/* the layout and logo of a new page, per format. logo: width in px, 0 = no logo */
+const PAGE_DEFAULTS = {
+  post: { layout: 'bl', logo: 200 },
+  story: { layout: 'bl', logo: 0 },
+  reel: { layout: 'bl', logo: 80 },
+  dina: { layout: 'bl', logo: 200 },
+  dinl: { layout: 'bl', logo: 200 },
 };
+/* the logo of a page: Tiny or One column. It sits in a corner when the content is on the left or
+   right, and top or bottom in the middle when the content is centred. The full width logo and the
+   claim are blocks of their own (Add block) */
 const LOGO_SIZES = [
-  [0, 'None'],
   [80, 'Tiny'],
   [200, 'One column'],
-  [920, 'Full width'],
 ];
 /* scripts of the Volt logo (ISO 15924 codes) */
 const SCRIPTS = ['Latn', 'Grek', 'Cyrl'];

@@ -52,14 +52,14 @@ When a page is full, the rest continues on automatic pages with the same setting
         {
           "layout": "top-and-bottom",
           "background": { "color": "purple" },
-          "logo": { "show": "logo", "width": { "columns": 1, "of": 4 }, "script": "Latn", "color": "auto" },
+          "logo": { "show": "logo", "width": { "columns": 1, "of": 4 }, "position": "top-right", "script": "Latn" },
           "overflow": "continue",
           "blocks": [{ "id": "n1", "type": "text", "style": "title", "color": "auto", "text": "Lorem ipsum **dolor**" }]
         },
         {
           "layout": "bottom-left",
           "background": { "color": "white" },
-          "logo": { "show": "none" },
+          "logo": { "show": "none", "width": { "columns": 1, "of": 4 }, "position": "top-left", "script": "Latn" },
           "overflow": "cut",
           "blocks": [
             {
@@ -121,7 +121,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 
 **canvas**: `instagram-post` (1080 × 1440), `instagram-story` (1080 × 1920), `reel-cover`, `din-a`, `din-long`
 
-**layout**: `bottom-left`, `top-left`, `bottom-center`, `text-top`, `top-and-bottom`. Not every format has every layout (see `LAYOUTS` in `js/config.js`).
+**layout**: where the content sits, a 3 × 3 grid: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`, or `top-and-bottom` (the last block sits at the bottom). Every format has every layout. Older files may say `text-top`: that is `top-left` with the logo `top-right`.
 
 **colours**: `auto` or a colour token: `white`, `purple`, `purple-light`, `purple-dark`, and `blue`, `green`, `yellow`, `orange`, `red`, each also with `-light` and `-dark`. Icons with a multicolour version also take `multi`. If a colour isn't allowed on the page background, the editor uses `auto`.
 
@@ -133,7 +133,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 {
   "layout": "bottom-left",
   "background": { "color": "purple", "photo": "builtin:example-photo" },
-  "logo": { "show": "logo", "width": { "columns": 1, "of": 4 }, "script": "Latn", "color": "auto" },
+  "logo": { "show": "logo", "width": { "columns": 1, "of": 4 }, "position": "top-right", "script": "Latn" },
   "overflow": "continue",
   "blocks": []
 }
@@ -141,9 +141,11 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 
 - `background.color`: `purple`, `white`, `blue`, `green`, `yellow`, `orange`, `red`
 - `background.photo` (optional): an asset id, or `builtin:example-photo`
-- `logo.show`: `logo`, `claim` (the claim in the logo position, always full width) or `none`
-- `logo.width`: `{ "columns": 1, "of": 8 }` (tiny), `{ "columns": 1, "of": 4 }` (one column) or `"full"`
-- `logo.script` (for `logo`), `logo.lang` (for `claim`), `logo.color`: `auto`, `white` or `purple`
+- `logo.show`: `logo` or `none` (`width`, `position` and `script` are kept, so it comes back the same when switched on)
+- `logo.width`: `{ "columns": 1, "of": 8 }` (tiny, 80px) or `{ "columns": 1, "of": 4 }` (one column, 200px)
+- `logo.position`: `top-left`, `top-right`, `bottom-left`, `bottom-right` when the content is on the left or right; `top-center` or `bottom-center` when it is centred
+- `logo.script`: `Latn`, `Grek` or `Cyrl`
+- Older files may have a full width logo (`"width": "full"`) or `"show": "claim"`: the editor makes it a logo or claim block at the top or bottom of the page.
 - `overflow`: `continue` (a full page continues on automatic pages, the default) or `cut` (what doesn't fit is cut off)
 - `blocks`: the content of the page
 

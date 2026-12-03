@@ -17,7 +17,27 @@ const FILE_VERSION = 2; /* raise when the format changes in a way older editors 
 /* names in the file ↔ names inside the editor */
 const FILE_NAMES = {
   canvas: { post: 'instagram-post', story: 'instagram-story', reel: 'reel-cover', dina: 'din-a', dinl: 'din-long' },
-  layout: { bl: 'bottom-left', tl: 'top-left', bc: 'bottom-center', pt: 'text-top', split: 'top-and-bottom' },
+  layout: {
+    tl: 'top-left',
+    tc: 'top-center',
+    tr: 'top-right',
+    ml: 'middle-left',
+    mc: 'middle-center',
+    mr: 'middle-right',
+    bl: 'bottom-left',
+    bc: 'bottom-center',
+    br: 'bottom-right',
+    split: 'top-and-bottom',
+    pt: 'text-top' /* before December 2026: text from the top, logo top right (read only) */,
+  },
+  logoPos: {
+    tl: 'top-left',
+    tc: 'top-center',
+    tr: 'top-right',
+    bl: 'bottom-left',
+    bc: 'bottom-center',
+    br: 'bottom-right',
+  },
   textStyle: {
     title: 'title',
     h1: 'headline-1',
@@ -154,13 +174,13 @@ function docToFile(d, { zip = false } = {}) {
   };
   normalizeDoc(d);
   const page = (p, blocks) => {
-    const lg = p.logo,
-      size = +lg.size;
-    const logo = !size
-      ? { show: 'none' }
-      : size >= 920 && lg.kind === 'claim'
-        ? { show: 'claim', width: 'full', lang: lg.lang, color: lg.color || 'auto' }
-        : { show: 'logo', width: widthToFile(size), script: lg.script, color: lg.color || 'auto' };
+    const lg = p.logo;
+    const logo = {
+      show: lg.show ? 'logo' : 'none',
+      width: widthToFile(lg.size),
+      position: FILE_NAMES.logoPos[lg.pos] || 'top-left',
+      script: lg.script,
+    };
     const background = { color: p.bg };
     if (p.photo) background.photo = p.photoSrc ? asset(p.photoSrc, 'image') : BUILTIN_PHOTO;
     return {
@@ -365,7 +385,8 @@ async function fileToDoc(data, ctx = {}) {
     const lg = q.logo || {},
       bg = q.background || {};
     const show = lg.show || 'logo';
-    const size = show === 'none' ? 0 : show === 'claim' ? 920 : widthFromFile(lg.width, undefined);
+    const w = widthFromFile(lg.width, undefined),
+      size = show === 'claim' ? 920 : w;
     const photo = bg.photo ? (bg.photo === BUILTIN_PHOTO ? null : srcOf[bg.photo] || null) : null;
     const p = page0(fmt, {
       layout: fromFile('layout', q.layout, undefined),
@@ -374,7 +395,9 @@ async function fileToDoc(data, ctx = {}) {
       photoSrc: photo,
       overflow: q.overflow !== 'cut',
       logo: {
-        ...(size !== undefined ? { size } : {}),
+        ...(size !== undefined ? { size } : show === 'none' ? { size: 0 } : {}),
+        ...(show === 'none' ? { show: false } : {}),
+        ...(fromFile('logoPos', lg.position) ? { pos: fromFile('logoPos', lg.position) } : {}),
         kind: show === 'claim' ? 'claim' : 'logo',
         script: SCRIPTS.includes(lg.script) ? lg.script : 'Latn',
         lang: CLAIM[lg.lang] ? lg.lang : 'en',

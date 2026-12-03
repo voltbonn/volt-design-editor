@@ -8,8 +8,34 @@
   user-select: none;
   -webkit-user-select: none;
 }
-.view.panning {
+.view.panning,
+.view.dragging-logo {
   cursor: grabbing !important;
+}
+/* dragging the logo of a page: the places it may go, the nearest one highlighted */
+.ldrag {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.ldrag .lspot {
+  position: absolute;
+  border: 2px dashed rgb(var(--c-highlight-rgb) / 70%);
+  border-radius: 4px;
+  background: rgb(var(--c-highlight-rgb) / 10%);
+}
+.ldrag .lspot.near {
+  border-style: solid;
+  border-color: var(--highlight);
+  background: rgb(var(--c-highlight-rgb) / 25%);
+}
+.ldrag .lghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0.85;
+  filter: drop-shadow(0 4px 10px rgb(var(--c-purple-dark-rgb) / 40%));
 }
 .stage {
   position: absolute;

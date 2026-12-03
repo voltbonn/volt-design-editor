@@ -78,7 +78,7 @@ function measureCol(ctx, kids, W, gap, d, al, pad = 0) {
     draw(x, y) {
       let prev = null;
       for (const [it, cy] of place(y)) {
-        const ix = x + (al === 'center' ? (W - it.w) / 2 : 0);
+        const ix = x + (al === 'center' ? (W - it.w) / 2 : al === 'right' ? W - it.w : 0);
         it.draw(ix, cy);
         if (REC) {
           REC.box(ix, cy, it.w, it.h, recKind(it), it.id, it.name);
@@ -132,18 +132,16 @@ function rowRtl(n) {
   const f = (n.children || []).map(first).find(Boolean);
   return !!f && isRtlNode(f);
 }
-/* where the logo (or the claim instead of the logo) sits: fixed by the layout */
-function logoBox(d) {
-  const L = layoutOf(d),
-    F = FMT[d.fmt],
-    w = +d.logo.size;
-  if (!w) return null;
-  const claim = w >= 920 && d.logo.kind === 'claim',
-    art = claim ? claimArt(d.logo.lang) : logoArt(d.logo.script, w),
+/* where the logo of a page sits (pos: tl, tc, tr, bl, bc, br; another pos for the drag preview) */
+function logoBox(d, pos = d.logo.pos, force = false) {
+  const F = FMT[d.fmt],
+    w = Math.min(200, +d.logo.size || 200);
+  if (!force && (!d.logo.show || +d.logo.size >= 920)) return null;
+  const art = logoArt(d.logo.script, w),
     h = (w * art.h) / art.w;
-  const x = w >= 920 ? 80 : L.logo[1] === 'l' ? 80 : L.logo[1] === 'r' ? 1000 - w : (1080 - w) / 2;
+  const x = pos[1] === 'l' ? 80 : pos[1] === 'r' ? 1000 - w : (1080 - w) / 2;
   const bottom = d.fmt === 'reel' ? F.h - 125 : F.h - F.pad;
-  return { x, y: L.logo[0] === 't' ? F.pad : bottom - h, w, h, art, claim };
+  return { x, y: pos[0] === 't' ? F.pad : bottom - h, w, h, art };
 }
 /* place the content by the layout's anchor */
 function placeRoot(ctx, d) {
@@ -161,8 +159,14 @@ function placeRoot(ctx, d) {
     return { parts, h: a.h + 80 + b.h, low: true };
   }
   const c = measureCol(ctx, kids, 920, 80, d, al);
-  parts.push([c, L.anchor === 'bottom' ? Math.max(F.pad, H - F.pad - c.h) : F.pad]);
-  return { parts, h: c.h, low: L.anchor === 'bottom' };
+  const y =
+    L.anchor === 'bottom'
+      ? Math.max(F.pad, H - F.pad - c.h)
+      : L.anchor === 'middle'
+        ? Math.max(F.pad, (H - c.h) / 2)
+        : F.pad;
+  parts.push([c, y]);
+  return { parts, h: c.h, low: L.anchor !== 'top' };
 }
 /* Figma overlay gradient: Purple Dark over the content frame (content + padding to the edge) */
 const STOPS = [

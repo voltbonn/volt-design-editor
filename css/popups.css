@@ -469,3 +469,90 @@
   gap: 6px;
   padding: 0 4px 4px;
 }
+
+/* the layout of a page: a 3 × 3 grid for the content, a live preview next to it, the logo below */
+.lay {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 2px 8px 8px;
+}
+.agrid {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-auto-rows: 34px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--tint);
+  flex: none;
+}
+.agrid.sm {
+  grid-template-columns: repeat(3, 26px);
+  grid-auto-rows: 26px;
+}
+.acell {
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--c-white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.acell i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pl);
+}
+.acell:hover i {
+  background: var(--p);
+}
+.acell.on {
+  background: var(--p);
+}
+.acell.on i {
+  background: var(--c-white);
+}
+.acell.lspot i {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+.acell.lspot.on {
+  background: var(--highlight);
+}
+.acell.off {
+  background: none;
+  cursor: default;
+}
+.lprev {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.lsplit {
+  padding-top: 0;
+}
+.lsplit .chip {
+  flex: 0 1 auto;
+}
+.lpos {
+  align-items: flex-start;
+  padding-top: 0;
+}
+.lpos h4 {
+  margin: 6px 0 6px !important;
+}
+.lopts {
+  flex: 1;
+  min-width: 0;
+}
+.lopts .chips {
+  padding: 0 0 6px;
+}

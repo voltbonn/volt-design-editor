@@ -161,7 +161,7 @@ function measureText(ctx, n, W, d, align) {
         const lw = width(ctx, T.fam, T.size, l.segs);
         if (l.dir === 'rtl') {
           /* right to left: starts at the right edge, the runs go leftwards */
-          let cx = align === 'center' ? x + (W + lw) / 2 : x + W;
+          let cx = align === 'center' ? x + (W + lw) / 2 : align === 'right' ? x + W : x + W;
           ctx.direction = 'rtl';
           ctx.textAlign = 'left';
           for (const s of l.segs) {
@@ -176,6 +176,7 @@ function measureText(ctx, n, W, d, align) {
         }
         let cx = x;
         if (align === 'center') cx += (W - lw) / 2;
+        else if (align === 'right') cx += W - lw;
         for (const s of l.segs) {
           ctx.font = font(T.fam, T.size, s);
           ctx.fillText(s.t, cx, y + l.base);

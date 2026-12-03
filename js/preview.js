@@ -400,10 +400,12 @@ viewEl.addEventListener('gesturechange', (e) => {
   const r = viewEl.getBoundingClientRect();
   zoomTo(gz * e.scale, e.clientX - r.left, e.clientY - r.top);
 });
-/* drag to pan (mouse or one finger), two fingers to pinch, a click selects the layer */
+/* scroll (or a trackpad) moves, one finger moves on touch screens, two fingers pinch. Dragging with
+   the mouse moves nothing but the logo of a page; a click selects the layer */
 const PTR = new Map();
 let drag0 = null,
-  pinch = null;
+  pinch = null,
+  ldrag = null;
 viewEl.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.zbar')) return;
   PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -414,8 +416,84 @@ viewEl.addEventListener('pointerdown', (e) => {
     const [a, b] = [...PTR.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: VIEW.z };
     drag0 = null;
-  } else drag0 = { x: e.clientX, y: e.clientY, tx: VIEW.tx, ty: VIEW.ty, moved: false };
+    endLogoDrag(false);
+    return;
+  }
+  const r = viewEl.getBoundingClientRect(),
+    h = hitAt(e.clientX - r.left, e.clientY - r.top);
+  if (h && h.box && h.box[4] === 'logo') {
+    ldrag = { i: +h.id.slice(5), x: e.clientX, y: e.clientY, box: h.box, moved: false, h };
+    drag0 = null;
+    return;
+  }
+  drag0 = { x: e.clientX, y: e.clientY, tx: VIEW.tx, ty: VIEW.ty, moved: false, pan: e.pointerType !== 'mouse' };
 });
+/* dragging the logo: the places it may go are shown, it snaps to the nearest one when you let go */
+const ldragEl = document.createElement('div');
+ldragEl.className = 'ldrag';
+ldragEl.hidden = true;
+viewEl.append(ldragEl);
+function startLogoDrag() {
+  const i = ldrag.i,
+    v = pv(D, i),
+    [ox, oy] = worldLayout(D, LAST.pages.length).pos[i],
+    z = VIEW.z,
+    k = setOf(D, i);
+  ldrag.k = k;
+  ldrag.spots = logoSpots(D.pages[k].layout).map((pos) => {
+    const b = logoBox(v, pos, true);
+    return { pos, x: VIEW.tx + (ox + b.x) * z, y: VIEW.ty + (oy + b.y) * z, w: b.w * z, h: b.h * z };
+  });
+  const b = logoBox(v, v.logo.pos, true),
+    a = b.art;
+  ldrag.g = { x: VIEW.tx + (ox + b.x) * z, y: VIEW.ty + (oy + b.y) * z, w: b.w * z, h: b.h * z };
+  ldragEl.innerHTML =
+    ldrag.spots
+      .map(
+        (s) =>
+          `<div class="lspot" data-pos="${s.pos}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px"></div>`,
+      )
+      .join('') +
+    `<div class="lghost" style="width:${ldrag.g.w}px;height:${ldrag.g.h}px"><svg viewBox="0 0 ${a.w} ${a.h}" fill="${PAL[pageLogoKey(v)]}" width="100%" height="100%">${a.ds.map((d) => `<path d="${d}"/>`).join('')}</svg></div>`;
+  ldragEl.hidden = false;
+  viewEl.classList.add('dragging-logo');
+}
+function moveLogoDrag(e) {
+  const g = ldrag.g,
+    x = g.x + e.clientX - ldrag.x,
+    y = g.y + e.clientY - ldrag.y,
+    cx = x + g.w / 2,
+    cy = y + g.h / 2;
+  let best = null,
+    bd = 1e18;
+  for (const s of ldrag.spots) {
+    const d = Math.hypot(s.x + s.w / 2 - cx, s.y + s.h / 2 - cy);
+    if (d < bd) {
+      bd = d;
+      best = s;
+    }
+  }
+  ldrag.near = best && best.pos;
+  const gh = ldragEl.querySelector('.lghost');
+  gh.style.transform = `translate(${x}px,${y}px)`;
+  ldragEl.querySelectorAll('.lspot').forEach((el) => el.classList.toggle('near', el.dataset.pos === ldrag.near));
+}
+function endLogoDrag(drop) {
+  if (!ldrag) return;
+  const l = ldrag;
+  ldrag = null;
+  ldragEl.hidden = true;
+  ldragEl.innerHTML = '';
+  viewEl.classList.remove('dragging-logo');
+  if (drop && l.moved && l.near) {
+    const p = D.pages[l.k];
+    if (p.logo.pos !== l.near) {
+      p.logo.pos = l.near;
+      render();
+      noteChange();
+    }
+  } else if (drop && !l.moved) jumpTo(l.h);
+}
 viewEl.addEventListener('pointermove', (e) => {
   const r = viewEl.getBoundingClientRect();
   if (PTR.has(e.pointerId)) PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -424,14 +502,23 @@ viewEl.addEventListener('pointermove', (e) => {
     zoomTo((pinch.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
     return;
   }
+  if (ldrag && PTR.has(e.pointerId)) {
+    if (!ldrag.moved && Math.hypot(e.clientX - ldrag.x, e.clientY - ldrag.y) > 4) {
+      ldrag.moved = true;
+      hideHover();
+      startLogoDrag();
+    }
+    if (ldrag.moved) moveLogoDrag(e);
+    return;
+  }
   if (drag0 && PTR.has(e.pointerId)) {
     const dx = e.clientX - drag0.x,
       dy = e.clientY - drag0.y;
     if (!drag0.moved && Math.hypot(dx, dy) > 4) {
       drag0.moved = true;
-      viewEl.classList.add('panning');
+      if (drag0.pan) viewEl.classList.add('panning');
     }
-    if (drag0.moved) {
+    if (drag0.moved && drag0.pan) {
       VIEW.tx = drag0.tx + dx;
       VIEW.ty = drag0.ty + dy;
       clampView();
@@ -446,6 +533,10 @@ const endPtr = (e) => {
     was = drag0;
   PTR.delete(e.pointerId);
   if (PTR.size < 2) pinch = null;
+  if (ldrag) {
+    endLogoDrag(e.type === 'pointerup');
+    return;
+  }
   viewEl.classList.remove('panning');
   if (was && !was.moved && e.type === 'pointerup' && PTR.size === 0) {
     const h = hitAt(e.clientX - r.left, e.clientY - r.top);
@@ -492,7 +583,7 @@ function hoverAt(sx, sy) {
   const [x, y, w, hh] = h.box;
   hov.style.cssText = `display:block;left:${VIEW.tx + x * VIEW.z}px;top:${VIEW.ty + y * VIEW.z}px;width:${w * VIEW.z}px;height:${hh * VIEW.z}px`;
   hov.firstElementChild.textContent = h.name || '';
-  viewEl.style.cursor = 'pointer';
+  viewEl.style.cursor = h.box[4] === 'logo' ? 'grab' : 'pointer';
 }
 function hideHover() {
   hov.style.display = 'none';
