@@ -97,6 +97,21 @@ function renderBar() {
   if (b) b.innerHTML = `${fmtThumb(f, PAL.white)}<span class="lbl">${esc(FMT[f].name)}</span>${ms('expand_more')}`;
 }
 
+/* small pictures of the corner radius of an image: rounded (event), round (person), sharp corners (3:4) */
+function shapeIcon(style) {
+  const sh =
+    style === 'person'
+      ? '<circle cx="12" cy="12" r="9"/>'
+      : style === 'event'
+        ? '<rect x="3" y="3" width="18" height="18" rx="6"/>'
+        : '<rect x="5.25" y="3" width="13.5" height="18"/>';
+  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${sh}</svg>`;
+}
+/* the rotation of an icon: an arrow turned by it, and its name */
+const rotIcon = (deg) =>
+  `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(${deg} 12 12)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/></g></svg>`;
+const rotName = (deg) => (deg ? `Rotation ${deg > 0 ? '+' : '−'}${Math.abs(deg)}°` : 'No rotation');
+
 /* ================= layers ================= */
 function fields(n, inGrid = false) {
   switch (n.type) {
@@ -110,13 +125,19 @@ function fields(n, inGrid = false) {
       return (
         trig(`icon:${n.id}`, `<span class="ico">${iconThumb(n.icon)}</span>`, esc(iconOf(n.icon).label)) +
         (inGrid ? '' : trig(`iw:${n.id}`, '', `Width ${n.size}px`)) +
-        colorTrig(n)
+        colorTrig(n) +
+        trig(`rot:${n.id}`, `<span class="ico">${rotIcon(+n.rot || 0)}</span>`, rotName(+n.rot || 0))
       );
     case 'image':
       return (
-        trig(`style:${n.id}`, '', IMG_STYLE.find((s) => s[0] === n.style)[1]) +
+        trig(
+          `style:${n.id}`,
+          `<span class="ico">${shapeIcon(n.style)}</span>`,
+          `<small class="pre">Corner radius:</small> ${IMG_STYLE.find((s) => s[0] === n.style)[1]}`,
+          'wide',
+        ) +
         (inGrid ? '' : trig(`imgw:${n.id}`, '', `Width ${n.width}px`)) +
-        `<label class="pick"><span class="th" style="${n.src ? `background-image:url('${n.src}')` : ''}">${n.src ? '' : ms(n.style === 'person' ? 'person' : 'image')}</span>${n.src ? 'Change photo…' : 'Choose photo…'}<input class="vh" type="file" accept="image/*" data-file="${n.id}"></label>`
+        `<label class="pick"><span class="th ${esc(n.style)}" style="${n.src ? `background-image:url('${n.src}')` : ''}">${n.src ? '' : ms(n.style === 'person' ? 'person' : 'image')}</span>${n.src ? 'Change photo…' : 'Choose photo…'}<input class="vh" type="file" accept="image/*" data-file="${n.id}"></label>`
       );
     case 'divider':
       return (
@@ -155,7 +176,7 @@ function layer(n, parent = null) {
       n.dir === 'column'
         ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
         : '';
-    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}${gap}<span class="grow"></span>${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}<span class="grow"></span>${gap}${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
   }
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
 }

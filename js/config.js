@@ -182,18 +182,23 @@ const TS_ORDER = ['title', 'h1', 'sub', 'h2', 'h3', 'text', 'small'];
 const CAP = { inter: 2048 / 2816, ubuntu: 693 / 1000 };
 
 /* sizes you can pick: [px, label, description] */
+/* 120px only inside the bars of a bar chart (one column minus the 40px padding on both sides) */
 const ICON_W = [
   [30, '30px', 'Bullet points only'],
-  [120, '120px', 'Small, inside one column'],
+  [120, '120px', 'Inside a bar one column wide', 'bar'],
   [200, '200px', 'One column'],
   [440, '440px', 'Two columns'],
   [920, '920px', 'Full width'],
 ];
+/* the corner radius of an image (its style): [style, name, description] */
 const IMG_STYLE = [
   ['event', 'Event', '50px corners, fills the row height'],
-  ['person', 'Person', 'Round'],
-  ['normal', 'Normal', 'No corners, 3:4'],
+  ['person', 'Person', 'Fully round'],
+  ['normal', 'None', 'Sharp corners, 3:4'],
 ];
+/* rotations of an icon, in degrees: the 45° steps, and ±7° to tilt it a little. Only the drawing turns,
+   the icon takes the same room as before */
+const ICON_ROT = [0, 7, -7, 45, 90, 135, 180, -135, -90, -45];
 const IMG_W = [
   [200, '200px', 'One column'],
   [440, '440px', 'Two columns'],

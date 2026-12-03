@@ -195,6 +195,11 @@ class SvgCtx {
   scale(a, b) {
     this.m = mul(this.m, [a, 0, 0, b, 0, 0]);
   }
+  rotate(r) {
+    const c = Math.cos(r),
+      s = Math.sin(r);
+    this.m = mul(this.m, [c, s, -s, c, 0, 0]);
+  }
   setTransform(a = 1, b = 0, c = 0, d = 1, e = 0, f = 0) {
     this.m = [a, b, c, d, e, f];
   }

@@ -165,7 +165,8 @@ function drawIcon(ctx, n, x, y, w, d) {
   const h = (w * ic.h) / ic.w;
   if (ctx.isPdf) return ctx.maskImage(ic, x, y, w, h, color);
   const t = document.createElement('canvas'),
-    r = Math.min(4, ctx.getTransform?.().a || 1);
+    m = ctx.getTransform?.(),
+    r = Math.min(4, (m && Math.hypot(m.a, m.b)) || 1);
   t.width = Math.ceil(w * r);
   t.height = Math.ceil(h * r);
   const tc = t.getContext('2d');

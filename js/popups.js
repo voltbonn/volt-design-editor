@@ -321,12 +321,28 @@ function buildPop(key) {
           '',
         )}<label title="Upload SVG">${ms('upload')}<input class="vh" type="file" accept=".svg,image/svg+xml" data-svg="${n.id}" aria-label="Upload SVG icon"></label></div>`;
     }
-    case 'iw':
-      return ICON_W.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.size === v })).join('');
+    case 'iw': {
+      /* 120px only inside a bar chart (and for icons that already have it) */
+      const bar = inBar(n.id);
+      return ICON_W.filter(([v, , , only]) => !only || bar || +n.size === v)
+        .map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.size === v }))
+        .join('');
+    }
+    case 'rot':
+      return (
+        menuHead('Rotation') +
+        ICON_ROT.map((v) =>
+          opt(v, rotIcon(v), rotName(v), {
+            sub: v === 7 || v === -7 ? 'A little tilt' : '',
+            on: (+n.rot || 0) === v,
+          }),
+        ).join('')
+      );
     case 'style':
-      return IMG_STYLE.map(([v, l, s]) =>
-        opt(v, ms(v === 'person' ? 'person' : v === 'event' ? 'event' : 'image'), l, { sub: s, on: n.style === v }),
-      ).join('');
+      return (
+        menuHead('Corner radius') +
+        IMG_STYLE.map(([v, l, s]) => opt(v, shapeIcon(v), l, { sub: s, on: n.style === v })).join('')
+      );
     case 'imgw':
       return IMG_W.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.width === v })).join('');
     case 'dw':
@@ -486,6 +502,10 @@ function pick(v) {
       break;
     case 'iw':
       n.size = +v;
+      break;
+    case 'rot':
+      if (+v) n.rot = +v;
+      else delete n.rot;
       break;
     case 'style':
       n.style = v;

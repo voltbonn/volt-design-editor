@@ -17,6 +17,19 @@ function drawItem(it, ...a) {
     if (enter) SOLO_IN--;
   }
 }
+/* bar charts: a group with chart 'bar'. Its groups that are rows or columns are its bars */
+const isChart = (n) => !!n && n.type === 'section' && n.chart === 'bar';
+const isBarIn = (n, parent) => isChart(parent) && n.type === 'section' && (n.dir === 'row' || n.dir === 'column');
+/* is the block inside a bar of a bar chart */
+function inBar(nid) {
+  let r = find(nid);
+  while (r && r.parent) {
+    const up = find(r.parent.id);
+    if (up && isBarIn(r.parent, up.parent)) return true;
+    r = up;
+  }
+  return false;
+}
 const isFlex = (n) => n.type === 'text' || n.type === 'claim' || n.type === 'section';
 const KIND_NAME = { text: 'Text', icon: 'Icon', image: 'Image', divider: 'Divider', claim: 'Claim', logo: 'Volt logo' };
 const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid' };
@@ -33,9 +46,9 @@ function measure0(ctx, n, W, d, al, pad, oy) {
       return measureText(ctx, n, W, d, al);
     case 'icon': {
       const a = iconArt(n, d),
-        w = +n.size >= 920 ? W : Math.min(+n.size, W),
+        w = iconW(n, W),
         h = (w * a.h) / a.w;
-      return { w, h, draw: (x, y) => drawIcon(ctx, n, x, y, w, d) };
+      return { w, h, draw: (x, y) => turned(ctx, n.rot, x + w / 2, y + h / 2, () => drawIcon(ctx, n, x, y, w, d)) };
     }
     case 'image': {
       const w = +n.width >= 920 ? W : Math.min(+n.width, W),
@@ -73,6 +86,31 @@ function measure0(ctx, n, W, d, al, pad, oy) {
           : measureCol(ctx, n.children, W, +n.gap || 80, d, al, pad, oy);
   }
   return { w: 0, h: 0, draw() {} };
+}
+/* the width of an icon: its size, at most the room there is. In a bar of a bar chart an icon too big for it
+   takes the biggest size that fits (120px in a bar one column wide) */
+let IN_BAR = 0;
+function iconW(n, W) {
+  const s = +n.size;
+  if (s >= 920) return W;
+  if (IN_BAR && s > W) {
+    const fit = ICON_W.map(([v]) => v).filter((v) => v < 920 && v <= W);
+    if (fit.length) return Math.max(...fit);
+  }
+  return Math.min(s, W);
+}
+/* draws something turned around its middle (an icon's rotation: only the drawing turns, not its room) */
+function turned(ctx, deg, cx, cy, fn) {
+  if (!+deg) return fn();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((+deg * Math.PI) / 180);
+  ctx.translate(-cx, -cy);
+  try {
+    fn();
+  } finally {
+    ctx.restore();
+  }
 }
 const recKind = (it) => it.kind || (it.col || it.row ? 'group' : 'block');
 /* a grid group starts on the next row line of the page grid */

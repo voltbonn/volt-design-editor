@@ -421,3 +421,20 @@ body.sorting * {
 .blist {
   min-height: 12px;
 }
+
+/* the corner radius of an image: the button says what it is, the picture shows it */
+.fields .dd .pre {
+  font-size: inherit;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.pick .th.event {
+  border-radius: 12px;
+}
+.pick .th.normal {
+  border-radius: 0;
+  width: 32px;
+}
+.fields .dd.wide {
+  flex-basis: 100%;
+}

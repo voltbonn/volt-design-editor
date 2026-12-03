@@ -105,6 +105,7 @@ const KNOWN = [
   'gap',
   'children',
   'grid',
+  'rotation',
 ];
 const extras = (o, known) => {
   const x = {};
@@ -152,6 +153,7 @@ function docToFile(d, { zip = false } = {}) {
             : n.icon,
           width: widthToFile(n.size),
           color: n.color,
+          ...(+n.rot ? { rotation: +n.rot } : {}),
         });
         break;
       case 'image':
@@ -374,6 +376,7 @@ async function fileToDoc(data, ctx = {}) {
           icon: ICONS[icon] || CUSTOM[icon] ? icon : 'love',
           size: widthFromFile(b.width, 200),
           color: b.color || 'auto',
+          ...(+b.rotation && ICON_ROT.includes(+b.rotation) ? { rot: +b.rotation } : {}),
         });
       }
       case 'image':

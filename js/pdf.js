@@ -378,6 +378,11 @@ class PdfCtx {
   scale(a, b) {
     this.ops.push(`${f3(a)} 0 0 ${f3(b)} 0 0 cm`);
   }
+  rotate(r) {
+    const c = +Math.cos(r).toFixed(6),
+      s = +Math.sin(r).toFixed(6);
+    this.ops.push(`${c} ${s} ${-s} ${c} 0 0 cm`);
+  }
   setTransform() {}
   fillRect(x, y, w, h) {
     this.ops.push(`${this.fill(this.fillStyle)} ${f3(x)} ${f3(y)} ${f3(w)} ${f3(h)} re f`);
