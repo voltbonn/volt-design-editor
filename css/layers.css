@@ -389,10 +389,13 @@ textarea {
   border-radius: calc(var(--r-card) - 4px);
   white-space: nowrap;
 }
-.hmenu small {
-  font-weight: 400;
-  opacity: 0.75;
-  margin-left: 4px;
+.gbadge {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(var(--c-white-rgb) / 15%);
 }
 .bmenu {
   background: none;

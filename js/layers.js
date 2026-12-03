@@ -151,8 +151,11 @@ function layer(n, parent = null) {
       `<button class="${cls}" data-pop="node:${n.id}" aria-haspopup="true" aria-expanded="false" title="Type, duplicate, delete">${label}${ms('expand_more')}</button>`,
     pos = inGrid ? gridPos(n) : '';
   if (n.type === 'section') {
-    const gap = n.dir === 'column' ? ` <small>Gap ${n.gap}</small>` : '';
-    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}${gap}</span>`)}<span class="grow"></span>${pos}</div><div class="kids">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+    const gap =
+      n.dir === 'column'
+        ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
+        : '';
+    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}${gap}<span class="grow"></span>${pos}</div><div class="kids">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
   }
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
 }
@@ -210,11 +213,12 @@ function render() {
   try {
     LAST = paginate(D);
     fixColors();
+    /* drawn first: the layers list shows where the blocks of grid groups ended up */
+    TREE_SIG = sigOf(LAST);
+    draw();
     renderBar();
     renderTree();
     document.querySelectorAll('#tree textarea').forEach(grow);
-    TREE_SIG = sigOf(LAST);
-    draw();
   } finally {
     RENDERING = false;
   }

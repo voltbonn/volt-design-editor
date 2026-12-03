@@ -206,8 +206,8 @@ const DIV_W = [
 /* the types of a group, in the menu of its head */
 const GROUP_TYPES = [
   ['row', 'Row', 'Side by side'],
-  ['column', 'Column', 'Stacked, with a gap you choose'],
-  ['grid', 'Grid', 'Freely on the page grid: drag blocks in the preview'],
+  ['column', 'Column', 'Stacked'],
+  ['grid', 'Grid', 'Move everything freely on the page grid'],
 ];
 const GAPS = [
   [80, 'Gap 80', 'Between blocks'],

@@ -41,6 +41,7 @@ function fillPop() {
         : '';
   POP.el.innerHTML = back + buildPop(POP.key);
   POP.el.classList.toggle('xpop', /^(export|pexp|savefile)/.test(POP.key));
+  POP.el.classList.toggle('npop', POP.key.startsWith('node:'));
   placePop();
   POP.el.scrollTop = st;
 }
@@ -70,6 +71,17 @@ function placePop() {
   }
   el.style.top = Math.max(8, Math.min(top, innerHeight - Math.min(h, innerHeight - 16) - 8)) + 'px';
   el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + 'px';
+}
+/* small pictures of the group types: bars side by side, stacked, or a grid of squares */
+function groupIcon(t) {
+  const r = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`;
+  const shapes =
+    t === 'row'
+      ? r(3, 5, 5, 14) + r(9.5, 5, 5, 14) + r(16, 5, 5, 14)
+      : t === 'column'
+        ? r(4, 3, 16, 5) + r(4, 9.5, 16, 5) + r(4, 16, 16, 5)
+        : r(3, 3, 8, 8) + r(13, 3, 8, 8) + r(3, 13, 8, 8) + r(13, 13, 8, 8);
+  return `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${shapes}</svg>`;
 }
 const opt = (v, lead, label, { sub = '', meta = '', on = false } = {}) =>
   `<button class="opt${on ? ' on' : ''}" data-v="${esc(v)}" role="option" aria-selected="${on}">${lead ? `<span class="lead">${lead}</span>` : ''}<span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${ms('check').replace('class="ms"', 'class="ms chk"')}</button>`;
@@ -319,7 +331,7 @@ function buildPop(key) {
       return (
         (isSec
           ? `<h4>Type of group</h4>` +
-            GROUP_TYPES.map(([v, l, s]) => opt('dir:' + v, '', l, { sub: s, on: n.dir === v })).join('') +
+            GROUP_TYPES.map(([v, l, s]) => opt('dir:' + v, groupIcon(v), l, { sub: s, on: n.dir === v })).join('') +
             (n.dir === 'column'
               ? `<h4>Gap</h4>` + GAPS.map(([v, l, s]) => opt('gap:' + v, '', l, { sub: s, on: +n.gap === v })).join('')
               : '') +

@@ -556,3 +556,19 @@
 .lopts .chips {
   padding: 0 0 6px;
 }
+
+/* the menu of a group or block: titles and icons in purple, titles bold, deleting in red */
+.npop .opt,
+.npop .opt .lead {
+  color: var(--p);
+}
+.npop .opt .grow {
+  font-weight: 700;
+}
+.npop .opt .grow small {
+  font-weight: 400;
+}
+.npop .opt.danger,
+.npop .opt.danger .lead {
+  color: var(--danger);
+}
