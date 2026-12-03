@@ -285,7 +285,7 @@ function setView(v) {
   document.getElementById('editor').hidden = v !== 'editor';
   if (v === 'home') document.title = APP.name;
   /* the browser bar (phones) and the title bar (installed app) take the colour behind them */
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'editor' ? '#f3f0f6' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'editor' ? '#ede8f2' : '#ffffff');
 }
 function route() {
   const m = /^#\/design\/([\w-]+)/.exec(location.hash);

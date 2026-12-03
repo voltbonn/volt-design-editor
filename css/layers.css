@@ -52,7 +52,7 @@
 }
 .pgbtn:hover,
 .pgbtn[aria-expanded='true'] {
-  background: #f3f0f6;
+  background: #ede8f2;
 }
 .pline {
   flex: 1;
@@ -126,7 +126,7 @@
 }
 .pact:hover,
 .pact[aria-expanded='true'] {
-  background: #f3f0f6;
+  background: #ede8f2;
 }
 .empty.pe {
   color: #fff;

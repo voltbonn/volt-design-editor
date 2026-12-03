@@ -3,7 +3,7 @@
   position: relative;
   overflow: hidden;
   min-height: 0;
-  background: #f3f0f6;
+  background: #ede8f2;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -33,7 +33,7 @@
   position: absolute;
   display: none;
   pointer-events: none;
-  outline: 2px solid #ff2bd6;
+  outline: 2px solid #ff1a88;
   box-shadow: 0 0 0 3px #ffffffaa;
   border-radius: 2px;
   z-index: 3;
@@ -43,7 +43,7 @@
   left: -2px;
   bottom: 100%;
   margin-bottom: 4px;
-  background: #ff2bd6;
+  background: #ff1a88;
   color: #fff;
   font: 700 12px Ubuntu;
   padding: 2px 7px;

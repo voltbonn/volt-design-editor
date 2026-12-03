@@ -79,7 +79,7 @@ function layoutThumb(f, L, c, bg) {
   const lw = L.logo === 'tc' ? 5 : 7,
     lx = L.logo[1] === 'l' ? 3 : L.logo[1] === 'r' ? W - 3 - lw : (W - lw) / 2,
     ly = L.logo[0] === 't' ? Math.max(2, p - 3) : H - Math.max(2, p - 3) - 3;
-  return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="#FF2BD6"/></svg>`;
+  return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="#FF1A88"/></svg>`;
 }
 
 /* ================= top bar and the top of the panel =================

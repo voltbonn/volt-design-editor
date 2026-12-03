@@ -64,7 +64,7 @@ function draw() {
     if (!first && !RENDERING) refreshTree();
   }
 }
-function pill(ctx, x, y, t, bg = '#FF2BD6') {
+function pill(ctx, x, y, t, bg = '#FF1A88') {
   ctx.font = '700 24px Ubuntu';
   const w = ctx.measureText(t).width + 16;
   ctx.fillStyle = bg;
@@ -132,12 +132,12 @@ function drawGuides(rec, P) {
   for (const [x, y, w, h, k] of rec.boxes) {
     g.lineWidth = k === 'group' ? 2 : 3;
     g.setLineDash(k === 'group' ? [10, 8] : []);
-    g.strokeStyle = k === 'logo' ? '#00B8FF' : '#FF2BD6';
+    g.strokeStyle = k === 'logo' ? '#00B8FF' : '#FF1A88';
     g.strokeRect(x, y, w, h);
   }
   g.setLineDash([]);
   for (const [x, y, w, h, dir] of rec.gaps) {
-    g.fillStyle = 'rgba(255,43,214,.18)';
+    g.fillStyle = 'rgba(255,26,136,.18)';
     g.fillRect(x, y, w, h);
     pill(
       g,
