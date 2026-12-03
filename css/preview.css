@@ -252,3 +252,53 @@
   border: calc(var(--u) * 3) dashed var(--c-neon-green);
   background: rgb(var(--c-neon-green-rgb) / 10%);
 }
+/* the selected block: its outline, and handles on the sides it can be resized by */
+.sel {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  outline: 2px solid var(--c-highlight);
+  box-shadow: 0 0 0 3px rgb(var(--c-white-rgb) / 67%);
+  border-radius: 2px;
+  z-index: 3;
+}
+.sel i {
+  position: absolute;
+  display: none;
+  background: var(--c-white);
+  border: 2px solid var(--c-highlight);
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgb(var(--c-purple-dark-rgb) / 30%);
+}
+.sel .hl,
+.sel .hr {
+  top: 50%;
+  width: 10px;
+  height: 28px;
+  margin-top: -14px;
+}
+.sel .hl {
+  left: -6px;
+}
+.sel .hr {
+  right: -6px;
+}
+.sel .ht,
+.sel .hb {
+  left: 50%;
+  width: 28px;
+  height: 10px;
+  margin-left: -14px;
+}
+.sel .ht {
+  top: -6px;
+}
+.sel .hb {
+  bottom: -6px;
+}
+.sel[data-edges*='l'] .hl,
+.sel[data-edges*='r'] .hr,
+.sel[data-edges*='t'] .ht,
+.sel[data-edges*='b'] .hb {
+  display: block;
+}

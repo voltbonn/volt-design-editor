@@ -9,6 +9,40 @@ const viewEl = document.getElementById('view'),
 const VIEW = { z: 0.5, tx: 0, ty: 0, res: 1, W: 1080, H: 1440, ready: false };
 let TREE_SIG = '';
 const sigOf = (P) => P.pages.map((p) => p.blocks.map((b) => b.id).join(',')).join('|');
+/* ---- the selected block (clicked or tapped): its outline stays, so you see what you picked also without a mouse.
+   Small handles on its sides show where it can be resized (blocks of grid and free groups) ---- */
+let SEL = null;
+const selEl = document.createElement('div');
+selEl.className = 'sel';
+selEl.innerHTML = '<i class="hl"></i><i class="hr"></i><i class="ht"></i><i class="hb"></i>';
+hov.after(selEl);
+/* the sides a block can be resized by: l, r, t, b */
+function edgesOf(id) {
+  const rec = VIEW.rec;
+  if (!rec) return '';
+  if (rec.gkids.some((k) => k.id === id)) return 'lrtb';
+  const f = (rec.fkids || []).find((k) => k.id === id);
+  if (f) return f.type === 'image' || f.type === 'icon' || f.type === 'chart' ? 'lrtb' : 'lr';
+  return '';
+}
+function select(id) {
+  SEL = id && !String(id).startsWith('page:') ? id : null;
+  placeSel();
+}
+function placeSel() {
+  const b = SEL && VIEW.rec && !(typeof RD !== 'undefined' && RD) && VIEW.rec.boxes.find((q) => q[5] === SEL);
+  if (!b) {
+    selEl.style.display = 'none';
+    return;
+  }
+  const [x, y, w, h] = b;
+  selEl.style.cssText = `display:block;left:${VIEW.tx + x * VIEW.z}px;top:${VIEW.ty + y * VIEW.z}px;width:${w * VIEW.z}px;height:${h * VIEW.z}px`;
+  selEl.dataset.edges = edgesOf(SEL);
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && SEL && !POP && !(typeof RD !== 'undefined' && RD)) select(null);
+});
+
 function newRec() {
   return {
     boxes: [],
@@ -85,6 +119,7 @@ function draw() {
   const rec = newRec();
   const over = renderWorld(cx, D, P, res, PAGE_GAP, rec);
   VIEW.rec = rec;
+  placeSel();
   /* a page that may overflow only gets too full with one very tall block; a page that may not
      overflow cuts off what doesn't fit (on purpose, so no warning) */
   const bad = over.map((o, i) => [o, i]).filter(([o, i]) => o > 0.5 && D.pages[P.pages[i].set].overflow !== false);
@@ -239,6 +274,7 @@ function clampView() {
 let resTimer = 0;
 function applyView() {
   stage.style.transform = `translate(${VIEW.tx}px,${VIEW.ty}px) scale(${VIEW.z})`;
+  placeSel();
   if (typeof POP !== 'undefined' && POP) placePop();
   rememberView();
   updateZoomUI();
@@ -466,17 +502,20 @@ viewEl.addEventListener('pointerdown', (e) => {
     return;
   }
   const r = viewEl.getBoundingClientRect(),
-    h = hitAt(e.clientX - r.left, e.clientY - r.top);
-  if (h && h.box && h.box[4] === 'logo') {
+    h = hitAt(e.clientX - r.left, e.clientY - r.top),
+    touch = e.pointerType !== 'mouse',
+    /* with a finger, only the selected block moves (tap it first); everything else pans the view */
+    may = (id) => !touch || (id && id === SEL);
+  if (h && h.box && h.box[4] === 'logo' && may(h.id)) {
     ldrag = { i: +h.id.slice(5), x: e.clientX, y: e.clientY, box: h.box, moved: false, h };
     drag0 = null;
     return;
   }
-  const gk = gridKidAt(e.clientX - r.left, e.clientY - r.top),
+  const gk = gridKidAt(e.clientX - r.left, e.clientY - r.top, touch),
     hid = h && h.box ? h.id : null,
-    canMove = reorderable(hid);
+    canMove = reorderable(hid) && may(hid);
   /* a block in a grid group (or the edge of one): move or resize it on the grid */
-  if (gk && (gk.edge !== 'move' || !canMove || hid === gk.k.id)) {
+  if (gk && may(gk.k.id) && (gk.edge !== 'move' || !canMove || hid === gk.k.id)) {
     gdrag = { ...gk, x0: e.clientX, y0: e.clientY, moved: false, h };
     drag0 = null;
     return;
@@ -495,11 +534,11 @@ function gridBoxOf(k) {
   return [k.gx + k.x * COL_STEP(k), k.gy + k.y * ROW_STEP, spanW({ col: k.col }, k.w), spanH(k.R)];
 }
 /* the block of a grid group under the pointer (the smallest), and which edge it is near */
-function gridKidAt(sx, sy) {
+function gridKidAt(sx, sy, touch = false) {
   if (!VIEW.rec || !VIEW.rec.gkids) return null;
   const x = (sx - VIEW.tx) / VIEW.z,
     y = (sy - VIEW.ty) / VIEW.z,
-    t = Math.min(14 / VIEW.z, 30);
+    t = touch ? Math.min(28 / VIEW.z, 60) : Math.min(14 / VIEW.z, 30);
   let best = null,
     ba = 1e18;
   for (const k of VIEW.rec.gkids) {
@@ -833,6 +872,7 @@ const endPtr = (e) => {
   if (was && !was.moved && e.type === 'pointerup' && PTR.size === 0) {
     const h = hitAt(e.clientX - r.left, e.clientY - r.top);
     if (h) jumpTo(h);
+    else select(null);
   }
   drag0 = null;
 };
@@ -885,6 +925,7 @@ function hideHover() {
   hov.style.display = 'none';
 }
 function jumpTo(h) {
+  select(h.id);
   let el;
   if (h.id.startsWith('page:')) {
     /* the head of the page in the layers panel (or its automatic page break) */

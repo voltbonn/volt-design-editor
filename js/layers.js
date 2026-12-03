@@ -112,9 +112,32 @@ function shapeIcon(style) {
         : '<rect x="5.25" y="3" width="13.5" height="18"/>';
   return `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${sh}</svg>`;
 }
-/* the rotation of an icon: an arrow turned by it, and its name */
-const rotIcon = (deg) =>
-  `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="rotate(${deg} 12 12)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/></g></svg>`;
+/* the rotation of an icon: a circle with an arrow along its edge, from the top (0°) round to the angle
+   (clockwise for plus, anticlockwise for minus), and its name */
+function rotIcon(deg) {
+  const c = 12,
+    R = 8,
+    rad = (a) => (a * Math.PI) / 180,
+    pt = (a, r = R) => [c + r * Math.sin(rad(a)), c - r * Math.cos(rad(a))],
+    f = (v) => +v.toFixed(2),
+    P = (p) => `${f(p[0])} ${f(p[1])}`;
+  let s = `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".35"/><circle cx="${c}" cy="${c - R}" r="1.9" fill="currentColor"/>`;
+  if (deg) {
+    /* the arrowhead sits on the circle: its tip on the angle, its back 30° before it; the arc runs up to it */
+    const dir = Math.sign(deg),
+      head = Math.min(30, Math.abs(deg) + 18),
+      tip = pt(deg),
+      bk = pt(deg - dir * head),
+      end = deg - dir * head * 0.6,
+      large = Math.abs(end) > 180 ? 1 : 0,
+      L = Math.hypot(tip[0] - bk[0], tip[1] - bk[1]),
+      n = [((tip[1] - bk[1]) / L) * 3.2, (-(tip[0] - bk[0]) / L) * 3.2];
+    if (dir * end > 1)
+      s += `<path d="M${P(pt(0))}A${R} ${R} 0 ${large} ${dir > 0 ? 1 : 0} ${P(pt(end))}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += `<path d="M${P(tip)}L${P([bk[0] + n[0], bk[1] + n[1]])}L${P([bk[0] - n[0], bk[1] - n[1]])}Z" fill="currentColor" stroke="currentColor" stroke-width=".6" stroke-linejoin="round"/>`;
+  }
+  return `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">${s}</svg>`;
+}
 const rotName = (deg) => (deg ? `Rotation ${deg > 0 ? '+' : '−'}${Math.abs(deg)}°` : 'No rotation');
 
 /* Shrink to fit / Grow to fit of a text, shown next to its size */
