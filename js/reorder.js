@@ -61,11 +61,38 @@ function pictureOf(id) {
   rlayer.append(el);
   return el;
 }
+/* the picture sits where it was first drawn; every later place is a transform (no new layout, cheap in Safari) */
 function place(el, b) {
-  el.style.left = b[0] + 'px';
-  el.style.top = b[1] + 'px';
-  el.style.width = b[2] + 'px';
-  el.style.height = b[3] + 'px';
+  if (el._b == null) {
+    el._b = [b[0], b[1]];
+    el.style.left = b[0] + 'px';
+    el.style.top = b[1] + 'px';
+    el.style.width = b[2] + 'px';
+    el.style.height = b[3] + 'px';
+  }
+  moveTo(el, b[0], b[1]);
+}
+const moveTo = (el, x, y) => (el.style.transform = `translate3d(${x - el._b[0]}px,${y - el._b[1]}px,0)`);
+/* the shadow where the dragged block lands if you let go: its picture, faded, with a dashed outline */
+function showSlot() {
+  const b = boxOf(RD.id);
+  if (!b) return;
+  if (!RD.slot) {
+    const me = RD.items.get(RD.id),
+      src = me.querySelector('canvas'),
+      c = src.cloneNode();
+    c.getContext('2d').drawImage(src, 0, 0);
+    RD.slot = document.createElement('div');
+    RD.slot.className = 'ritem rslot';
+    RD.slot.append(c);
+    rlayer.prepend(RD.slot);
+  }
+  if (RD.slot._b && (b[2] !== RD.slotW || b[3] !== RD.slotH)) {
+    RD.slot._b = null; /* a new size (e.g. in a row): placed anew */
+  }
+  RD.slotW = b[2];
+  RD.slotH = b[3];
+  place(RD.slot, b);
 }
 /* floats the blocks of the current group (all but the dragged one, which floats already) */
 function liftGroup() {
@@ -101,6 +128,7 @@ function beginReorder(r, e) {
   RD.items.set(r.id, pictureOf(r.id));
   RD.items.get(r.id).classList.add('lifted');
   liftGroup();
+  showSlot();
   viewEl.classList.add('reordering');
   return true;
 }
@@ -192,17 +220,28 @@ function switchTo(tc, wx, wy) {
   RD.cont = containerOf(RD.id);
   RD.sibs = siblingsOf(RD.cont);
   liftGroup();
+  showSlot();
 }
+/* the dragged picture follows the pointer at once; the others only change places once the pointer has
+   rested for a moment (or every 350ms while it keeps moving), so the layout doesn't jump around */
 function moveReorder(e) {
   RD.last = e;
-  const [wx, wy] = worldAt(e),
-    me = RD.items.get(RD.id),
+  const [wx, wy] = worldAt(e);
+  moveTo(RD.items.get(RD.id), wx - RD.grab[0], wy - RD.grab[1]);
+  autoScroll(e);
+  clearTimeout(RD.timer);
+  RD.timer = setTimeout(settle, 140);
+  if (!RD.since) RD.since = performance.now();
+  else if (performance.now() - RD.since > 350) settle();
+}
+function settle() {
+  if (!RD) return;
+  clearTimeout(RD.timer);
+  RD.since = 0;
+  const [wx, wy] = worldAt(RD.last),
     x = wx - RD.grab[0],
     y = wy - RD.grab[1];
-  me.style.left = x + 'px';
-  me.style.top = y + 'px';
-  autoScroll(e);
-  /* another group or page, clearly: leave the current one by 40px, or be 30px inside a group within it */
+  /* another group or page, clearly: leave the current one by 80px, or be 50px inside a group within it */
   const tc = containerAt(wx, wy);
   if (tc && !sameCont(tc, RD.cont)) {
     const cb = contBox(RD.cont),
@@ -210,7 +249,7 @@ function moveReorder(e) {
         RD.cont.kind === 'page'
           ? tc.kind === 'sec' && LAST.pageOf[topOf(tc.id)?.id] === RD.cont.i
           : contains(find(RD.cont.id).node, tc.id);
-    if ((within && inside(wx, wy, tc.box, 30)) || (!within && cb && !inside(wx, wy, cb, -40))) {
+    if ((within && inside(wx, wy, tc.box, 50)) || (!within && cb && !inside(wx, wy, cb, -80))) {
       switchTo(tc, wx, wy);
       return;
     }
@@ -228,6 +267,7 @@ function moveReorder(e) {
       nb = boxOf(id);
     if (el && nb) place(el, nb);
   }
+  showSlot();
 }
 /* near the edges of the window the preview moves, so you reach the rest of the pages */
 function autoScroll(e) {
@@ -258,6 +298,7 @@ function endReorder(drop) {
   if (!RD) return;
   const r = RD;
   RD = null;
+  clearTimeout(r.timer);
   if (r.raf) cancelAnimationFrame(r.raf);
   viewEl.classList.remove('reordering');
   const changed = JSON.stringify(D.root) !== r.start;
@@ -272,6 +313,7 @@ function endReorder(drop) {
   /* the dragged block glides into its place, then the real drawing takes over */
   const me = r.items.get(r.id),
     slot = boxOf(r.id);
+  r.slot?.remove();
   if (me && slot) {
     me.classList.remove('lifted');
     me.classList.add('landing');

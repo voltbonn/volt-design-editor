@@ -204,21 +204,30 @@
 }
 .ritem {
   position: absolute;
-  transition:
-    left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    top 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ritem canvas {
   position: absolute;
   display: block;
 }
+/* the block in your hand: no shadow filter (slow in Safari), slightly see-through */
 .ritem.lifted {
   transition: none;
-  z-index: 2;
-  filter: drop-shadow(0 10px 24px rgb(var(--c-purple-dark-rgb) / 55%));
+  z-index: 3;
+  opacity: 0.9;
 }
 .ritem.landing {
-  z-index: 2;
+  z-index: 3;
+}
+/* where it lands: faded, with a dashed outline (like in the layers panel) */
+.rslot {
+  outline: 5px dashed var(--c-highlight);
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+.rslot canvas {
+  opacity: 0.35;
 }
 .view.reordering,
 .view.reordering * {
