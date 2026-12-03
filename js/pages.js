@@ -113,12 +113,14 @@ function renderPage(ctx, d, i, blocks) {
     F = FMT[v.fmt],
     H = F.h,
     avail = H - 2 * F.pad;
+  /* the print PDF has a bleed: the background and the photo run into it */
+  const b = ctx.bleed || 0;
   ctx.fillStyle = PAL[v.bg];
-  ctx.fillRect(0, 0, 1080, H);
+  ctx.fillRect(-b, -b, 1080 + 2 * b, H + 2 * b);
   const R = placeRoot(ctx, v);
   if (v.photo) {
     const im = img(v.photoSrc) || img(PATHS.examplePhoto);
-    if (im) cover(ctx, im, 0, 0, 1080, H);
+    if (im) cover(ctx, im, -b, -b, 1080 + 2 * b, H + 2 * b);
     if (blocks.length) {
       const top = R.parts[R.low && R.parts.length > 1 ? 1 : 0][1],
         last = R.parts[R.parts.length - 1],

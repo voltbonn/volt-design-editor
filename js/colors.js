@@ -86,8 +86,8 @@ function allowed(n, d) {
 const colorKey = (n, d) => (n.color === 'auto' || !allowed(n, d).has(n.color) ? autoColor(n, d) : n.color);
 const colorOf = (n, d) => PAL[colorKey(n, d)] || PAL.white;
 const MULTI_CSS = {
-  multi: 'linear-gradient(135deg,#fff 0 40%,#9F83B9 40% 70%,#502379 70%)',
-  rainbow: 'linear-gradient(#E63E12 0 17%,#FF8000 0 34%,#FDC220 0 50%,#1BBE6F 0 67%,#82D0F4 0 84%,#29123D 0)',
+  multi: `linear-gradient(135deg,${PAL.white} 0 40%,${PAL['purple-light']} 40% 70%,${PAL.purple} 70%)`,
+  rainbow: `linear-gradient(${PAL.red} 0 17%,${PAL.orange} 0 34%,${PAL.yellow} 0 50%,${PAL.green} 0 67%,${PAL.blue} 0 84%,${PAL['purple-dark']} 0)`,
 };
 const swatchOf = (n, d) => {
   const k = colorKey(n, d);

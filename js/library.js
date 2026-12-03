@@ -76,7 +76,8 @@ const CUR = {
 let VIEW_NAME = 'boot'; /* boot, home or editor */
 
 /* everything that ends up in the save file */
-const docSig = (d = D) => JSON.stringify([d.fmt, d.pages, d.root, d.meta?.name, FMT[fmtOf(d)]?.print ? UI.din : 0]);
+const docSig = (d = D) =>
+  JSON.stringify([d.fmt, d.pages, d.root, d.meta?.name, FMT[fmtOf(d)]?.print ? UI.din : 0, UI.bleed]);
 const designName = (d = D) => d.meta?.name || SAVE_FILE.untitled;
 const isDirty = () => !!CUR.id && (!!CUR.error || docSig() !== CUR.savedSig);
 
@@ -285,7 +286,9 @@ function setView(v) {
   document.getElementById('editor').hidden = v !== 'editor';
   if (v === 'home') document.title = APP.name;
   /* the browser bar (phones) and the title bar (installed app) take the colour behind them */
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v === 'editor' ? '#ede8f2' : '#ffffff');
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', v === 'editor' ? clr('viewport') : clr('white'));
 }
 function route() {
   const m = /^#\/design\/([\w-]+)/.exec(location.hash);

@@ -176,7 +176,7 @@ function overlay(ctx, y0, y1, low) {
   if (H <= 0) return;
   if (ctx.isPdf) return ctx.bands(y0, y1, low, STOPS);
   const g = low ? ctx.createLinearGradient(0, y0, 0, y1) : ctx.createLinearGradient(0, y1, 0, y0);
-  STOPS.forEach(([o, a]) => g.addColorStop(o, `rgba(41,18,61,${a})`));
+  STOPS.forEach(([o, a]) => g.addColorStop(o, clrA('purple-dark', a)));
   ctx.fillStyle = g;
   ctx.fillRect(0, y0, 1080, y1 - y0);
 }

@@ -183,6 +183,7 @@ function docToFile(d, { zip = false } = {}) {
     ...d.docExtra,
     canvas: FILE_NAMES.canvas[fmtOf(d)],
     ...(FMT[fmtOf(d)]?.print ? { paper: UI.din } : {}),
+    ...(UI.bleed !== PRINT.bleed ? { bleed: UI.bleed } : {}),
     ...(d.view ? { view: { ...d.view } } : {}),
     pages: segs.map((blocks, k) => page(d.pages[k], blocks)),
   };
@@ -295,6 +296,7 @@ async function fileToDoc(data, ctx = {}) {
   const pagesIn = v2 ? docIn.pages || [] : data.pages || [];
   const fmt = fromFile('canvas', docIn.canvas || pagesIn[0]?.canvas, 'post');
   if (DIN_SIZES[docIn.paper]) UI.din = docIn.paper;
+  UI.bleed = typeof docIn.bleed === 'number' && docIn.bleed >= 0 ? Math.min(PRINT.maxBleed, docIn.bleed) : PRINT.bleed;
   const used = new Set();
   const nodeId = (want) => {
     const ok = typeof want === 'string' && want && !used.has(want);
@@ -408,7 +410,7 @@ async function fileToDoc(data, ctx = {}) {
       'blocks',
       'assets',
     ]),
-    docExtra: v2 ? extras(docIn, ['canvas', 'paper', 'view', 'pages']) : undefined,
+    docExtra: v2 ? extras(docIn, ['canvas', 'paper', 'bleed', 'view', 'pages']) : undefined,
   };
   if (v2 && data.documents.length > 1) {
     d.moreDocs = data.documents.slice(1);

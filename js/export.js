@@ -1,4 +1,4 @@
-/* ================= export: PNG, JPG (1x, 2x, 3x), ZIP, PDF and SVG (vector), save file ================= */
+/* ================= export: PNG, JPG (1x, 2x, 3x), ZIP, PDF and SVG (vector), print PDF (PDF/X-4), save file ================= */
 let dl = null;
 try {
   window.claude
@@ -94,6 +94,11 @@ async function doExport(kind) {
       return save(await zip(files), `${base}-pages-svg.zip`);
     }
     if (k === 'savefile') return save(await exportProjectZip(), saveFileName());
+    if (k === 'print') {
+      const b = await buildPdf(D, i == null ? null : [i], { print: true, bleed: UI.bleed ?? PRINT.bleed });
+      const din = fmtOf(D) === 'dina';
+      return save(b, `${i == null ? base : nm(i)}-print${din ? '-' + UI.din : ''}.pdf`);
+    }
     if (k === 'pdf') {
       const b = await buildPdf(D, i == null ? null : [i]);
       const din = fmtOf(D) === 'dina';

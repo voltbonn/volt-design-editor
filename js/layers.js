@@ -17,14 +17,14 @@ function multiSvg(k, white) {
     col = (r) =>
       r === 'fg'
         ? white
-          ? '#502379'
-          : '#fff'
+          ? PAL.purple
+          : PAL.white
         : r === 'bg'
           ? white
-            ? '#fff'
-            : '#502379'
+            ? PAL.white
+            : PAL.purple
           : r === 'accent'
-            ? '#9F83B9'
+            ? PAL['purple-light']
             : r;
   return `<svg viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true">${m.clip ? `<clipPath id="mc-${k}"><path d="${m.clip.d}"/></clipPath>` : ''}<g${m.clip ? ` clip-path="url(#mc-${k})"` : ''}>${m.parts.map(([r, p]) => `<path d="${p.d}" fill="${col(r)}"/>`).join('')}</g></svg>`;
 }
@@ -79,7 +79,7 @@ function layoutThumb(f, L, c, bg) {
   const lw = L.logo === 'tc' ? 5 : 7,
     lx = L.logo[1] === 'l' ? 3 : L.logo[1] === 'r' ? W - 3 - lw : (W - lw) / 2,
     ly = L.logo[0] === 't' ? Math.max(2, p - 3) : H - Math.max(2, p - 3) - 3;
-  return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="#FF1A88"/></svg>`;
+  return s + `<rect x="${lx}" y="${ly}" width="${lw}" height="3" rx="1" fill="${clr('highlight')}"/></svg>`;
 }
 
 /* ================= top bar and the top of the panel =================
@@ -88,7 +88,7 @@ function renderBar() {
   document.getElementById('guidesBtn').setAttribute('aria-pressed', UI.guides);
   const f = fmtOf(D),
     b = document.getElementById('fmtBtn');
-  if (b) b.innerHTML = `${fmtThumb(f, '#fff')}<span class="lbl">${esc(FMT[f].name)}</span>${ms('expand_more')}`;
+  if (b) b.innerHTML = `${fmtThumb(f, PAL.white)}<span class="lbl">${esc(FMT[f].name)}</span>${ms('expand_more')}`;
 }
 
 /* ================= layers ================= */

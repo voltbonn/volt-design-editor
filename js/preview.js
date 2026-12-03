@@ -64,14 +64,14 @@ function draw() {
     if (!first && !RENDERING) refreshTree();
   }
 }
-function pill(ctx, x, y, t, bg = '#FF1A88') {
+function pill(ctx, x, y, t, bg = clr('highlight')) {
   ctx.font = '700 24px Ubuntu';
   const w = ctx.measureText(t).width + 16;
   ctx.fillStyle = bg;
   ctx.beginPath();
   ctx.roundRect(x - w / 2, y - 16, w, 32, 16);
   ctx.fill();
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = clr('white');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(t, x, y + 1);
@@ -91,22 +91,22 @@ function drawGuides(rec, P) {
     g.save();
     g.translate(x0, y0);
     /* padding (red like the Figma grid) */
-    g.fillStyle = 'rgba(230,62,18,.22)';
+    g.fillStyle = clrA('red', 0.22);
     g.fillRect(0, 0, 1080, F.pad);
     g.fillRect(0, H - F.pad, 1080, F.pad);
     g.fillRect(0, F.pad, 80, H - 2 * F.pad);
     g.fillRect(1000, F.pad, 80, H - 2 * F.pad);
     /* 4 columns of 200px with 40px gaps, rows of 90px with 20px gaps */
-    g.fillStyle = 'rgba(130,208,244,.22)';
+    g.fillStyle = clrA('blue', 0.22);
     for (let x = 280; x < 1000; x += 240) g.fillRect(x, F.pad, 40, H - 2 * F.pad);
     for (let y = F.pad + 90; y < H - F.pad; y += 110) g.fillRect(80, y, 920, 20);
-    pill(g, 540, F.pad / 2, String(F.pad), '#E63E12');
-    pill(g, 540, H - F.pad / 2, String(F.pad), '#E63E12');
-    pill(g, 40, H / 2, '80', '#E63E12');
-    pill(g, 1040, H / 2, '80', '#E63E12');
+    pill(g, 540, F.pad / 2, String(F.pad), clr('red'));
+    pill(g, 540, H - F.pad / 2, String(F.pad), clr('red'));
+    pill(g, 40, H / 2, '80', clr('red'));
+    pill(g, 1040, H / 2, '80', clr('red'));
     if (fmtOf(D) === 'reel') {
       g.setLineDash([14, 10]);
-      g.strokeStyle = '#fff';
+      g.strokeStyle = clr('white');
       g.lineWidth = 3;
       [240, 1680].forEach((y) => {
         g.beginPath();
@@ -115,29 +115,29 @@ function drawGuides(rec, P) {
         g.stroke();
       });
       g.setLineDash([]);
-      pill(g, 960, 262, '3:4 crop', '#29123D');
-      pill(g, 960, 1658, '3:4 crop', '#29123D');
-      pill(g, 40, 1920 - 62, '125', '#E63E12');
+      pill(g, 960, 262, '3:4 crop', clr('purple-dark'));
+      pill(g, 960, 1658, '3:4 crop', clr('purple-dark'));
+      pill(g, 40, 1920 - 62, '125', clr('red'));
     }
     /* a light dashed line around every page */
     g.setLineDash([18, 12]);
     g.lineWidth = 3;
-    g.strokeStyle = 'rgba(41,18,61,.45)';
+    g.strokeStyle = clrA('purple-dark', 0.45);
     g.strokeRect(1.5, 1.5, 1077, H - 3);
     g.setLineDash([]);
-    if (P.pages.length > 1) pill(g, 1080 - 70, F.pad / 2, `Page ${i + 1}`, '#29123D');
+    if (P.pages.length > 1) pill(g, 1080 - 70, F.pad / 2, `Page ${i + 1}`, clr('purple-dark'));
     g.restore();
   });
   /* blocks and gaps */
   for (const [x, y, w, h, k] of rec.boxes) {
     g.lineWidth = k === 'group' ? 2 : 3;
     g.setLineDash(k === 'group' ? [10, 8] : []);
-    g.strokeStyle = k === 'logo' ? '#00B8FF' : '#FF1A88';
+    g.strokeStyle = k === 'logo' ? clr('logo-guide') : clr('highlight');
     g.strokeRect(x, y, w, h);
   }
   g.setLineDash([]);
   for (const [x, y, w, h, dir] of rec.gaps) {
-    g.fillStyle = 'rgba(255,26,136,.18)';
+    g.fillStyle = clrA('highlight', 0.18);
     g.fillRect(x, y, w, h);
     pill(
       g,

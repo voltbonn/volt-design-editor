@@ -33,28 +33,8 @@ const PATHS = {
    e.g. one column of the 4 column grid = 200px, one column of the 8 column grid = 80px */
 const GRID = { width: 920, gutter: 40, margin: 80, canvas: 1080 };
 
-/* colours of the Volt design */
-const PAL = {
-  white: '#FFFFFF',
-  'purple-light': '#9F83B9',
-  purple: '#502379',
-  'purple-dark': '#29123D',
-  'blue-light': '#C1E2F1',
-  blue: '#82D0F4',
-  'blue-dark': '#0F7AAB',
-  'green-light': '#72D7A6',
-  green: '#1BBE6F',
-  'green-dark': '#0E6038',
-  'yellow-light': '#EBCD7A',
-  yellow: '#FDC220',
-  'yellow-dark': '#8E6801',
-  'orange-light': '#EFBF8F',
-  orange: '#FF8000',
-  'orange-dark': '#804000',
-  'red-light': '#E7A290',
-  red: '#E63E12',
-  'red-dark': '#741F09',
-};
+/* colours of the Volt design: name → hex (screen). They are set in js/palette.js, with their CMYK values for print */
+const PAL = Object.fromEntries(VOLT_COLORS.map((k) => [k, COLORS[k].rgb]));
 const HUES = ['purple', 'blue', 'green', 'yellow', 'orange', 'red'];
 /* colours that need dark text or icons on top (used for the check marks in the colour pickers) */
 const LIGHTISH = [
@@ -94,6 +74,8 @@ const FMT = {
 };
 /* paper widths in mm for the DIN A export */
 const DIN_SIZES = { A0: 841, A1: 594, A2: 420, A3: 297, A4: 210, A5: 148, A6: 105 };
+/* their heights in mm (the PDF uses the exact paper size) */
+const DIN_HEIGHTS = { A0: 1189, A1: 841, A2: 594, A3: 420, A4: 297, A5: 210, A6: 148 };
 const PAGE_GAP = 80; /* space between DIN A pages in the preview, like a real document */
 
 /* fixed layouts per format. anchor: where the content sits. align: left or center.
@@ -253,6 +235,18 @@ const EXPORT = {
   jpgQuality: 0.92,
   pdfTextResolution: 5 /* scale for text the PDF fonts can't write */,
   scales: [1, 2, 3] /* PNG and JPG sizes: 1x = 1080px wide */,
+};
+/* the print PDF (PDF/X-4, CMYK). The colour profile is the print condition the CMYK values in
+   js/palette.js are made for. To print on another paper (e.g. PSO Coated v3 / FOGRA51, or uncoated),
+   put its ICC file into assets/icc/, change the four profile lines and convert the CMYK values */
+const PRINT = {
+  bleed: 3 /* mm on every side, the usual bleed (Anschnitt) in Germany */,
+  maxBleed: 20,
+  profile: 'assets/icc/ISOcoated_v2_eci.icc' /* the output intent, embedded in every print PDF */,
+  profileName: 'ISO Coated v2 (ECI)',
+  condition: 'FOGRA39' /* OutputConditionIdentifier, registered at color.org */,
+  conditionInfo: 'Coated FOGRA39 (ISO 12647-2:2004)',
+  rgbProfile: 'assets/icc/sRGB_IEC61966-2-1.icc' /* photos stay RGB with this profile; the print shop converts them */,
 };
 /* save files: a ZIP with document.json and the images in assets/ (see docs/file-format.md) */
 const SAVE_FILE = { extension: '.voltdesign.zip', untitled: 'Untitled' };

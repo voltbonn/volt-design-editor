@@ -57,4 +57,9 @@ function normalizeDoc(d) {
 /* the design being edited */
 let D = doc({ layout: 'tl' }, []);
 const CUSTOM = {}; /* uploaded SVG icons: {label,w,h,mask(canvas),url,svg} */
-const UI = { guides: false, din: 'A4', scale: 1 /* PNG and JPG export: 1x, 2x or 3x */ };
+const UI = {
+  guides: false,
+  din: 'A4',
+  scale: 1 /* PNG and JPG export: 1x, 2x or 3x */,
+  bleed: PRINT.bleed /* print PDF, mm */,
+};

@@ -1,36 +1,34 @@
 /* =====================================================================
-   Volt Design Editor: colours and sizes of the editor itself.
-   (The colours of the posts are in js/config.js.)
+   Volt Design Editor: sizes of the editor itself, and short names for its colours.
+   Every colour is set in js/palette.js (as --c-<name> and --c-<name>-rgb).
    ===================================================================== */
 :root {
-  --pl: #9f83b9; /* Purple Light: controls, the layers panel */
-  --p: #502379; /* Purple: text, buttons */
-  --pd: #29123d; /* Purple Dark: rows and columns, selected things */
-  --tint: #9f83b926; /* hover background */
-  --danger: #e63e12; /* Red: "Start over" and other destructive buttons */
-  --highlight: #ff1a88; /* hover outline in the preview, flashing layer */
+  --pl: var(--c-purple-light); /* Purple Light: controls, the layers panel */
+  --p: var(--c-purple); /* Purple: text, buttons */
+  --pd: var(--c-purple-dark); /* Purple Dark: rows and columns, selected things */
+  --tint: rgb(var(--c-purple-light-rgb) / 15%); /* hover background */
+  --danger: var(--c-red); /* Red: "Start over" and other destructive buttons */
+  --highlight: var(--c-highlight); /* hover outline in the preview, flashing layer */
   --panel-width: 440px; /* width of the layers panel */
   --ui-font: Ubuntu, system-ui, sans-serif;
-  --green: #1bbe6f; /* "Saved" */
-  --yellow: #fdc220; /* "unsaved changes" */
+  --green: var(--c-green); /* "Saved" */
+  --yellow: var(--c-yellow); /* "unsaved changes" */
   --pill-h: 50px; /* height of the top bar and zoom bar pills */
   --pill-pad: 5px; /* space around the buttons in a pill */
   --pill-in: 40px; /* height of a button in a pill */
-  --pill-shadow: 0 4px 16px #29123d26;
+  --pill-shadow: 0 4px 16px rgb(var(--c-purple-dark-rgb) / 15%);
   /* corners: a corner inside a box with padding is that box's corner minus the padding,
      so the curves run in parallel */
-  --r-panel: 40px; /* the layers panel */
-  --pad-panel: 14px;
-  --r-card: calc(var(--r-panel) - var(--pad-panel)); /* blocks in the panel: 26px */
-  --pad-card: 8px;
-  --r-in: calc(var(--r-card) - var(--pad-card)); /* fields inside a block: 18px, a 36px field is a pill */
+  --r-panel: 25px; /* the layers panel, like the pills of the top bar */
+  --pad-panel: 12px;
+  --pad-panel-top: 5px; /* the buttons at the very top sit 5px from the edge, like in a pill */
+  --r-card: calc(var(--r-panel) - var(--pad-panel)); /* blocks, row/column heads in the panel: 13px */
+  --pad-card: 6px;
+  --r-in: calc(var(--r-card) - var(--pad-card)); /* fields inside a block: 7px */
   --r-pop: 22px; /* menus */
   --pad-pop: 6px;
   --r-opt: calc(var(--r-pop) - var(--pad-pop)); /* rows in a menu: 16px */
   --r-modal: 28px; /* dialogs */
   --pad-modal: 20px;
   color-scheme: light;
-}
-:root {
-  --home-band: #f3f0f6; /* background of the template row on the start page */
 }

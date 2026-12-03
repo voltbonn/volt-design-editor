@@ -22,7 +22,7 @@ function openPop(anchor) {
   closePop();
   if (!anchor.closest('#view')) anchor.scrollIntoView({ block: 'nearest' });
   const el = document.createElement('div');
-  el.className = /^(export|pexp)/.test(key) ? 'pop xpop' : 'pop';
+  el.className = /^(export|pexp|savefile)/.test(key) ? 'pop xpop' : 'pop';
   if (anchor.closest('#view')) el.classList.add('inview');
   el.setAttribute('role', 'listbox');
   document.body.append(el);
@@ -40,7 +40,7 @@ function fillPop() {
         ? `<button class="opt back" data-v="__back">${ms('chevron_left')}<span class="grow">${pageName(POP.back)}</span></button>`
         : '';
   POP.el.innerHTML = back + buildPop(POP.key);
-  POP.el.classList.toggle('xpop', /^(export|pexp)/.test(POP.key));
+  POP.el.classList.toggle('xpop', /^(export|pexp|savefile)/.test(POP.key));
   placePop();
   POP.el.scrollTop = st;
 }
@@ -81,80 +81,124 @@ function colorGrid(n) {
   const sw = (c) => {
     const on = cur === c,
       dis = !ok.has(c);
-    return `<button class="sw${on ? ' on' : ''}" data-v="${c}" style="background:${PAL[c]}" title="${cname(c)}${dis ? ' (does not work here)' : ''}" aria-label="${cname(c)}"${dis ? ' disabled' : ''}>${on ? `<span class="ms" style="color:${LIGHTISH.includes(c) ? '#29123D' : '#fff'}">check</span>` : ''}</button>`;
+    return `<button class="sw${on ? ' on' : ''}" data-v="${c}" style="background:${PAL[c]}" title="${cname(c)}${dis ? ' (does not work here)' : ''}" aria-label="${cname(c)}"${dis ? ' disabled' : ''}>${on ? `<span class="ms" style="color:${LIGHTISH.includes(c) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</button>`;
   };
   const chip = (c, label, bg) => {
     const dis = c !== 'auto' && !ok.has(c);
-    return `<button class="chip${cur === c ? ' on' : ''}${c === 'multi' ? ' wide' : ''}" data-v="${c}"${dis ? ' disabled' : ''}><span class="sw0" style="width:18px;height:18px;border-radius:3px;background:${bg};box-shadow:inset 0 0 0 1.5px #9F83B9"></span>${label}</button>`;
+    return `<button class="chip${cur === c ? ' on' : ''}${c === 'multi' ? ' wide' : ''}" data-v="${c}"${dis ? ' disabled' : ''}><span class="sw0" style="width:18px;height:18px;border-radius:3px;background:${bg};box-shadow:inset 0 0 0 1.5px ${PAL['purple-light']}"></span>${label}</button>`;
   };
   const am = a === 'multi' ? MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi'] : PAL[a];
-  return `<div class="cgrid">${chip('auto', 'Auto', am)}${chip('white', 'White', '#fff')}${hasMulti(n) ? chip('multi', multiName(n), MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi']) : ''}
+  return `<div class="cgrid">${chip('auto', 'Auto', am)}${chip('white', 'White', PAL.white)}${hasMulti(n) ? chip('multi', multiName(n), MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi']) : ''}
  <span class="lbl">Light</span>${HUES.map((h) => sw(h + '-light')).join('')}<span class="lbl">Normal</span>${HUES.map((h) => sw(h)).join('')}<span class="lbl">Dark</span>${HUES.map((h) => sw(h + '-dark')).join('')}
  <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colours don’t work here.` : `Faded colours don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
 }
 const pIdx = (nid) => +(nid || 'p0').slice(1);
-/* the export menu: raster images, vector files and the save file */
+/* the export menu: raster images, vector files and print. Every option is a solid button;
+   the size and paper choices are small segmented toggles at the right of a heading */
+const seg = (label, items) =>
+  `<div class="seg" role="group" aria-label="${label}">${items
+    .map(([v, t, on]) => `<button class="sg${on ? ' on' : ''}" data-v="${v}" aria-pressed="${on}">${t}</button>`)
+    .join('')}</div>`;
+const xhd = (title, right = '') => `<div class="xhd"><h4>${title}</h4>${right}</div>`;
+/* the size of the printed page in mm (DIN A in the chosen paper size, DIN lang 99 mm wide, screens 0.75 pt per px) */
+function paperMm(f = fmtOf(D)) {
+  const w = f === 'dina' ? DIN_SIZES[UI.din] : f === 'dinl' ? 99 : (1080 * 0.75 * 25.4) / 72;
+  return [w, f === 'dina' ? DIN_HEIGHTS[UI.din] : (w * FMT[f].h) / 1080];
+}
+const mm = (v) => String(Math.round(v * 10) / 10);
+const bleedMm = () => UI.bleed ?? PRINT.bleed;
+function printSize() {
+  const [w, h] = paperMm(),
+    b = bleedMm();
+  return `${mm(w + 2 * b)} × ${mm(h + 2 * b)} mm`;
+}
+function printNote() {
+  const [w, h] = paperMm(),
+    b = bleedMm();
+  return (
+    `${fmtOf(D) === 'dina' ? UI.din + ', ' : ''}${mm(w)} × ${mm(h)} mm` +
+    (b ? ` plus ${mm(b)} mm bleed on every side, which the background and photo run into.` : ', no bleed.') +
+    ` Colours in CMYK for ${esc(PRINT.profileName)} (${esc(PRINT.condition)}). Fonts (Inter Black, Ubuntu) and colour profile embedded.`
+  );
+}
+/* typing a bleed: update the size and the note, keep the menu open */
+function setBleed(el) {
+  const v = parseFloat(String(el.value).replace(',', '.'));
+  if (!isFinite(v)) return;
+  UI.bleed = Math.max(0, Math.min(PRINT.maxBleed, v));
+  const m = POP?.el.querySelector('.opt[data-v^="print"] .meta'),
+    t = POP?.el.querySelector('#bleedTip');
+  if (m) m.textContent = printSize();
+  if (t) t.innerHTML = printNote();
+  noteChange();
+}
 function exportPop(i) {
   const n = LAST.pages.length,
     F = FMT[fmtOf(D)],
     multi = i == null && n > 1,
-    same = true,
     hasDin = fmtOf(D) === 'dina',
     sc = UI.scale || 1,
+    bl = bleedMm(),
     [W, H] = worldSize(D, n, 0),
+    [pw, ph] = paperMm(),
     s = i == null ? '' : ':' + i,
     px = (w, h) => `${w * sc} × ${h * sc}`;
-  const scales = `<div class="xrow"><span class="xlbl">Size</span><div class="chips seg">${EXPORT.scales
-    .map(
-      (v) =>
-        `<button class="chip${sc === v ? ' on' : ''}" data-v="scale:${v}" aria-pressed="${sc === v}">${v}x</button>`,
-    )
-    .join('')}</div></div>`;
-  const din = hasDin
-    ? `<div class="xrow"><span class="xlbl">Paper</span><div class="chips seg">${Object.keys(DIN_SIZES)
-        .map((k) => `<button class="chip${UI.din === k ? ' on' : ''}" data-v="din:${k}">${k}</button>`)
-        .join('')}</div></div>`
+  const scales = seg(
+    'Size',
+    EXPORT.scales.map((v) => [`scale:${v}`, `${v}x`, sc === v]),
+  );
+  const paper = hasDin
+    ? seg(
+        'Paper',
+        Object.keys(DIN_SIZES).map((k) => [`din:${k}`, k, UI.din === k]),
+      )
     : '';
-  const pdfMeta =
-    !same && multi
-      ? 'Every page in its size'
-      : F === FMT.dina
-        ? `${UI.din}, ${DIN_SIZES[UI.din]} mm wide`
-        : F === FMT.dinl
-          ? '99 × 210 mm'
-          : `${1080 * 0.75} × ${F.h * 0.75} pt`;
-  const pageSize = same || !multi ? px(1080, F.h) : `${1080 * sc} wide`;
   const x = (v, icon, label, o) => opt(v, ms(icon), label, o).replace('class="opt', 'class="opt xopt');
+  const zipSub = `Every page on its own, as ZIP (${n} files)`;
   const raster = multi
-    ? x('zip-png', 'folder_zip', 'PNG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: pageSize }) +
-      x('zip-jpg', 'folder_zip', 'JPG', { sub: `Every page on its own, as ZIP (${n} files)`, meta: pageSize }) +
-      (same
-        ? x('all-png', 'image', 'PNG, all pages in one image', { meta: px(W, H) }) +
-          x('all-jpg', 'image', 'JPG, all pages in one image', { meta: px(W, H) })
-        : '')
+    ? x('zip-png', 'folder_zip', 'PNG', { sub: zipSub, meta: px(1080, F.h) }) +
+      x('zip-jpg', 'folder_zip', 'JPG', { sub: zipSub, meta: px(1080, F.h) }) +
+      x('all-png', 'image', 'PNG', { sub: 'All pages in one image', meta: px(W, H) }) +
+      x('all-jpg', 'image', 'JPG', { sub: 'All pages in one image', meta: px(W, H) })
     : x('png' + s, 'image', 'PNG', { sub: 'Sharp, for posting', meta: px(1080, F.h) }) +
       x('jpg' + s, 'image', 'JPG', { sub: 'Smaller file', meta: px(1080, F.h) });
+  const pdfMeta = hasDin ? `${UI.din}, ${mm(pw)} × ${mm(ph)} mm` : `${mm(pw)} × ${mm(ph)} mm`;
   const vector =
     x('pdf' + s, 'picture_as_pdf', 'PDF', {
-      sub: multi ? `One PDF page per page, ${n} pages` : 'For print, real text',
+      sub: multi ? `One PDF page per page, ${n} pages` : 'Real text, for sharing',
       meta: pdfMeta,
     }) +
     x('svg' + s, 'shapes', 'SVG', {
-      sub: multi ? `Every page on its own, as ZIP (${n} files)` : 'For Figma, Illustrator and the web',
-      meta: same || !multi ? `1080 × ${F.h}` : '1080 wide',
+      sub: multi ? zipSub : 'For Figma, Illustrator and the web',
+      meta: `1080 × ${F.h}`,
     });
+  const print =
+    `<div class="xrow"><label class="xlbl" for="bleedIn">Bleed</label><span class="xin"><input id="bleedIn" type="number" inputmode="decimal" min="0" max="${PRINT.maxBleed}" step="0.5" value="${bl}" data-bleed aria-describedby="bleedTip"><span>mm</span></span></div>` +
+    x('print' + s, 'picture_as_pdf', 'PDF/X-4 in CMYK', {
+      sub: multi ? `Ready for print, ${n} pages` : 'Ready for print',
+      meta: printSize(),
+    }) +
+    `<p class="xnote" id="bleedTip">${printNote()}</p>`;
   return (
-    `<div class="xsec"><h4>Raster image <small>PNG, JPG</small></h4>${scales}${raster}</div>` +
-    `<div class="xsec"><h4>Vector <small>PDF, SVG</small></h4>${din}${vector}</div>` +
-    (i == null
-      ? `<div class="xsec"><h4>Save file</h4><button class="opt xsave" data-v="savefile" role="option">${ms('folder_zip')}<span class="grow">Save file<small>${esc(saveFileName())}</small><small>Everything in one file, with the images. Open it again on the start page.</small></span></button></div>`
-      : '')
+    `<div class="xsec">${xhd('Raster image', scales)}${raster}</div>` +
+    `<div class="xsec">${xhd('Vector', paper)}${vector}</div>` +
+    `<div class="xsec">${xhd('Print', paper)}${print}</div>`
   );
 }
 function buildPop(key) {
   const [kind, nid] = key.split(':'),
     n = nid && find(nid)?.node;
   switch (kind) {
+    case 'savefile':
+      return (
+        `<h4>Save file</h4>` +
+        `<p class="xnote sfnote">Your design in one file, with all its images. It stays editable: keep it as a backup, send it to others, and open it again on the start page.</p>` +
+        opt('savefile', ms('folder_zip'), 'Download save file', { sub: esc(saveFileName()) }).replace(
+          'class="opt',
+          'class="opt xopt',
+        ) +
+        `<p class="xnote">${CUR.lastSaved ? `Last saved in this browser ${esc(ago(CUR.lastSaved))}.` : 'Your designs are also kept in this browser.'}</p>`
+      );
     case 'dfmt': {
       const cur = fmtOf(D);
       return (
@@ -174,7 +218,7 @@ function buildPop(key) {
         on = p.overflow !== false;
       return (
         `<h4>${pageName(k)}</h4>` +
-        opt('go:layout', layoutThumb(f, L, '#fff', PAL.purple), 'Layout', { meta: L.name }) +
+        opt('go:layout', layoutThumb(f, L, PAL.white, PAL.purple), 'Layout', { meta: L.name }) +
         opt('go:bg', `<span class="sw0" style="${swatchCss(p)}"></span>`, 'Background', {
           meta: p.photo ? 'Photo' : cname(p.bg),
         }) +
@@ -200,7 +244,7 @@ function buildPop(key) {
         `<h4>Layout</h4>` +
         layoutsOf(f)
           .map((l) =>
-            opt('l:' + l.id, layoutThumb(f, l, '#fff', PAL.purple), l.name, { sub: l.sub, on: L.id === l.id }),
+            opt('l:' + l.id, layoutThumb(f, l, PAL.white, PAL.purple), l.name, { sub: l.sub, on: L.id === l.id }),
           )
           .join('') +
         `<h4>Logo size</h4><div class="chips">${LOGO_SIZES.filter((s) => sizes.includes(s[0]))
@@ -231,8 +275,8 @@ function buildPop(key) {
     case 'bg': {
       const i = pIdx(nid),
         p = D.pages[i];
-      return `<h4>Colour</h4><div class="bgrid">${BGS.map((b) => `<button class="bsw${!p.photo && p.bg === b ? ' on' : ''}" data-v="${b}" title="${cname(b)}"><i style="background:${PAL[b]}">${!p.photo && p.bg === b ? `<span class="ms" style="color:${LIGHTISH.includes(b) ? '#29123D' : '#fff'}">check</span>` : ''}</i>${cname(b)}</button>`).join('')}</div>
-  <h4>Photo</h4><div class="bgrid"><button class="bsw${p.photo ? ' on' : ''}" data-v="photo"><i style="${swatchCss({ photo: true, photoSrc: p.photoSrc })}">${p.photo ? '<span class="ms" style="color:#fff">check</span>' : ''}</i>${p.photoSrc ? 'Your photo' : 'Example'}</button><label class="bsw up"><i>${ms('add_photo_alternate')}</i>Upload<input class="vh" type="file" accept="image/*" data-bgfile="${i}"></label></div>`;
+      return `<h4>Colour</h4><div class="bgrid">${BGS.map((b) => `<button class="bsw${!p.photo && p.bg === b ? ' on' : ''}" data-v="${b}" title="${cname(b)}"><i style="background:${PAL[b]}">${!p.photo && p.bg === b ? `<span class="ms" style="color:${LIGHTISH.includes(b) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</i>${cname(b)}</button>`).join('')}</div>
+  <h4>Photo</h4><div class="bgrid"><button class="bsw${p.photo ? ' on' : ''}" data-v="photo"><i style="${swatchCss({ photo: true, photoSrc: p.photoSrc })}">${p.photo ? `<span class="ms" style="color:${PAL.white}">check</span>` : ''}</i>${p.photoSrc ? 'Your photo' : 'Example'}</button><label class="bsw up"><i>${ms('add_photo_alternate')}</i>Upload<input class="vh" type="file" accept="image/*" data-bgfile="${i}"></label></div>`;
     }
     case 'export':
       return exportPop(null);
@@ -376,6 +420,10 @@ function pick(v) {
       }
       break;
     }
+    case 'savefile':
+      closePop(true);
+      doExport('savefile');
+      return;
     case 'export':
     case 'pexp':
       if (v.startsWith('din:')) {

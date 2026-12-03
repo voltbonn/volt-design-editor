@@ -319,6 +319,21 @@ const rgb = (h) => {
   const v = parseInt(h.slice(1), 16);
   return `${f3(((v >> 16) & 255) / 255)} ${f3(((v >> 8) & 255) / 255)} ${f3((v & 255) / 255)}`;
 };
+/* print: the CMYK value of a colour (js/palette.js), 0 to 1. A colour that isn't there
+   (there should be none) gets a simple conversion */
+const CMYK_OF = Object.fromEntries(
+  Object.values(COLORS)
+    .filter((c) => c.cmyk)
+    .map((c) => [c.rgb.toUpperCase(), c.cmyk.map((v) => v / 100)]),
+);
+function cmykOf(h) {
+  let x = String(h).toUpperCase();
+  if (/^#[0-9A-F]{3}$/.test(x)) x = '#' + [...x.slice(1)].map((c) => c + c).join('');
+  if (CMYK_OF[x]) return CMYK_OF[x];
+  const [r, g, b] = hexRgb(x).map((v) => v / 255),
+    k = 1 - Math.max(r, g, b);
+  return k >= 1 ? [0, 0, 0, 1] : [(1 - r - k) / (1 - k), (1 - g - k) / (1 - k), (1 - b - k) / (1 - k), k];
+}
 class PdfCtx {
   constructor() {
     this.isPdf = true;
@@ -334,6 +349,13 @@ class PdfCtx {
     this.textBaseline = 'alphabetic';
     this.direction = 'ltr';
     this.textAlign = 'start';
+    this.cmyk = false; /* print: every colour in CMYK */
+    this.bleed = 0; /* print: px around the page that the background and photo run into */
+    this.pageH = 0;
+  }
+  /* the operator that sets the fill colour */
+  fill(h) {
+    return this.cmyk ? `${cmykOf(h).map(f3).join(' ')} k` : `${rgb(h)} rg`;
   }
   set font(f) {
     this.fontStr = f;
@@ -359,18 +381,24 @@ class PdfCtx {
   }
   setTransform() {}
   fillRect(x, y, w, h) {
-    this.ops.push(`${rgb(this.fillStyle)} rg ${f3(x)} ${f3(y)} ${f3(w)} ${f3(h)} re f`);
+    this.ops.push(`${this.fill(this.fillStyle)} ${f3(x)} ${f3(y)} ${f3(w)} ${f3(h)} re f`);
   }
   fillD(d) {
-    this.ops.push(`${rgb(this.fillStyle)} rg`, pathOps(d), 'f');
+    this.ops.push(this.fill(this.fillStyle), pathOps(d), 'f');
   }
   clipD(d) {
     this.ops.push(pathOps(d), 'W n');
   }
   bands(y0, y1, low, stops) {
     const k = 'G' + (this.grads.length + 1);
-    this.grads.push({ k, y0, y1, low, stops });
-    this.ops.push(`q /${k} gs ${rgb('#29123D')} rg 0 ${f3(y0)} 1080 ${f3(y1 - y0)} re f Q`);
+    /* in print, the overlay runs into the bleed at the page edges (the gradient stays where it is) */
+    const b = this.bleed,
+      x0 = -b,
+      w = 1080 + 2 * b,
+      t = b && y0 <= 0 ? -b : y0,
+      e = b && y1 >= this.pageH ? this.pageH + b : y1;
+    this.grads.push({ k, y0, y1, low, stops, box: [x0, t, x0 + w, e] });
+    this.ops.push(`q /${k} gs ${this.fill(PAL['purple-dark'])} ${f3(x0)} ${f3(t)} ${f3(w)} ${f3(e - t)} re f Q`);
   }
   drawImage(im, x, y, w, h) {
     let k = this.imgKey.get(im);
@@ -384,7 +412,7 @@ class PdfCtx {
   maskImage(ic, x, y, w, h, color) {
     const k = 'Ms' + (this.images.length + 1);
     this.images.push({ k, mask: ic.mask });
-    this.ops.push(`q ${rgb(color)} rg ${f3(w)} 0 0 ${f3(-h)} ${f3(x)} ${f3(y + h)} cm /${k} Do Q`);
+    this.ops.push(`q ${this.fill(color)} ${f3(w)} 0 0 ${f3(-h)} ${f3(x)} ${f3(y + h)} cm /${k} Do Q`);
   }
   /* text the embedded Latin fonts can't write (Greek, Cyrillic, Polish, Turkish, Arabic, Hebrew …): drawn by the browser at high resolution and placed as a smooth image */
   rasterText(t, x, y) {
@@ -443,7 +471,7 @@ class PdfCtx {
       if (Math.abs(adj) > 0.05 && i < chars.length - 1) arr.push(adj);
     });
     this.ops.push(
-      `BT /${fk} ${f3(size)} Tf ${rgb(this.fillStyle)} rg 1 0 0 -1 ${f3(x)} ${f3(y)} Tm [${arr.join(' ')}] TJ ET`,
+      `BT /${fk} ${f3(size)} Tf ${this.fill(this.fillStyle)} 1 0 0 -1 ${f3(x)} ${f3(y)} Tm [${arr.join(' ')}] TJ ET`,
     );
   }
 }
@@ -465,22 +493,59 @@ async function loadTTF() {
   }
   return (TTF = t);
 }
-async function buildPdf(d, idxs = null) {
+let ICC = null;
+async function loadICC() {
+  if (ICC) return ICC;
+  const get = async (u) => {
+    const r = await fetch(withV(u));
+    if (!r.ok)
+      throw new Error('The colour profile for print could not be loaded. Please try again when you are online.');
+    return new Uint8Array(await r.arrayBuffer());
+  };
+  return (ICC = { cmyk: await get(PRINT.profile), rgb: await get(PRINT.rgbProfile) });
+}
+/* PDF strings: (text) for ASCII, <FEFF…> (UTF-16) for everything else */
+const pdfStr = (t) =>
+  /^[\x20-\x7e]*$/.test(t)
+    ? `(${t.replace(/[\\()]/g, (c) => '\\' + c)})`
+    : `<FEFF${[...t]
+        .map((ch) => {
+          const c = ch.codePointAt(0);
+          const u = c > 0xffff ? [0xd800 + ((c - 0x10000) >> 10), 0xdc00 + ((c - 0x10000) & 1023)] : [c];
+          return u.map((x) => x.toString(16).padStart(4, '0')).join('');
+        })
+        .join('')}>`;
+/* (xmlEsc is in js/svg.js) */
+const hexId = () =>
+  [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const uuidOf = (h) => `uuid:${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+/* the PDF: one page per page of the design, real text with embedded fonts.
+   print: PDF/X-4 for a print shop. Every colour in CMYK (js/palette.js), the colour profile
+   (PRINT.profile) as output intent, photos in RGB with their sRGB profile, bleed around every
+   page (TrimBox and BleedBox), title, dates and the PDF/X version in the metadata */
+async function buildPdf(d, idxs = null, { print = false, bleed = 0 } = {}) {
   await loadTTF();
+  const icc = print ? await loadICC() : null;
   const P = paginate(d),
     list = idxs || P.pages.map((_, i) => i),
     ctx = new PdfCtx(),
     contents = [];
+  ctx.cmyk = print;
   /* every page in its own size: DIN A in the chosen paper size, DIN lang 99 mm wide, screens 0.75 pt per px */
   for (const i of list) {
     const f = fmtOf(d, i),
       mmPt = 72 / 25.4,
       wPt = f === 'dina' ? DIN_SIZES[UI.din] * mmPt : f === 'dinl' ? 99 * mmPt : 1080 * 0.75,
       s = wPt / 1080,
-      hPt = FMT[f].h * s;
-    ctx.ops = [`${f3(s)} 0 0 ${f3(-s)} 0 ${f3(hPt)} cm`];
+      /* DIN A: the exact paper height (the canvas is 1080 × 1528, a hair taller than √2); the design stays centred */
+      hPt = f === 'dina' ? DIN_HEIGHTS[UI.din] * mmPt : FMT[f].h * s,
+      dy = (hPt - FMT[f].h * s) / 2,
+      bPt = print ? bleed * mmPt : 0;
+    ctx.bleed = bPt / s;
+    ctx.pageH = FMT[f].h;
+    ctx.ops = [`${f3(s)} 0 0 ${f3(-s)} ${f3(bPt)} ${f3(hPt - dy + bPt)} cm`];
     renderPage(ctx, d, i, P.pages[i].blocks);
-    contents.push({ ops: ctx.ops.join('\n'), wPt, hPt });
+    contents.push({ ops: ctx.ops.join('\n'), wPt, hPt, bPt });
   }
   const enc = new TextEncoder(),
     chunks = [],
@@ -516,13 +581,71 @@ async function buildPdf(d, idxs = null) {
     const pg = obj(),
       content = obj();
     kids.push(pg);
+    /* print: the paper with the bleed (MediaBox = BleedBox), the finished page inside (TrimBox) */
+    const media = [0, 0, c.wPt + 2 * c.bPt, c.hPt + 2 * c.bPt].map(f3).join(' '),
+      boxes = print
+        ? ` /BleedBox [${media}] /TrimBox [${[c.bPt, c.bPt, c.bPt + c.wPt, c.bPt + c.hPt].map(f3).join(' ')}] /Group << /Type /Group /S /Transparency /CS /DeviceCMYK >>`
+        : '';
     set(
       pg,
-      `<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${f3(c.wPt)} ${f3(c.hPt)}] /Resources ${res} 0 R /Contents ${content} 0 R >>`,
+      `<< /Type /Page /Parent ${pages} 0 R /MediaBox [${media}]${boxes} /Resources ${res} 0 R /Contents ${content} 0 R >>`,
     );
     await stream(content, '', enc.encode(c.ops));
   }
-  set(cat, `<< /Type /Catalog /Pages ${pages} 0 R >>`);
+  /* print: metadata (XMP and Info), the output intent with the colour profile, a file ID */
+  let info = 0,
+    fileId = '',
+    catExtra = '',
+    srgb = 0;
+  if (print) {
+    const now = new Date(),
+      iso = now.toISOString().replace(/\.\d+Z$/, 'Z'),
+      pd = `D:${iso.replace(/[-:T]/g, '').slice(0, 14)}Z`,
+      title = (d.meta?.name || '').trim() || SAVE_FILE.untitled,
+      tool = `${APP.name} (${APP.url})`;
+    fileId = hexId();
+    const meta = obj(),
+      oi = obj(),
+      prof = obj();
+    srgb = obj();
+    info = obj();
+    const xmp = `<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/" xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/" xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/">
+<dc:format>application/pdf</dc:format>
+<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(title)}</rdf:li></rdf:Alt></dc:title>
+<xmp:CreateDate>${iso}</xmp:CreateDate>
+<xmp:ModifyDate>${iso}</xmp:ModifyDate>
+<xmp:MetadataDate>${iso}</xmp:MetadataDate>
+<xmp:CreatorTool>${xmlEsc(tool)}</xmp:CreatorTool>
+<pdf:Producer>${xmlEsc(tool)}</pdf:Producer>
+<pdf:Trapped>False</pdf:Trapped>
+<xmpMM:DocumentID>${uuidOf(fileId)}</xmpMM:DocumentID>
+<xmpMM:InstanceID>${uuidOf(fileId)}</xmpMM:InstanceID>
+<xmpMM:VersionID>1</xmpMM:VersionID>
+<xmpMM:RenditionClass>default</xmpMM:RenditionClass>
+<pdfxid:GTS_PDFXVersion>PDF/X-4</pdfxid:GTS_PDFXVersion>
+</rdf:Description>
+</rdf:RDF>
+</x:xmpmeta>
+${' '.repeat(100)}
+<?xpacket end="w"?>`;
+    const xb = enc.encode(xmp);
+    set(meta, `<< /Type /Metadata /Subtype /XML /Length ${xb.length} >>`, xb);
+    await stream(prof, '/N 4', icc.cmyk);
+    await stream(srgb, '/N 3 /Alternate /DeviceRGB', icc.rgb);
+    set(
+      oi,
+      `<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier ${pdfStr(PRINT.condition)} /OutputCondition ${pdfStr(PRINT.conditionInfo)} /RegistryName (http://www.color.org) /Info ${pdfStr(PRINT.profileName)} /DestOutputProfile ${prof} 0 R >>`,
+    );
+    set(
+      info,
+      `<< /Title ${pdfStr(title)} /Creator ${pdfStr(tool)} /Producer ${pdfStr(tool)} /CreationDate (${pd}) /ModDate (${pd}) /Trapped /False /GTS_PDFXVersion (PDF/X-4) >>`,
+    );
+    catExtra = ` /Metadata ${meta} 0 R /OutputIntents [${oi} 0 R]`;
+  }
+  set(cat, `<< /Type /Catalog /Pages ${pages} 0 R${catExtra} >>`);
   set(pages, `<< /Type /Pages /Kids [${kids.map((k) => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
   const fontRefs = [];
   for (const fk of ctx.fonts) {
@@ -552,13 +675,13 @@ async function buildPdf(d, idxs = null) {
         px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data,
         N = c.width * c.height,
         al = new Uint8Array(N),
-        col = new Uint8Array(N * 3),
-        [cr, cg, cb] = hexRgb(im.color);
+        /* the colour of the text, in every pixel (CMYK in print); the shape is the soft mask */
+        cc = print ? cmykOf(im.color).map((v) => Math.round(v * 255)) : hexRgb(im.color),
+        nc = cc.length,
+        col = new Uint8Array(N * nc);
       for (let i = 0; i < N; i++) {
         al[i] = px[i * 4 + 3];
-        col[i * 3] = cr;
-        col[i * 3 + 1] = cg;
-        col[i * 3 + 2] = cb;
+        for (let j = 0; j < nc; j++) col[i * nc + j] = cc[j];
       }
       const sm = obj();
       await stream(
@@ -568,7 +691,7 @@ async function buildPdf(d, idxs = null) {
       );
       await stream(
         n,
-        `/Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${sm} 0 R`,
+        `/Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /${print ? 'DeviceCMYK' : 'DeviceRGB'} /BitsPerComponent 8 /SMask ${sm} 0 R`,
         col,
       );
     } else if (im.mask) {
@@ -590,13 +713,13 @@ async function buildPdf(d, idxs = null) {
       c.width = el.naturalWidth;
       c.height = el.naturalHeight;
       const g = c.getContext('2d');
-      g.fillStyle = '#fff';
+      g.fillStyle = PAL.white;
       g.fillRect(0, 0, c.width, c.height);
       g.drawImage(el, 0, 0);
       const jpg = b64(c.toDataURL('image/jpeg', 0.9).split(',')[1]);
       await stream(
         n,
-        `/Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,
+        `/Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace ${print ? `[/ICCBased ${srgb} 0 R]` : '/DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode`,
         jpg,
         false,
       );
@@ -627,7 +750,7 @@ async function buildPdf(d, idxs = null) {
     );
     await stream(
       fm,
-      `/Type /XObject /Subtype /Form /BBox [0 ${f3(g.y0)} 1080 ${f3(g.y1)}] /Group << /Type /Group /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /Sh ${sh} 0 R >> >>`,
+      `/Type /XObject /Subtype /Form /BBox [${g.box.map(f3).join(' ')}] /Group << /Type /Group /S /Transparency /CS /DeviceGray >> /Resources << /Shading << /Sh ${sh} 0 R >> >>`,
       enc.encode('/Sh sh'),
     );
     set(gs, `<< /Type /ExtGState /SMask << /Type /Mask /S /Luminosity /G ${fm} 0 R >> >>`);
@@ -637,7 +760,7 @@ async function buildPdf(d, idxs = null) {
     res,
     `<< /Font << ${fontRefs.join(' ')} >> /XObject << ${imgRefs.join(' ')} >> /ExtGState << ${gsRefs.join(' ')} >> >>`,
   );
-  put('%PDF-1.4\n');
+  put(print ? '%PDF-1.6\n' : '%PDF-1.4\n');
   put(new Uint8Array([37, 226, 227, 207, 211, 10]));
   objs.forEach((o, i) => {
     offs[i] = len;
@@ -654,6 +777,8 @@ async function buildPdf(d, idxs = null) {
     `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` +
       offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join(''),
   );
-  put(`trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  put(
+    `trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R${info ? ` /Info ${info} 0 R /ID [<${fileId}> <${fileId}>]` : ''} >>\nstartxref\n${xref}\n%%EOF\n`,
+  );
   return new Blob(chunks, { type: 'application/pdf' });
 }

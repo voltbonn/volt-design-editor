@@ -25,7 +25,7 @@ let CLAIM = {}; /* language code → drawing */
 let LANGS = []; /* claim languages (BCP 47 codes) in the order of assets.json */
 let LANG_NAME = {}; /* language code → English name */
 
-/* colours in the multicolour SVGs (as exported from Figma on purple) and the role they play:
+/* colours in the multicolour SVG files (as exported from Figma on purple, so these stay as they are in the files) and the role they play:
    fg = white on purple, purple on white. bg = the page colour. accent = purple light */
 const MULTI_ROLES = { '#FFFFFF': 'fg', '#502379': 'bg', '#9F83B9': 'accent' };
 

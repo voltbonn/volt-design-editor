@@ -92,7 +92,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     e.preventDefault();
     closePop(true);
-  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+  } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && document.activeElement?.tagName !== 'INPUT') {
     const items = [...POP.el.querySelectorAll('[data-v]:not(:disabled),label')];
     const i = items.indexOf(document.activeElement);
     if (items.length) {
@@ -142,6 +142,7 @@ document.addEventListener('input', (e) => {
     draw();
     noteChange(800);
   } else if (e.target.id === 'titleIn') sizeTitle(e.target);
+  else if (d.bleed != null) setBleed(e.target);
 });
 /* the design's name: click to edit, saved when you leave the field. Enter keeps it, Escape undoes */
 const titleIn = document.getElementById('titleIn');

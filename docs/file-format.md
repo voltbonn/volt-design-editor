@@ -109,6 +109,7 @@ When a page is full, the rest continues on automatic pages with the same setting
 | -------- | ----------------------------------------------------------------------------------------------------------------- |
 | `canvas` | The format of all pages (see Values)                                                                              |
 | `paper`  | Only for DIN A: `A0` … `A6`, the paper size of the PDF                                                            |
+| `bleed`  | Optional: the bleed of the print PDF in mm (default 3)                                                            |
 | `view`   | Optional, where you were in the editor: `zoom` (1 = 100%) and `x`, `y`, the middle of the window in design pixels |
 | `pages`  | The pages, in order                                                                                               |
 

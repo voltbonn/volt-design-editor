@@ -7,14 +7,22 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 14px;
+  /* 5px from the panel's edge, so the 40px buttons (corner 20px) run parallel to its 25px corner */
+  margin: calc(var(--pad-panel-top) - var(--pad-panel)) calc(var(--pad-panel-top) - var(--pad-panel)) 14px;
+}
+/* phones: below the grip, there is no corner to follow at the top */
+@media (max-width: 860px) {
+  .ptop {
+    margin-top: 0;
+  }
 }
 .ptop .grow {
   flex: 1;
 }
 .ptop .dd {
   font: 700 15px var(--ui-font);
-  padding: 4px 10px 4px 12px;
+  height: 40px;
+  padding: 0 10px 0 12px;
 }
 .ptop .dd .th {
   height: 22px;
@@ -40,7 +48,7 @@
   height: 40px;
   border: 0;
   border-radius: 20px;
-  background: #fff;
+  background: var(--c-white);
   color: var(--pd);
   font: 700 15px var(--ui-font);
   padding: 0 10px 0 12px;
@@ -52,16 +60,16 @@
 }
 .pgbtn:hover,
 .pgbtn[aria-expanded='true'] {
-  background: #ede8f2;
+  background: var(--c-viewport);
 }
 .pline {
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--c-white);
 }
 .pflag {
-  color: #fff;
+  color: var(--c-white);
   font: 700 12.5px var(--ui-font);
   opacity: 0.9;
   white-space: nowrap;
@@ -76,12 +84,12 @@
 .pauto .pline {
   background: none;
   height: 0;
-  border-top: 3px dashed #ffffffcc;
+  border-top: 3px dashed rgb(var(--c-white-rgb) / 80%);
 }
 .pauto button {
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--c-white);
   font: 700 13px var(--ui-font);
   padding: 6px 10px;
   border-radius: 16px;
@@ -95,7 +103,7 @@
 }
 .pauto button:hover,
 .pauto button[aria-expanded='true'] {
-  background: #ffffff33;
+  background: rgb(var(--c-white-rgb) / 20%);
 }
 /* at the end of every page: Add page, Add block */
 .pacts {
@@ -112,7 +120,7 @@
   height: 40px;
   border: 0;
   border-radius: 20px;
-  background: #fff;
+  background: var(--c-white);
   color: var(--pd);
   font: 700 15px var(--ui-font);
   padding: 0 16px 0 12px;
@@ -126,10 +134,10 @@
 }
 .pact:hover,
 .pact[aria-expanded='true'] {
-  background: #ede8f2;
+  background: var(--c-viewport);
 }
 .empty.pe {
-  color: #fff;
+  color: var(--c-white);
   opacity: 0.9;
   padding: 2px 4px 4px;
   font-size: 14px;
@@ -139,7 +147,7 @@
   position: relative;
 }
 .card {
-  background: #fff;
+  background: var(--c-white);
   border-radius: var(--r-card);
   padding: 4px var(--pad-card) var(--pad-card);
 }
@@ -220,7 +228,7 @@ textarea {
   font: inherit;
   font-size: 16px;
   color: var(--p);
-  background: #fff;
+  background: var(--c-white);
   border: 2px solid var(--p);
   border-radius: var(--r-in);
   padding: 8px 12px;
@@ -261,7 +269,7 @@ textarea {
   flex: none;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--c-white);
   border-radius: 50%;
 }
 .pick .th .ms {
@@ -270,8 +278,8 @@ textarea {
 /* row/column blocks */
 .sec > .shd {
   background: var(--pd);
-  color: #fff;
-  border-radius: 22px 22px 22px 0;
+  color: var(--c-white);
+  border-radius: var(--r-card) var(--r-card) var(--r-card) 0;
   padding: 4px 6px;
   gap: 8px;
 }
@@ -279,14 +287,14 @@ textarea {
   margin-left: 0;
 }
 .sec > .shd .ib {
-  color: #fff;
+  color: var(--c-white);
 }
 .sec > .shd .dd {
-  background: #ffffff26;
+  background: rgb(var(--c-white-rgb) / 15%);
   font-size: 13px;
   min-height: 30px;
   padding: 2px 4px 2px 10px;
-  border-radius: 15px;
+  border-radius: calc(var(--r-card) - 4px);
   flex: none;
 }
 .sec > .shd .dd > .ms:last-child {
@@ -324,21 +332,21 @@ textarea {
 }
 .dirs {
   display: flex;
-  background: #ffffff26;
-  border-radius: 16px;
+  background: rgb(var(--c-white-rgb) / 15%);
+  border-radius: calc(var(--r-card) - 4px);
   padding: 2px;
 }
 .dirs button {
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--c-white);
   font-size: 14px;
   padding: 5px 12px;
-  border-radius: 14px;
+  border-radius: calc(var(--r-card) - 6px);
   cursor: pointer;
 }
 .dirs button.on {
-  background: #fff;
+  background: var(--c-white);
   color: var(--pd);
   font-weight: 700;
 }
@@ -373,5 +381,5 @@ textarea {
   bottom: -6px;
 }
 .drop-in > .kids {
-  background: #29123d1f;
+  background: rgb(var(--c-purple-dark-rgb) / 12%);
 }

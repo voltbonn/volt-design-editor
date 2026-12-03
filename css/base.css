@@ -4,7 +4,7 @@
 }
 body {
   margin: 0;
-  background: #fff;
+  background: var(--c-white);
   color: var(--p);
   font: 15px/1.4 var(--ui-font);
   overflow-x: clip;
@@ -37,7 +37,7 @@ button {
 .app {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--panel-width));
-  background: #ede8f2;
+  background: var(--c-viewport);
 }
 .left {
   position: relative;
@@ -54,7 +54,7 @@ button {
   bottom: 16px;
   transform: translateX(-50%);
   max-width: calc(100% - 24px);
-  background: #fff3cc;
+  background: var(--c-warning-bg);
   border-radius: 20px;
   box-shadow: var(--pill-shadow);
 }
@@ -113,7 +113,7 @@ html[data-view='editor'] body {
   }
   .panel {
     border-radius: var(--r-panel) var(--r-panel) 0 0;
-    box-shadow: 0 -6px 24px #29123d33;
+    box-shadow: 0 -6px 24px rgb(var(--c-purple-dark-rgb) / 20%);
   }
   .grip {
     display: grid;
@@ -130,7 +130,7 @@ html[data-view='editor'] body {
     width: 44px;
     height: 5px;
     border-radius: 3px;
-    background: #ffffffb3;
+    background: rgb(var(--c-white-rgb) / 70%);
   }
   .pscroll {
     padding-top: 0;
@@ -146,14 +146,14 @@ html[data-view='editor'] body {
 @keyframes flash {
   0%,
   100% {
-    box-shadow: 0 0 0 0 #ff1a8800;
+    box-shadow: 0 0 0 0 rgb(var(--c-highlight-rgb) / 0%);
   }
   25%,
   75% {
-    box-shadow: 0 0 0 5px #ff1a88;
+    box-shadow: 0 0 0 5px var(--c-highlight);
   }
   50% {
-    box-shadow: 0 0 0 2px #ff1a88;
+    box-shadow: 0 0 0 2px var(--c-highlight);
   }
 }
 .flash {
@@ -164,7 +164,7 @@ html[data-view='editor'] body {
   align-items: center;
   gap: 8px;
   color: var(--pd);
-  background: #fdc22040;
+  background: rgb(var(--c-yellow-rgb) / 25%);
   border-radius: 4px;
   padding: 8px 12px;
   font-size: 14px;

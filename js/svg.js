@@ -214,7 +214,7 @@ class SvgCtx {
   bands(y0, y1, low, stops) {
     const id = 'g' + ++this.n;
     this.defs.push(
-      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f3(low ? y0 : y1)}" x2="0" y2="${f3(low ? y1 : y0)}">${stops.map(([o, a]) => `<stop offset="${o}" stop-color="#29123D" stop-opacity="${a}"/>`).join('')}</linearGradient>`,
+      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f3(low ? y0 : y1)}" x2="0" y2="${f3(low ? y1 : y0)}">${stops.map(([o, a]) => `<stop offset="${o}" stop-color="${PAL['purple-dark']}" stop-opacity="${a}"/>`).join('')}</linearGradient>`,
     );
     this.out.push(`<path d="${rectD(0, y0, 1080, y1 - y0)}" fill="url(#${id})"${this.tf}/>`);
   }

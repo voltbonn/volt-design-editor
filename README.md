@@ -5,7 +5,8 @@ A visual editor for Volt social media posts, stories, reel covers and print (DIN
 - Pages with their own blocks, layout, background and logo; one format for all pages. A full page continues on automatic pages, or cuts off what doesn't fit
 - The colour rules of the Volt design are built in: only colours that work on the background can be picked
 - Start page with templates and your designs. Designs are kept in the browser (IndexedDB), never on a server, and saved automatically
-- Export as PNG or JPG (1x, 2x, 3x), ZIP with single pages, vector PDF or SVG, or as a save file (`.voltdesign.zip`) in the same format as the templates
+- Export as PNG or JPG (1x, 2x, 3x), ZIP with single pages, vector PDF or SVG, or a print PDF (PDF/X-4, CMYK, ISO Coated v2 / FOGRA39, with bleed)
+- Download the save file (`.voltdesign.zip`, the button next to "Saved"): the editable design with its images, in the same format as the templates
 - Works offline and can be installed as an app (service worker `sw.js`, `manifest.webmanifest`)
 
 ## Run it locally
@@ -31,36 +32,38 @@ Cloudflare keeps every file for up to 4 hours. Without a version in the address,
 
 ## Where things are
 
-| Path                                                         | What's inside                                                                                     |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `index.html`                                                 | The page. Loads the CSS and the scripts in order                                                  |
-| `css/variables.css`                                          | Colours and sizes of the editor itself                                                            |
-| `css/*.css`                                                  | Styles, one file per part: base, toolbar, preview, layers, popups, modal, fonts                   |
-| `js/config.js`                                               | **Everything you can configure**: post colours, formats, layouts, text styles, sizes, grid, paths |
-| `js/assets.js`                                               | Loads the icons, logos and claims listed in `assets/assets.json`                                  |
-| `js/model.js`                                                | The design: blocks and pages                                                                      |
-| `js/colors.js`                                               | Which colours are allowed where, and what "Auto" means                                            |
-| `js/text.js`, `js/layout.js`, `js/pages.js`, `js/drawing.js` | Drawing a design on a canvas                                                                      |
-| `js/preview.js`                                              | The preview: zoom, pan, guides, hover                                                             |
-| `js/layers.js`, `js/popups.js`, `js/events.js`               | The layers panel and its menus                                                                    |
-| `js/project-file.js`                                         | Save files: writing and reading them, loading templates                                           |
-| `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js`        | Export to images, PDF, SVG and ZIP                                                                |
-| `js/library.js`                                              | Your designs in the browser (IndexedDB), autosave, the Save button, Home                          |
-| `js/home.js`                                                 | The start page                                                                                    |
-| `js/offline.js`, `sw.js`, `manifest.webmanifest`             | Offline mode, updates, installing as an app                                                       |
-| `tools/stamp.py`                                             | Writes the version into `index.html` and `css/fonts.css` (run before every commit)                |
-| `js/main.js`                                                 | Start-up                                                                                          |
-| `assets/`                                                    | Fonts, icons, multicolour icons, logos, claims, example photo                                     |
-| `templates/`                                                 | Templates and mini templates (unzipped save files), listed in `templates/index.json`              |
-| `assets/app/`                                                | App icons                                                                                         |
-| `docs/file-format.md`                                        | The save file format                                                                              |
+| Path                                                         | What's inside                                                                                  |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `index.html`                                                 | The page. Loads the CSS and the scripts in order                                               |
+| `js/palette.js`                                              | **Every colour** (screen and CMYK for print), also copied into CSS as `--c-<name>`             |
+| `css/variables.css`                                          | Sizes and corners of the editor itself                                                         |
+| `css/*.css`                                                  | Styles, one file per part: base, toolbar, preview, layers, popups, modal, fonts                |
+| `js/config.js`                                               | **Everything you can configure**: formats, layouts, text styles, sizes, grid, paths, print PDF |
+| `js/assets.js`                                               | Loads the icons, logos and claims listed in `assets/assets.json`                               |
+| `js/model.js`                                                | The design: blocks and pages                                                                   |
+| `js/colors.js`                                               | Which colours are allowed where, and what "Auto" means                                         |
+| `js/text.js`, `js/layout.js`, `js/pages.js`, `js/drawing.js` | Drawing a design on a canvas                                                                   |
+| `js/preview.js`                                              | The preview: zoom, pan, guides, hover                                                          |
+| `js/layers.js`, `js/popups.js`, `js/events.js`               | The layers panel and its menus                                                                 |
+| `js/project-file.js`                                         | Save files: writing and reading them, loading templates                                        |
+| `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js`        | Export to images, PDF (also PDF/X-4 for print), SVG and ZIP                                    |
+| `js/library.js`                                              | Your designs in the browser (IndexedDB), autosave, the Save button, Home                       |
+| `js/home.js`                                                 | The start page                                                                                 |
+| `js/offline.js`, `sw.js`, `manifest.webmanifest`             | Offline mode, updates, installing as an app                                                    |
+| `tools/stamp.py`                                             | Writes the version into `index.html` and `css/fonts.css` (run before every commit)             |
+| `js/main.js`                                                 | Start-up                                                                                       |
+| `assets/`                                                    | Fonts, icons, multicolour icons, logos, claims, example photo                                  |
+| `templates/`                                                 | Templates and mini templates (unzipped save files), listed in `templates/index.json`           |
+| `assets/app/`                                                | App icons                                                                                      |
+| `assets/icc/`                                                | Colour profiles embedded in the print PDF, with their licences                                 |
+| `docs/file-format.md`                                        | The save file format                                                                           |
 
 The scripts are classic scripts that share one global scope, loaded in the order of `index.html`. There are no dependencies.
 
 ## Add a template
 
 1. Make the design in the editor.
-2. Export → **Save file**.
+2. Click the download button next to **Saved** → **Download save file**.
 3. Either put the `.voltdesign.zip` into `templates/` as it is, or unzip it into a folder there (`templates/my-template/document.json` and `assets/`). Give it a `name` and `description` in `meta` of `document.json`.
 4. Add the file or folder name to `templates/index.json`.
 

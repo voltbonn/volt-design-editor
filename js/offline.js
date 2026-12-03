@@ -24,11 +24,13 @@ function offlineReady() {
       return navigator.serviceWorker.ready;
     })
     .then((reg) => {
-      /* keep what this page loaded, plus what it loads later (PDF fonts) */
+      /* keep what this page loaded, plus what it loads later (PDF fonts, colour profiles for print) */
       const urls = [
         location.href.split('#')[0],
         ...performance.getEntriesByType('resource').map((r) => r.name),
         ...Object.values(PATHS.pdfFonts).map(withV),
+        withV(PRINT.profile),
+        withV(PRINT.rgbProfile),
         'manifest.webmanifest',
         'assets/app/icon-192.png',
         'assets/app/icon-512.png',
