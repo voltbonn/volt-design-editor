@@ -336,7 +336,7 @@ textarea {
   background: none;
   color: var(--c-white);
   font-size: 14px;
-  padding: 5px 12px;
+  padding: 5px 10px;
   border-radius: calc(var(--r-card) - 6px);
   cursor: pointer;
 }
@@ -349,6 +349,21 @@ textarea {
   font-size: 13px;
   opacity: 0.75;
   white-space: nowrap;
+}
+/* where a block of a grid group sits (column, row, columns × rows) */
+.gpos {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(var(--c-white-rgb) / 15%);
+  margin-left: 6px;
+}
+.card .gpos {
+  background: color-mix(in srgb, var(--pd) 10%, transparent);
+  color: var(--pd);
+  margin: 0 4px 0 0;
 }
 .empty {
   font-size: 13px;

@@ -2,13 +2,15 @@
 let REC = null; /* records boxes (with their layer) and gaps, for guides and hover */
 const isFlex = (n) => n.type === 'text' || n.type === 'claim' || n.type === 'section';
 const KIND_NAME = { text: 'Text', icon: 'Icon', image: 'Image', divider: 'Divider', claim: 'Claim', logo: 'Volt logo' };
-function measure(ctx, n, W, d, al, pad = 0) {
-  const it = measure0(ctx, n, W, d, al, pad);
+const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid' };
+/* oy: how far below a row line of the page grid the block starts (for grid groups, which snap to the rows) */
+function measure(ctx, n, W, d, al, pad = 0, oy = 0) {
+  const it = measure0(ctx, n, W, d, al, pad, oy);
   it.id = n.id;
-  it.name = n.type === 'section' ? (n.dir === 'row' ? 'Row' : 'Column') : KIND_NAME[n.type];
+  it.name = n.type === 'section' ? DIR_NAME[n.dir] || 'Column' : KIND_NAME[n.type];
   return it;
 }
-function measure0(ctx, n, W, d, al, pad) {
+function measure0(ctx, n, W, d, al, pad, oy) {
   switch (n.type) {
     case 'text':
       return measureText(ctx, n, W, d, al);
@@ -47,28 +49,34 @@ function measure0(ctx, n, W, d, al, pad) {
       return { w, h, draw: (x, y) => fillPaths(ctx, c.paths, x, y, w / c.w, colorOf(n, d)) };
     }
     case 'section':
-      return n.dir === 'row' ? measureRow(ctx, n, W, d, al) : measureCol(ctx, n.children, W, +n.gap || 80, d, al, pad);
+      return n.dir === 'row'
+        ? measureRow(ctx, n, W, d, al, oy)
+        : n.dir === 'grid'
+          ? measureGrid(ctx, n, W, d, al)
+          : measureCol(ctx, n.children, W, +n.gap || 80, d, al, pad, oy);
   }
   return { w: 0, h: 0, draw() {} };
 }
 const recKind = (it) => it.kind || (it.col || it.row ? 'group' : 'block');
-function measureCol(ctx, kids, W, gap, d, al, pad = 0) {
-  const items = kids.map((k) => measure(ctx, k, W, d, al));
+/* a grid group starts on the next row line of the page grid */
+const snapRow = (rel, oy) =>
+  (oy + rel) % ROW_STEP < 0.5 ? rel : Math.ceil((oy + rel) / ROW_STEP - 1e-6) * ROW_STEP - oy;
+const isGrid = (n) => n.type === 'section' && n.dir === 'grid';
+const hasGrid = (kids) => kids.some((k) => isGrid(k) || (k.children && hasGrid(k.children)));
+function measureCol(ctx, kids, W, gap, d, al, pad = 0, oy = 0) {
+  const tops = [],
+    items = [];
   let h = pad;
-  items.forEach((it, i) => {
+  kids.forEach((k, i) => {
     if (i) h += gap;
+    if (isGrid(k)) h = snapRow(h, oy);
+    const it = measure(ctx, k, W, d, al, 0, oy + h);
+    tops.push(h);
+    items.push(it);
     h += it.h;
   });
   h += pad;
-  const place = (y) => {
-    let cy = y + pad;
-    return items.map((it, i) => {
-      if (i) cy += gap;
-      const r = [it, cy];
-      cy += it.h;
-      return r;
-    });
-  };
+  const place = (y) => items.map((it, i) => [it, y + tops[i]]);
   return {
     w: W,
     h,
@@ -89,7 +97,7 @@ function measureCol(ctx, kids, W, gap, d, al, pad = 0) {
     },
   };
 }
-function measureRow(ctx, n, W, d, al) {
+function measureRow(ctx, n, W, d, al, oy = 0) {
   const gap = 40,
     kids = n.children;
   if (!kids.length) return { w: 0, h: 0, draw() {} };
@@ -103,8 +111,8 @@ function measureRow(ctx, n, W, d, al) {
   /* next to each other, text is never centered: it starts at the left (or the right, for right-to-left text) */
   const items = kids.map((k) =>
     isFlex(k)
-      ? measure(ctx, k, fw, d, 'left', person && k.type === 'section' && k.dir !== 'row' ? 14 : 0)
-      : measure(ctx, k, W, d, 'left'),
+      ? measure(ctx, k, fw, d, 'left', person && k.type === 'section' && k.dir === 'column' ? 14 : 0, oy)
+      : measure(ctx, k, W, d, 'left', 0, oy),
   );
   const rtl = rowRtl(n);
   const solid = items.filter((i) => !i.stretch),
@@ -126,6 +134,110 @@ function measureRow(ctx, n, W, d, al) {
       });
     },
   };
+}
+/* ================= grid groups =================
+   The blocks of a grid group sit freely on the page grid: x and y in columns and rows from the top left of
+   the group, w columns wide and h rows high (n.g = {x, y, w, h, va}). Images fill their columns and rows,
+   everything else is as wide as its columns and as high as it needs (at least h rows) and sits at the top,
+   in the middle or at the bottom of its rows (va). The group is as high as its blocks */
+const ROW_H = 90,
+  ROW_GAP = 20,
+  ROW_STEP = ROW_H + ROW_GAP,
+  COL_GAP = 40;
+const GINFO = {}; /* id → the place of a block in its grid group, as last laid out (for the layers list) */
+const spanW = (F, w) => w * F.col + (w - 1) * COL_GAP;
+const spanH = (h) => h * ROW_STEP - ROW_GAP;
+const rowsFor = (px) => Math.max(1, Math.ceil((px + ROW_GAP) / ROW_STEP - 1e-6));
+const colsOf = (F, W) => Math.max(1, Math.floor((W + COL_GAP + 0.5) / (F.col + COL_GAP)));
+const fillsGrid = (k) => k.type === 'image';
+/* a block in a grid: icons, images and dividers are as wide as their columns */
+const gridNode = (k) => (k.type === 'icon' ? { ...k, size: 920 } : k.type === 'divider' ? { ...k, width: 920 } : k);
+/* the columns a block takes when it comes into a grid group: from its width (images, icons), else all */
+function gridCols(F, k, C) {
+  const px = k.type === 'icon' ? +k.size : k.type === 'image' ? +k.width : 920;
+  if (px >= 920) return C;
+  return Math.max(1, Math.min(C, Math.round((px + COL_GAP) / (F.col + COL_GAP))));
+}
+function gridRowsOfImage(F, k, w) {
+  const sw = spanW(F, w);
+  return rowsFor(k.style === 'normal' ? (sw * 4) / 3 : sw);
+}
+function measureGrid(ctx, n, W, d, al) {
+  const F = FMT[d.fmt],
+    C = colsOf(F, W),
+    kids = n.children;
+  let rows = 0;
+  const items = kids.map((k) => {
+    let g = k.g;
+    if (!g || !(g.w >= 1)) {
+      /* a new block: below the others, as wide as its width (or the group) */
+      const w = gridCols(F, k, C);
+      g = k.g = { x: 0, y: rows, w, h: fillsGrid(k) ? gridRowsOfImage(F, k, w) : 1, va: 'top' };
+    }
+    const w = Math.min(C, Math.max(1, Math.round(g.w))),
+      x = Math.max(0, Math.min(C - w, Math.round(g.x) || 0)),
+      y = Math.max(0, Math.round(g.y) || 0),
+      sw = spanW(F, w);
+    let it, R;
+    if (fillsGrid(k)) {
+      R = Math.max(1, Math.round(g.h) || 1);
+      const sh = spanH(R);
+      it = { w: sw, h: sh, draw: (px, py) => drawImage(ctx, k, px, py, sw, sh) };
+      it.id = k.id;
+      it.name = KIND_NAME.image;
+    } else {
+      it = measure(ctx, gridNode(k), sw, d, al);
+      R = Math.max(Math.round(g.h) || 1, rowsFor(it.h));
+    }
+    const room = spanH(R) - it.h,
+      va = g.va === 'middle' || g.va === 'bottom' ? g.va : 'top',
+      dy = fillsGrid(k) ? 0 : va === 'middle' ? room / 2 : va === 'bottom' ? room : 0;
+    rows = Math.max(rows, y + R);
+    GINFO[k.id] = { x, y, w, h: R, va, C };
+    return { k, it, x, y, w, R, dy, need: fillsGrid(k) ? 1 : rowsFor(it.h) };
+  });
+  const h = rows ? spanH(rows) : 0;
+  return {
+    w: W,
+    h,
+    col: true,
+    grid: true,
+    draw(x, y) {
+      for (const g of items) {
+        const px = x + g.x * (F.col + COL_GAP),
+          py = y + g.y * ROW_STEP;
+        g.it.draw(px, py + g.dy);
+        if (REC) {
+          REC.box(px, py, spanW(F, g.w), spanH(g.R), recKind(g.it), g.k.id, g.it.name);
+          REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);
+        }
+      }
+    },
+  };
+}
+/* a row becomes a grid: its blocks side by side in the first rows (texts share the columns that are left) */
+function gridFromRow(n) {
+  const F = FMT[D.fmt],
+    C = F.cols,
+    kids = n.children.filter((k) => !k.g),
+    fixed = kids.filter((k) => !isFlex(k)).reduce((s, k) => s + gridCols(F, k, C), 0),
+    nf = kids.filter(isFlex).length,
+    fw = Math.max(1, Math.floor((C - fixed) / (nf || 1)));
+  let x = 0,
+    y = 0,
+    lh = 1;
+  for (const k of kids) {
+    const w = Math.min(C, isFlex(k) ? fw : gridCols(F, k, C)),
+      h = fillsGrid(k) ? gridRowsOfImage(F, k, w) : 1;
+    if (x + w > C) {
+      x = 0;
+      y += lh;
+      lh = 1;
+    }
+    k.g = { x, y, w, h, va: 'top' };
+    lh = Math.max(lh, h);
+    x += w;
+  }
 }
 /* a row reads right to left when its first text does */
 function rowRtl(n) {
@@ -156,17 +268,23 @@ function placeRoot(ctx, d) {
   if (L.anchor === 'split' && kids.length > 1) {
     const a = measureCol(ctx, kids.slice(0, -1), F.cw, 80, d, al),
       b = measureCol(ctx, kids.slice(-1), F.cw, 80, d, al);
-    const by = Math.max(F.pad + a.h + 80, H - F.pad - b.h);
+    let by = Math.max(F.pad + a.h + 80, H - F.pad - b.h);
+    if (hasGrid(kids)) by = F.pad + Math.ceil((by - F.pad) / ROW_STEP - 1e-6) * ROW_STEP;
     parts.push([a, F.pad], [b, by]);
     return { parts, h: a.h + 80 + b.h, low: true };
   }
   const c = measureCol(ctx, kids, F.cw, 80, d, al);
-  const y =
+  let y =
     L.anchor === 'bottom'
       ? Math.max(F.pad, H - F.pad - c.h)
       : L.anchor === 'middle'
         ? Math.max(F.pad, (H - c.h) / 2)
         : F.pad;
+  /* with a grid group the content starts on a row line, so the group sits on the page grid */
+  if (hasGrid(kids)) {
+    const k = (y - F.pad) / ROW_STEP;
+    y = F.pad + Math.max(0, L.anchor === 'bottom' ? Math.floor(k + 1e-6) : Math.round(k)) * ROW_STEP;
+  }
   parts.push([c, y]);
   return { parts, h: c.h, low: L.anchor !== 'top' };
 }

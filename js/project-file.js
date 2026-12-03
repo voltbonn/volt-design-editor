@@ -104,6 +104,7 @@ const KNOWN = [
   'direction',
   'gap',
   'children',
+  'grid',
 ];
 const extras = (o, known) => {
   const x = {};
@@ -176,12 +177,14 @@ function docToFile(d, { zip = false } = {}) {
       case 'section':
         Object.assign(b, {
           type: 'group',
-          direction: n.dir === 'row' ? 'row' : 'column',
+          direction: n.dir === 'row' || n.dir === 'grid' ? n.dir : 'column',
           gap: +n.gap || 80,
           children: n.children.map(block),
         });
         break;
     }
+    /* the place of a block in a grid group: column and row (from 0) from its top left, columns and rows it takes */
+    if (n.g) b.grid = { column: n.g.x, row: n.g.y, columns: n.g.w, rows: n.g.h, align: n.g.va || 'top' };
     return { ...n.x, ...b };
   };
   normalizeDoc(d);
@@ -339,6 +342,19 @@ async function fileToDoc(data, ctx = {}) {
     return v;
   };
   const block = (b) => {
+    const n = block0(b),
+      g = b && b.grid;
+    if (n && g && +g.columns >= 1)
+      n.g = {
+        x: Math.max(0, Math.round(+g.column) || 0),
+        y: Math.max(0, Math.round(+g.row) || 0),
+        w: Math.round(+g.columns),
+        h: Math.max(1, Math.round(+g.rows) || 1),
+        va: ['top', 'middle', 'bottom'].includes(g.align) ? g.align : 'top',
+      };
+    return n;
+  };
+  const block0 = (b) => {
     const x = extras(b, KNOWN),
       base = { x };
     switch (b.type) {
@@ -385,7 +401,7 @@ async function fileToDoc(data, ctx = {}) {
         return N.section((b.children || []).map(block).filter(Boolean), {
           x,
           id: nodeId(b.id),
-          dir: b.direction === 'row' ? 'row' : 'column',
+          dir: b.direction === 'row' || b.direction === 'grid' ? b.direction : 'column',
           gap: +b.gap || 80,
         });
       default:

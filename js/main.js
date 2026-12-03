@@ -18,6 +18,8 @@ window.__volt = {
     return TEMPLATES;
   },
   render,
+  find,
+  GINFO,
   N,
   templateDoc,
   createDesign,

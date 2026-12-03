@@ -533,6 +533,9 @@ function duplicateNode(nid) {
   const r = find(nid);
   if (!r || !r.parent) return;
   const c = cloneNode(r.node);
+  /* in a grid group the copy goes below the other blocks */
+  if (r.parent.dir === 'grid' && c.g)
+    c.g.y = Math.max(0, ...r.parent.children.map((k) => (GINFO[k.id] ? GINFO[k.id].y + GINFO[k.id].h : 0)));
   r.parent.children.splice(r.parent.children.indexOf(r.node) + 1, 0, c);
   render();
   const el = document.querySelector(`[data-node="${c.id}"]`);

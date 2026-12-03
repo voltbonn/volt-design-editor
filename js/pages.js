@@ -83,15 +83,19 @@ function paginate(d) {
       h = 0,
       st = start;
     for (const n of blocks) {
-      const bh = measure(MCTX, n, F.cw, v, 'left').h;
-      if (cur.length && h + 80 + bh > avail + 0.5) {
+      /* grid groups start on a row line of the page grid */
+      const at = (t) => (isGrid(n) ? snapRow(t, 0) : t);
+      let top = at(cur.length ? h + 80 : 0),
+        bh = measure(MCTX, n, F.cw, v, 'left', 0, top).h;
+      if (cur.length && top + bh > avail + 0.5) {
         out.push({ blocks: cur, set: k, auto: st.kind === 'auto', start: st });
         sets.push(k);
         cur = [];
-        h = 0;
+        top = 0;
+        bh = measure(MCTX, n, F.cw, v, 'left').h;
         st = { kind: 'auto', id: n.id };
       }
-      h += (cur.length ? 80 : 0) + bh;
+      h = top + bh;
       cur.push(n);
     }
     out.push({ blocks: cur, set: k, auto: st.kind === 'auto', start: st });

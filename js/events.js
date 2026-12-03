@@ -73,8 +73,10 @@ document.addEventListener('click', (e) => {
   } else if (d.dup) {
     duplicateNode(d.dup);
   } else if (d.dir) {
-    const [i, v] = d.dir.split(':');
-    find(i).node.dir = v;
+    const [i, v] = d.dir.split(':'),
+      n = find(i).node;
+    if (v === 'grid' && n.dir === 'row') gridFromRow(n);
+    n.dir = v;
     render();
   } else if (b.id === 'guidesBtn') {
     UI.guides = !UI.guides;
@@ -287,7 +289,8 @@ tree.addEventListener('drop', (e) => {
   e.preventDefault();
   clearMarks();
   if (!drag || !target) return;
-  const node = detach(drag);
+  const from = find(drag)?.parent,
+    node = detach(drag);
   if (target.nid === '__p0') {
     D.root.children.unshift(node);
     target = null;
@@ -300,6 +303,9 @@ tree.addEventListener('drop', (e) => {
     const i = r.parent.children.indexOf(r.node);
     r.parent.children.splice(target.pos === 'before' ? i : i + 1, 0, node);
   }
+  /* a block that comes into a grid group gets a new place there: below the others */
+  const to = target.pos === 'in' ? r.node : r.parent;
+  if (to !== from && to.dir === 'grid') delete node.g;
   target = null;
   render();
 });

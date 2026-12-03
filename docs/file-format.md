@@ -159,8 +159,18 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 | `divider`    | `width`, `color`                                                                                                                                                                                  |
 | `claim`      | `lang`, `color`                                                                                                                                                                                   |
 | `logo`       | `script`, `color` (always full width)                                                                                                                                                             |
-| `group`      | `direction` (`column` or `row`), `gap` (px: 80 or 40), `children`                                                                                                                                 |
+| `group`      | `direction` (`column`, `row` or `grid`), `gap` (px: 80 or 40, only used by columns), `children`                                                                                                   |
 | `page-break` | Only in version 1 files: the next block starts a new page                                                                                                                                         |
+
+### Grid groups
+
+The blocks of a group with `"direction": "grid"` sit freely on the page grid (columns of 200 px, or 280 px for DIN A, with 40 px gaps; rows of 90 px with 20 px gaps). Each block has its place in `grid`, counted from the top left of the group, starting at 0:
+
+```json
+{ "type": "image", "style": "photo", "grid": { "column": 1, "row": 0, "columns": 2, "rows": 3, "align": "top" } }
+```
+
+`columns` and `rows` are the size. Images fill it; every other block is as wide as its columns and as high as it needs (at least `rows`), and sits at the `top`, `middle` or `bottom` of its rows (`align`). The group is as high as its blocks and starts on a row line of the page.
 
 ## Assets
 

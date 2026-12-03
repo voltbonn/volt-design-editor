@@ -21,6 +21,26 @@ function newRec() {
     gap(x, y, w, h, dir) {
       this.gaps.push([x + this.ox, y + this.oy, w, h, dir]);
     },
+    /* a block in a grid group: its group's top left (gx, gy), columns, and where it sits */
+    gkids: [],
+    gkid(id, gid, gx, gy, C, col, cx, cy, g) {
+      this.gkids.push({
+        id,
+        gid,
+        gx: gx + this.ox,
+        gy: gy + this.oy,
+        C,
+        col,
+        x: g.x,
+        y: g.y,
+        w: g.w,
+        R: g.R,
+        need: g.need,
+        ch: g.it.h,
+        fill: fillsGrid(g.k),
+        top: cy + this.oy,
+      });
+    },
   };
 }
 function draw() {
@@ -82,7 +102,7 @@ function drawGuides(rec, P) {
     WL = worldLayout(D, P.pages.length);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, ov.width, ov.height);
-  if (!UI.guides) return;
+  if (!UI.guides && !(gdrag && gdrag.moved)) return; /* while a block in a grid moves, the grid shows */
   g.setTransform(VIEW.res, 0, 0, VIEW.res, 0, 0);
   P.pages.forEach((p, i) => {
     const [x0, y0] = WL.pos[i],
@@ -408,7 +428,8 @@ viewEl.addEventListener('gesturechange', (e) => {
 const PTR = new Map();
 let drag0 = null,
   pinch = null,
-  ldrag = null;
+  ldrag = null,
+  gdrag = null;
 viewEl.addEventListener('pointerdown', (e) => {
   if (e.target.closest('.zbar')) return;
   PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -420,6 +441,7 @@ viewEl.addEventListener('pointerdown', (e) => {
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: VIEW.z };
     drag0 = null;
     endLogoDrag(false);
+    endGridDrag(false);
     return;
   }
   const r = viewEl.getBoundingClientRect(),
@@ -429,8 +451,119 @@ viewEl.addEventListener('pointerdown', (e) => {
     drag0 = null;
     return;
   }
+  const gk = gridKidAt(e.clientX - r.left, e.clientY - r.top);
+  if (gk) {
+    gdrag = { ...gk, x0: e.clientX, y0: e.clientY, moved: false, h };
+    drag0 = null;
+    return;
+  }
   drag0 = { x: e.clientX, y: e.clientY, tx: VIEW.tx, ty: VIEW.ty, moved: false, pan: e.pointerType !== 'mouse' };
 });
+/* ---- blocks in a grid group: drag to move them on the grid, drag an edge to change their columns or rows ---- */
+const COL_STEP = (k) => k.col + COL_GAP;
+function gridBoxOf(k) {
+  return [k.gx + k.x * COL_STEP(k), k.gy + k.y * ROW_STEP, spanW({ col: k.col }, k.w), spanH(k.R)];
+}
+/* the block of a grid group under the pointer (the smallest), and which edge it is near */
+function gridKidAt(sx, sy) {
+  if (!VIEW.rec || !VIEW.rec.gkids) return null;
+  const x = (sx - VIEW.tx) / VIEW.z,
+    y = (sy - VIEW.ty) / VIEW.z,
+    t = Math.min(14 / VIEW.z, 30);
+  let best = null,
+    ba = 1e18;
+  for (const k of VIEW.rec.gkids) {
+    const [bx, by, bw, bh] = gridBoxOf(k);
+    if (x < bx - t / 2 || y < by - t / 2 || x > bx + bw + t / 2 || y > by + bh + t / 2) continue;
+    if (bw * bh < ba) {
+      ba = bw * bh;
+      const m = Math.min(t, bw / 4, bh / 4),
+        edge =
+          Math.abs(x - (bx + bw)) < m
+            ? 'r'
+            : Math.abs(x - bx) < m
+              ? 'l'
+              : Math.abs(y - (by + bh)) < m
+                ? 'b'
+                : Math.abs(y - by) < m
+                  ? 't'
+                  : 'move';
+      best = { k, edge };
+    }
+  }
+  return best;
+}
+const GRID_CURSOR = { l: 'ew-resize', r: 'ew-resize', t: 'ns-resize', b: 'ns-resize', move: 'move' };
+function moveGridDrag(e) {
+  const k = gdrag.k,
+    r = find(k.id);
+  if (!r) return;
+  const n = r.node,
+    S = COL_STEP(k),
+    dx = (e.clientX - gdrag.x0) / VIEW.z,
+    dy = (e.clientY - gdrag.y0) / VIEW.z,
+    minH = k.fill ? 1 : k.need,
+    hs = Math.max(1, Math.round(n.g?.h) || 1);
+  let { x, y, w } = k,
+    h = hs,
+    va = n.g?.va || 'top';
+  if (gdrag.edge === 'move') {
+    x = Math.max(0, Math.min(k.C - w, Math.round((k.x * S + dx) / S)));
+    /* the nearest of: the top, the middle or the bottom of any rows */
+    const want = k.top - k.gy + dy,
+      room = spanH(k.R) - k.ch,
+      offs = k.fill
+        ? [['top', 0]]
+        : [
+            ['top', 0],
+            ['middle', room / 2],
+            ['bottom', room],
+          ];
+    let bd = 1e18;
+    const r0 = Math.max(0, Math.floor(want / ROW_STEP) - 2);
+    for (let row = r0; row <= r0 + 4; row++)
+      for (const [v, o] of offs) {
+        const dd = Math.abs(row * ROW_STEP + o - want);
+        if (dd < bd - 0.01) {
+          bd = dd;
+          y = row;
+          va = v;
+        }
+      }
+  } else if (gdrag.edge === 'r') {
+    w = Math.max(1, Math.min(k.C - k.x, Math.round((k.x * S + spanW(k, k.w) + dx + COL_GAP) / S) - k.x));
+  } else if (gdrag.edge === 'l') {
+    const right = k.x + k.w;
+    x = Math.max(0, Math.min(right - 1, Math.round((k.x * S + dx) / S)));
+    w = right - x;
+  } else if (gdrag.edge === 'b') {
+    h = Math.max(minH, Math.round((spanH(k.R) + dy + ROW_GAP) / ROW_STEP));
+  } else if (gdrag.edge === 't') {
+    const bottom = k.y + k.R;
+    y = Math.max(0, Math.min(bottom - minH, Math.round((k.y * ROW_STEP + dy) / ROW_STEP)));
+    h = bottom - y;
+  }
+  const g = n.g || {};
+  if (g.x === x && g.y === y && g.w === w && g.h === h && g.va === va) return;
+  n.g = { x, y, w, h, va };
+  /* outside a grid the block keeps the width it had here */
+  const px = spanW(k, w);
+  if (n.type === 'image') n.width = px;
+  if (n.type === 'icon') n.size = px;
+  gdrag.changed = true;
+  draw();
+  const b = VIEW.rec.boxes.find((q) => q[5] === k.id);
+  if (b) showHover(b, b[6]);
+}
+function endGridDrag(drop) {
+  if (!gdrag) return;
+  const l = gdrag;
+  gdrag = null;
+  viewEl.classList.remove('dragging-grid');
+  if (l.changed) render();
+  else if (l.moved) draw();
+  else if (drop) jumpTo(l.h || { id: l.k.id });
+}
 /* dragging the logo: the places it may go are shown, it snaps to the nearest one when you let go */
 const ldragEl = document.createElement('div');
 ldragEl.className = 'ldrag';
@@ -505,6 +638,16 @@ viewEl.addEventListener('pointermove', (e) => {
     zoomTo((pinch.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
     return;
   }
+  if (gdrag && PTR.has(e.pointerId)) {
+    if (!gdrag.moved && Math.hypot(e.clientX - gdrag.x0, e.clientY - gdrag.y0) > 4) {
+      gdrag.moved = true;
+      viewEl.classList.add('dragging-grid');
+      viewEl.style.cursor = GRID_CURSOR[gdrag.edge];
+      draw();
+    }
+    if (gdrag.moved) moveGridDrag(e);
+    return;
+  }
   if (ldrag && PTR.has(e.pointerId)) {
     if (!ldrag.moved && Math.hypot(e.clientX - ldrag.x, e.clientY - ldrag.y) > 4) {
       ldrag.moved = true;
@@ -538,6 +681,10 @@ const endPtr = (e) => {
   if (PTR.size < 2) pinch = null;
   if (ldrag) {
     endLogoDrag(e.type === 'pointerup');
+    return;
+  }
+  if (gdrag) {
+    endGridDrag(e.type === 'pointerup');
     return;
   }
   viewEl.classList.remove('panning');
@@ -583,10 +730,14 @@ function hoverAt(sx, sy) {
     viewEl.style.cursor = h ? 'pointer' : '';
     return;
   }
-  const [x, y, w, hh] = h.box;
+  showHover(h.box, h.name);
+  const gk = gridKidAt(sx, sy);
+  viewEl.style.cursor = gk ? GRID_CURSOR[gk.edge] : h.box[4] === 'logo' ? 'grab' : 'pointer';
+}
+function showHover(box, name) {
+  const [x, y, w, hh] = box;
   hov.style.cssText = `display:block;left:${VIEW.tx + x * VIEW.z}px;top:${VIEW.ty + y * VIEW.z}px;width:${w * VIEW.z}px;height:${hh * VIEW.z}px`;
-  hov.firstElementChild.textContent = h.name || '';
-  viewEl.style.cursor = h.box[4] === 'logo' ? 'grab' : 'pointer';
+  hov.firstElementChild.textContent = name || '';
 }
 function hideHover() {
   hov.style.display = 'none';

@@ -216,7 +216,7 @@ const BLOCKS = {
   divider: ['horizontal_rule', 'Divider', 'Full or half width line'],
   claim: ['campaign', 'Claim', 'The Future, Made in Europe, every language'],
   logo: ['flag', 'Volt logo', 'Full width logo, white or purple'],
-  section: ['view_agenda', 'Row or column', 'Groups blocks side by side or stacked'],
+  section: ['view_agenda', 'Group', 'Blocks side by side (row), stacked (column) or freely on the grid'],
 };
 
 /* images: uploads are downscaled so the shorter side is at most this many px */

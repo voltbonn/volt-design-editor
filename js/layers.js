@@ -98,7 +98,7 @@ function renderBar() {
 }
 
 /* ================= layers ================= */
-function fields(n) {
+function fields(n, inGrid = false) {
   switch (n.type) {
     case 'text':
       return (
@@ -109,17 +109,20 @@ function fields(n) {
     case 'icon':
       return (
         trig(`icon:${n.id}`, `<span class="ico">${iconThumb(n.icon)}</span>`, esc(iconOf(n.icon).label)) +
-        trig(`iw:${n.id}`, '', `Width ${n.size}px`) +
+        (inGrid ? '' : trig(`iw:${n.id}`, '', `Width ${n.size}px`)) +
         colorTrig(n)
       );
     case 'image':
       return (
         trig(`style:${n.id}`, '', IMG_STYLE.find((s) => s[0] === n.style)[1]) +
-        trig(`imgw:${n.id}`, '', `Width ${n.width}px`) +
+        (inGrid ? '' : trig(`imgw:${n.id}`, '', `Width ${n.width}px`)) +
         `<label class="pick"><span class="th" style="${n.src ? `background-image:url('${n.src}')` : ''}">${n.src ? '' : ms(n.style === 'person' ? 'person' : 'image')}</span>${n.src ? 'Change photo…' : 'Choose photo…'}<input class="vh" type="file" accept="image/*" data-file="${n.id}"></label>`
       );
     case 'divider':
-      return trig(`dw:${n.id}`, '', DIV_W.find((s) => s[0] === +n.width)[1]) + colorTrig(n);
+      return (
+        (inGrid ? '' : trig(`dw:${n.id}`, '', DIV_W.find((s) => s[0] === +n.width)?.[1] || `${n.width}px`)) +
+        colorTrig(n)
+      );
     case 'claim':
       return trig(`lang:${n.id}`, '', esc(LANG_NAME[n.lang] || n.lang)) + colorTrig(n);
     case 'logo':
@@ -133,13 +136,29 @@ function fields(n) {
   }
   return '';
 }
-function layer(n) {
-  const hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
+/* where a block of a grid group sits: column and row (from 1), columns × rows */
+function gridPos(n) {
+  const g = GINFO[n.id];
+  if (!g) return '';
+  return `<span class="gpos" title="Column ${g.x + 1}, row ${g.y + 1}, ${g.w} column${g.w > 1 ? 's' : ''} wide, ${g.h} row${g.h > 1 ? 's' : ''} high. Drag it in the preview to move it, drag its edges to resize it">X ${g.x + 1} · Y ${g.y + 1} · ${g.w}×${g.h}</span>`;
+}
+function layer(n, parent = null) {
+  const inGrid = parent && parent.dir === 'grid',
+    hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
     del = (l) =>
       `<button class="ib" data-dup="${n.id}" aria-label="Duplicate" title="Duplicate">${ms('content_copy')}</button><button class="ib" data-del="${n.id}" aria-label="${l}" title="${l}">${ms('delete')}</button>`;
-  if (n.type === 'section')
-    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}<div class="dirs" role="group" aria-label="Direction"><button data-dir="${n.id}:row" class="${n.dir === 'row' ? 'on' : ''}" aria-pressed="${n.dir === 'row'}">Row</button><button data-dir="${n.id}:column" class="${n.dir === 'column' ? 'on' : ''}" aria-pressed="${n.dir === 'column'}">Column</button></div><span class="grow"></span>${n.dir === 'row' ? '<span class="fixgap">Gap 40</span>' : trig(`gap:${n.id}`, '', `Gap ${n.gap}`)}${del('Delete row or column')}</div><div class="kids">${n.children.map(layer).join('') || '<div class="empty">Empty. Drag blocks here.</div>'}</div></div>`;
-  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}<b>${BLOCKS[n.type][1]}</b>${del('Delete')}</div><div class="fields">${fields(n)}</div></div></div>`;
+  if (n.type === 'section') {
+    const dirs = ['row', 'column', 'grid']
+      .map(
+        (v) =>
+          `<button data-dir="${n.id}:${v}" class="${n.dir === v ? 'on' : ''}" aria-pressed="${n.dir === v}">${DIR_NAME[v]}</button>`,
+      )
+      .join('');
+    /* only a column has a gap you can change; rows and grids use the gaps of the grid, so none is shown */
+    const gap = n.dir === 'column' ? trig(`gap:${n.id}`, '', `Gap ${n.gap}`) : '';
+    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}<div class="dirs" role="group" aria-label="Type of group">${dirs}</div>${inGrid ? gridPos(n) : ''}<span class="grow"></span>${gap}${del('Delete group')}</div><div class="kids">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+  }
+  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}<b>${BLOCKS[n.type][1]}</b>${inGrid ? gridPos(n) : ''}${del('Delete')}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
 }
 /* the number of page k in the preview (automatic pages count too) */
 const firstOut = (k) =>
