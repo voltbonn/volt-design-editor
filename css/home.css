@@ -319,6 +319,7 @@ body.noscroll {
   border: 0;
   border-radius: 18px;
   padding: 8px 14px;
+  font: 700 15px var(--ui-font);
   cursor: pointer;
   background: rgb(var(--c-white-rgb) / 15%);
   color: var(--c-white);
@@ -327,6 +328,30 @@ body.noscroll {
 .toast button.go {
   background: var(--c-white);
   color: var(--p);
+}
+/* phones: the text, then the buttons, one below the other */
+@media (max-width: 640px) {
+  .toast {
+    flex-direction: column;
+    align-items: stretch;
+    width: calc(100vw - 24px);
+    padding: 16px;
+    gap: 8px;
+    border-radius: var(--r-modal);
+  }
+  .toast > span {
+    padding: 0 4px 6px;
+  }
+  .toast button {
+    padding: 12px 14px;
+    font: 700 16px var(--ui-font);
+  }
+  .toast button.go {
+    order: -1;
+  }
+  .toast > span {
+    order: -2;
+  }
 }
 @media (max-width: 640px) {
   .galall {
@@ -338,5 +363,11 @@ body.noscroll {
   }
   .galrow {
     padding-right: 4px;
+  }
+}
+/* in the editor, the message sits in the middle of the preview, left of the layers panel */
+@media (min-width: 861px) {
+  html[data-view='editor'] .toast {
+    left: calc((100vw - var(--panel-width) - 12px) / 2);
   }
 }

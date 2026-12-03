@@ -140,7 +140,8 @@
   justify-content: space-between;
   gap: 10px;
   /* in the installed app with a see-through title bar, the pills start below the window buttons */
-  padding: max(16px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 8px)) 16px 0 16px;
+  padding: max(16px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 8px))
+    calc(16px + var(--panel-space)) 0 16px;
   pointer-events: none;
 }
 .tpill {
@@ -329,6 +330,8 @@
     display: none;
   }
   .zbar > .ztog {
-    padding: 0 10px;
+    width: var(--pill-in);
+    padding: 0;
+    justify-content: center;
   }
 }

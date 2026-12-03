@@ -36,8 +36,11 @@ button {
 }
 .app {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--panel-width));
+  grid-template-columns: minmax(0, 1fr);
   background: var(--c-viewport);
+  position: relative;
+  /* the layers panel floats over the preview on the right; the preview runs on below it */
+  --panel-space: calc(var(--panel-width) + 12px);
 }
 .left {
   position: relative;
@@ -50,21 +53,30 @@ button {
 .left > .warn {
   position: absolute;
   z-index: 5;
-  left: 50%;
+  left: calc((100% - var(--panel-space)) / 2);
   bottom: 16px;
   transform: translateX(-50%);
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - var(--panel-space) - 24px);
   background: var(--c-warning-bg);
   border-radius: 20px;
   box-shadow: var(--pill-shadow);
 }
-/* the layers panel: a rounded box next to the preview (on phones a sheet you pull up from the bottom) */
+/* the layers panel: a rounded box floating over the right of the preview (on phones a sheet you pull up from the bottom) */
 .right {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--panel-space);
+  pointer-events: none;
   /* below a see-through title bar (installed app) the panel starts lower */
   padding: max(12px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 4px)) 12px 12px 0;
 }
 .panel {
   height: 100%;
+  pointer-events: auto;
+  box-shadow: var(--pill-shadow);
   background: var(--pl);
   border-radius: var(--r-panel);
   display: flex;
@@ -98,14 +110,16 @@ html[data-view='editor'] body {
 }
 @media (max-width: 860px) {
   .app {
-    grid-template-columns: minmax(0, 1fr);
+    --panel-space: 0px;
   }
   .right {
     position: fixed;
     z-index: 6;
     left: 0;
     right: 0;
+    top: auto;
     bottom: 0;
+    width: auto;
     padding: 0;
     height: var(--sheet-h, 45dvh);
     min-height: 76px;

@@ -21,7 +21,6 @@
      so the curves run in parallel */
   --r-panel: 25px; /* the layers panel, like the pills of the top bar */
   --pad-panel: 12px;
-  --pad-panel-top: 5px; /* the buttons at the very top sit 5px from the edge, like in a pill */
   --r-card: calc(var(--r-panel) - var(--pad-panel)); /* blocks, row/column heads in the panel: 13px */
   --pad-card: 6px;
   --r-in: calc(var(--r-card) - var(--pad-card)); /* fields inside a block: 7px */

@@ -157,8 +157,9 @@ redraw = () => {
 function area() {
   return { w: viewEl.clientWidth, h: viewEl.clientHeight };
 }
-/* the top bar floats over the preview (t: the room it takes); on phones the layers panel covers the
-   bottom (b). cy is the middle of what is left in between */
+/* the top bar floats over the preview (t: the room it takes), the layers panel over its right side (r),
+   on phones over the bottom (b). w, h: what is left in between; cx, cy: its middle. Fitting and
+   centring use that part, but the pages can still be moved below the panel */
 const PHONE = matchMedia('(max-width: 860px)');
 function insets() {
   const bar = document.getElementById('bar'),
@@ -166,13 +167,15 @@ function insets() {
     a = area(),
     t = bar ? bar.offsetHeight : 0,
     b = PHONE.matches && panel ? panel.offsetHeight + 12 : 24,
-    h = Math.max(80, a.h - t - b);
-  return { t, b, h, cy: t + h / 2 };
+    r = !PHONE.matches && panel ? panel.parentElement.offsetWidth : 0,
+    h = Math.max(80, a.h - t - b),
+    w = Math.max(80, a.w - r);
+  return { t, b, r, h, w, cy: t + h / 2, cx: w / 2 };
 }
 function fitZ(kind) {
   const a = area(),
     H = FMT[fmtOf(D)].h,
-    w = a.w - 48,
+    w = insets().w - 48,
     h = insets().h - 32;
   return kind === 'page' ? Math.min(w / 1080, h / H) : Math.min(w / VIEW.W, h / VIEW.H);
 }
@@ -188,8 +191,7 @@ function zRange() {
 function clampView() {
   const a = area(),
     z = VIEW.z,
-    { cy } = insets(),
-    cx = a.w / 2;
+    { cy, cx } = insets();
   VIEW.tx = Math.min(cx, Math.max(cx - VIEW.W * z, VIEW.tx));
   VIEW.ty = Math.min(cy, Math.max(cy - VIEW.H * z, VIEW.ty));
 }
@@ -212,7 +214,7 @@ function zoomTo(z, sx, sy) {
   z = Math.max(lo, Math.min(hi, z));
   const a = area();
   if (sx == null) {
-    sx = a.w / 2;
+    sx = insets().cx;
     sy = insets().cy;
   }
   VIEW.tx = sx - ((sx - VIEW.tx) * z) / VIEW.z;
@@ -234,10 +236,10 @@ function fitView(kind) {
   VIEW.z = z;
   const I = insets();
   if (kind === 'all') {
-    VIEW.tx = (a.w - VIEW.W * z) / 2;
+    VIEW.tx = (I.w - VIEW.W * z) / 2;
     VIEW.ty = I.t + (I.h - VIEW.H * z) / 2;
   } else {
-    VIEW.tx = vert ? (a.w - 1080 * z) / 2 : 24;
+    VIEW.tx = vert ? (I.w - 1080 * z) / 2 : 24;
     VIEW.ty = vert ? I.t + 16 : I.t + (I.h - H * z) / 2;
   }
   clampView();
@@ -250,7 +252,7 @@ function rememberView() {
   const a = area(),
     v = {
       zoom: Math.round(VIEW.z * 10000) / 10000,
-      x: Math.round((a.w / 2 - VIEW.tx) / VIEW.z),
+      x: Math.round((insets().cx - VIEW.tx) / VIEW.z),
       y: Math.round((insets().cy - VIEW.ty) / VIEW.z),
     };
   if (D.view && D.view.zoom === v.zoom && D.view.x === v.x && D.view.y === v.y) return;
@@ -263,7 +265,7 @@ function restoreView(v) {
   const a = area(),
     [lo, hi] = zRange();
   VIEW.z = Math.max(lo, Math.min(hi, +v.zoom));
-  VIEW.tx = a.w / 2 - (+v.x || 0) * VIEW.z;
+  VIEW.tx = insets().cx - (+v.x || 0) * VIEW.z;
   VIEW.ty = insets().cy - (+v.y || 0) * VIEW.z;
   clampView();
   applyView();
@@ -276,7 +278,7 @@ function showPage(i) {
     a = area(),
     z = VIEW.z,
     I = insets();
-  if (VIEW.tx + (x + w) * z > a.w) VIEW.tx = a.w - (x + w) * z - 24;
+  if (VIEW.tx + (x + w) * z > I.w) VIEW.tx = I.w - (x + w) * z - 24;
   if (VIEW.tx + x * z < 0) VIEW.tx = -x * z + 24;
   if (VIEW.ty + (y + h) * z > a.h - I.b) VIEW.ty = a.h - I.b - (y + h) * z;
   if (VIEW.ty + y * z < I.t) VIEW.ty = I.t - y * z;
@@ -514,9 +516,13 @@ function jumpTo(h) {
 let lastSize = '';
 /* the window, the top bar (one or two rows) or the panel (phones) changed size */
 const sizeObserver = new ResizeObserver(() => {
-  const k = [viewEl.clientWidth, viewEl.clientHeight, document.getElementById('bar').offsetHeight, insets().b].join(
-    'x',
-  );
+  const k = [
+    viewEl.clientWidth,
+    viewEl.clientHeight,
+    document.getElementById('bar').offsetHeight,
+    insets().b,
+    insets().r,
+  ].join('x');
   if (k === lastSize) return;
   lastSize = k;
   if (VIEW.ready) {

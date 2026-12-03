@@ -7,14 +7,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  /* 5px from the panel's edge, so the 40px buttons (corner 20px) run parallel to its 25px corner */
-  margin: calc(var(--pad-panel-top) - var(--pad-panel)) calc(var(--pad-panel-top) - var(--pad-panel)) 14px;
-}
-/* phones: below the grip, there is no corner to follow at the top */
-@media (max-width: 860px) {
-  .ptop {
-    margin-top: 0;
-  }
+  margin: 0 0 14px;
 }
 .ptop .grow {
   flex: 1;
@@ -22,6 +15,8 @@
 .ptop .dd {
   font: 700 15px var(--ui-font);
   height: 40px;
+  /* in the panel's corner, at the panel's padding: the corner of a block (panel corner minus padding) */
+  border-radius: var(--r-card);
   padding: 0 10px 0 12px;
 }
 .ptop .dd .th {
@@ -33,7 +28,7 @@
 }
 /* the head of a page: its settings, then a line */
 .pg {
-  margin-bottom: 26px;
+  margin-bottom: 64px; /* clearly apart from the next page */
 }
 .phead {
   display: flex;
