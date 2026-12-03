@@ -20,9 +20,20 @@ const logoAllowed = (d) =>
   new Set(d.photo || d.bg === 'purple' ? ['white'] : d.bg === 'white' ? ['purple'] : ['white', 'purple']);
 /* the logo of a page follows the background */
 const pageLogoKey = (d) => logoKey(d);
+/* the colour of a bar decides the colours on it like a page background: light bars like white, dark ones like purple */
+const barKind = (c) =>
+  c === 'white' || c.endsWith('-light') ? 'white' : c === 'purple' || c.endsWith('-dark') ? 'purple' : c;
+/* the page as the blocks in a bar see it: the bar's colour as background (fill: the real colour) */
+const barView = (bar, d) => {
+  const c = colorKey(bar, d);
+  return { ...d, bg: barKind(c), fill: PAL[c], photo: false };
+};
 function autoColor(n, d) {
   const b = bgKind(d),
     big = isBig(n);
+  /* bars: darker than the page (lighter than a white page) */
+  if (n.type === 'section')
+    return b === 'white' ? 'purple' : b === 'photo' || b === 'purple' ? 'purple-dark' : b + '-dark';
   if (n.type === 'logo') return logoKey(d);
   if (multiOnly(n) && (b === 'purple' || b === 'white')) return 'multi';
   if (b === 'photo') return 'white';
@@ -43,6 +54,11 @@ function allowed(n, d) {
     big = isBig(n),
     s = new Set();
   if (n.type === 'logo') return logoAllowed(d);
+  /* bars: every colour but the page's own */
+  if (n.type === 'section') {
+    ['white', ...HUES.flatMap((h) => [h + '-light', h, h + '-dark'])].forEach((c) => c !== d.bg && s.add(c));
+    return s;
+  }
   /* multicolour versions only work on purple and white */
   if (multiOnly(n) && (b === 'purple' || b === 'white')) {
     s.add('multi');
@@ -94,10 +110,12 @@ function fixColors() {
   if (!LAST) return;
   LAST.pages.forEach((p, i) => {
     const v = pv(D, i, p.blocks);
-    const fx = (n) => {
+    /* blocks in a bar follow the bar's colour */
+    const fx = (n, v, parent) => {
       if (n.color && n.color !== 'auto' && !allowed(n, v).has(n.color)) n.color = 'auto';
-      (n.children || []).forEach(fx);
+      const inner = isBarIn(n, parent) ? barView(n, v) : v;
+      (n.children || []).forEach((c) => fx(c, inner, n));
     };
-    p.blocks.forEach(fx);
+    p.blocks.forEach((b) => fx(b, v, null));
   });
 }

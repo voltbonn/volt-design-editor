@@ -97,6 +97,11 @@ function renderBar() {
   if (b) b.innerHTML = `${fmtThumb(f, PAL.white)}<span class="lbl">${esc(FMT[f].name)}</span>${ms('expand_more')}`;
 }
 
+/* the picture of a bar chart: bars standing side by side (side) or lying below each other */
+function chartIcon(side) {
+  const r = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/>`;
+  return `<svg class="cico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${side ? r(3, 13, 5, 8) + r(9.5, 8, 5, 13) + r(16, 3, 5, 18) : r(3, 3, 8, 5) + r(3, 9.5, 13, 5) + r(3, 16, 18, 5)}</svg>`;
+}
 /* small pictures of the corner radius of an image: rounded (event), round (person), sharp corners (3:4) */
 function shapeIcon(style) {
   const sh =
@@ -184,6 +189,15 @@ function layer(n, parent = null) {
     menu = (cls, label) =>
       `<button class="${cls}" data-pop="node:${n.id}" aria-haspopup="true" aria-expanded="false" title="Type, duplicate, delete">${label}${ms('expand_more')}</button>`,
     pos = inFree ? freePos(n) : inGrid ? gridPos(n) : '';
+  if (isChart(n)) {
+    const side = n.dir !== 'column',
+      badge = `<span class="gbadge" title="Change it in the menu">${side ? `Columns · ${+n.rows || CHART.rowsDefault} rows high` : 'Rows'}</span>`;
+    return `<div class="node sec bchart" data-node="${n.id}"><div class="shd hd">${hdl}${menu('bmenu', `${chartIcon(side)}<b>Bar chart</b>`)}<span class="grow"></span>${badge}${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">No bars yet.</div>`}</div><div class="cacts"><button class="pact" data-addbar="${n.id}">${ms('add')}Add bar</button></div></div>`;
+  }
+  if (isBarIn(n, parent)) {
+    const val = `<label class="bval" title="The value of this bar: the biggest value fills the chart, the others are as big as their value makes them">Value<input type="number" inputmode="decimal" min="0" step="any" value="${esc(n.value ?? 0)}" data-value="${n.id}" aria-label="Value"></label>`;
+    return `<div class="node sec cbar" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Bar</span>`)}${val}${trig(`color:${n.id}`, `<span class="sw0" style="background:${swatchOf(n, pvOf(n))}"></span>`, '', 'bcol')}<span class="grow"></span>${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+  }
   if (n.type === 'section') {
     const gap =
       n.dir === 'column'

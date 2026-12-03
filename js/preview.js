@@ -54,7 +54,7 @@ function newRec() {
         y: g.y,
         w: g.it.w,
         h: g.it.h,
-        type: g.k.type,
+        type: standing(g.k) ? 'chart' : g.k.type,
       });
     },
   };
@@ -531,7 +531,7 @@ function gridKidAt(sx, sy) {
     if (bw * bh >= ba) continue;
     ba = bw * bh;
     const m = Math.min(t, bw / 4, bh / 4),
-      tall = k.type === 'image' || k.type === 'icon',
+      tall = k.type === 'image' || k.type === 'icon' || k.type === 'chart',
       edge =
         Math.abs(x - (bx + bw)) < m
           ? 'r'
@@ -555,7 +555,7 @@ function moveFreeDrag(e) {
   const n = r.node,
     dx = (e.clientX - gdrag.x0) / VIEW.z,
     dy = (e.clientY - gdrag.y0) / VIEW.z,
-    img = k.type === 'image',
+    img = k.type === 'image' || k.type === 'chart',
     ic = k.type === 'icon',
     ratio = k.h / Math.max(1, k.w),
     E = gdrag.edge,

@@ -37,7 +37,7 @@ const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid', free: 'Free' };
 function measure(ctx, n, W, d, al, pad = 0, oy = 0) {
   const it = measure0(ctx, n, W, d, al, pad, oy);
   it.id = n.id;
-  it.name = n.type === 'section' ? DIR_NAME[n.dir] || 'Column' : KIND_NAME[n.type];
+  it.name = isChart(n) ? 'Bar chart' : n.type === 'section' ? DIR_NAME[n.dir] || 'Column' : KIND_NAME[n.type];
   return it;
 }
 function measure0(ctx, n, W, d, al, pad, oy) {
@@ -79,6 +79,7 @@ function measure0(ctx, n, W, d, al, pad, oy) {
       return { w, h, draw: (x, y) => fillPaths(ctx, c.paths, x, y, w / c.w, colorOf(n, d)) };
     }
     case 'section':
+      if (isChart(n)) return measureChart(ctx, n, W, d, al);
       return n.dir === 'row'
         ? measureRow(ctx, n, W, d, al, oy)
         : n.dir === 'grid'
@@ -119,14 +120,16 @@ const recKind = (it) => it.kind || (it.col || it.row ? 'group' : 'block');
 const snapRow = (rel, oy) =>
   (oy + rel) % ROW_STEP < 0.5 ? rel : Math.ceil((oy + rel) / ROW_STEP - 1e-6) * ROW_STEP - oy;
 const isGrid = (n) => n.type === 'section' && n.dir === 'grid';
-const hasGrid = (kids) => kids.some((k) => isGrid(k) || (k.children && hasGrid(k.children)));
+/* grid groups and bar charts sit on the rows of the page grid */
+const snapsRow = (n) => isGrid(n) || isChart(n);
+const hasGrid = (kids) => kids.some((k) => snapsRow(k) || (k.children && hasGrid(k.children)));
 function measureCol(ctx, kids, W, gap, d, al, pad = 0, oy = 0) {
   const tops = [],
     items = [];
   let h = pad;
   kids.forEach((k, i) => {
     if (i) h += gap;
-    if (isGrid(k)) h = snapRow(h, oy);
+    if (snapsRow(k)) h = snapRow(h, oy);
     const it = measure(ctx, k, W, d, al, 0, oy + h);
     tops.push(h);
     items.push(it);
@@ -206,7 +209,9 @@ const spanW = (F, w) => w * F.col + (w - 1) * COL_GAP;
 const spanH = (h) => h * ROW_STEP - ROW_GAP;
 const rowsFor = (px) => Math.max(1, Math.ceil((px + ROW_GAP) / ROW_STEP - 1e-6));
 const colsOf = (F, W) => Math.max(1, Math.floor((W + COL_GAP + 0.5) / (F.col + COL_GAP)));
-const fillsGrid = (k) => k.type === 'image';
+const standing = (k) =>
+  isChart(k) && k.dir !== 'column'; /* a bar chart with bars side by side: as high as you make it */
+const fillsGrid = (k) => k.type === 'image' || standing(k);
 /* a block in a grid: icons, images and dividers are as wide as their columns */
 const gridNode = (k) => (k.type === 'icon' ? { ...k, size: 920 } : k.type === 'divider' ? { ...k, width: 920 } : k);
 /* the columns a block takes when it comes into a grid group: from its width (images, icons), else all */
@@ -216,6 +221,7 @@ function gridCols(F, k, C) {
   return Math.max(1, Math.min(C, Math.round((px + COL_GAP) / (F.col + COL_GAP))));
 }
 function gridRowsOfImage(F, k, w) {
+  if (standing(k)) return Math.max(1, Math.round(+k.rows) || CHART.rowsDefault);
   const sw = spanW(F, w);
   return rowsFor(k.style === 'normal' ? (sw * 4) / 3 : sw);
 }
@@ -239,9 +245,11 @@ function measureGrid(ctx, n, W, d, al) {
     if (fillsGrid(k)) {
       R = Math.max(1, Math.round(g.h) || 1);
       const sh = spanH(R);
-      it = { w: sw, h: sh, draw: (px, py) => drawImage(ctx, k, px, py, sw, sh) };
+      it = standing(k)
+        ? measureChart(ctx, k, sw, d, al, sh)
+        : { w: sw, h: sh, draw: (px, py) => drawImage(ctx, k, px, py, sw, sh) };
       it.id = k.id;
-      it.name = KIND_NAME.image;
+      it.name = standing(k) ? 'Bar chart' : KIND_NAME.image;
     } else {
       it = measure(ctx, gridNode(k), sw, d, al);
       R = Math.max(Math.round(g.h) || 1, rowsFor(it.h));
@@ -283,6 +291,7 @@ function freeStart(k, W, y) {
   const w = k.type === 'icon' ? iconW(k, W) : k.type === 'image' ? Math.min(+k.width >= 920 ? W : +k.width, W) : W,
     fr = { x: 0, y: Math.round(y), w: Math.round(w) };
   if (k.type === 'image') fr.h = Math.round(k.style === 'normal' ? (w * 4) / 3 : w);
+  if (standing(k)) fr.h = spanH(+k.rows || CHART.rowsDefault);
   return fr;
 }
 function measureFree(ctx, n, W, d, al) {
@@ -299,6 +308,10 @@ function measureFree(ctx, n, W, d, al) {
       it = { w, h, draw: (px, py) => drawImage(ctx, k, px, py, w, h) };
       it.id = k.id;
       it.name = KIND_NAME.image;
+    } else if (standing(k)) {
+      it = measureChart(ctx, k, w, d, al, Math.max(20, +f.h || spanH(+k.rows || CHART.rowsDefault)));
+      it.id = k.id;
+      it.name = 'Bar chart';
     } else it = measure(ctx, gridNode(k), w, d, al);
     bottom = Math.max(bottom, y + it.h);
     FINFO[k.id] = { x, y, w: Math.round(it.w), h: Math.round(it.h) };
@@ -320,6 +333,79 @@ function measureFree(ctx, n, W, d, al) {
     },
   };
 }
+/* ================= bar charts =================
+   Bars side by side (dir 'row'): all as wide as each other with the 40px gap of the columns between them, the
+   highest as high as the chart (rows rows of the page grid, or H0 px in a grid or free group), the others as high
+   as their value makes them, all standing on the bottom. Bars below each other (dir 'column'): 20px apart like the
+   rows of the grid, each as many rows high as its blocks need, the longest as wide as the chart. In a bar its blocks
+   have 40px padding and 20px between them. Other groups (free, grid) lie over the whole chart */
+function measureChart(ctx, n, W, d, al, H0) {
+  const bars = n.children.filter((k) => isBarIn(k, n)),
+    layers = n.children.filter((k) => !isBarIn(k, n)),
+    vals = bars.map((b) => Math.max(0, +b.value || 0)),
+    vmax = Math.max(0, ...vals) || 1,
+    P = CHART.pad,
+    side = n.dir !== 'column';
+  const inner = (bar, w) => {
+    IN_BAR++;
+    try {
+      const v = barView(bar, d);
+      return bar.dir === 'row'
+        ? measureRow(ctx, bar, w, v, 'left')
+        : measureCol(ctx, bar.children, w, CHART.gap, v, 'left');
+    } finally {
+      IN_BAR--;
+    }
+  };
+  const place = [];
+  let H = 0;
+  if (side) {
+    H = H0 != null ? H0 : spanH(Math.max(1, Math.round(+n.rows) || CHART.rowsDefault));
+    const bw = bars.length ? (W - COL_GAP * (bars.length - 1)) / bars.length : W;
+    bars.forEach((bar, i) => {
+      const bh = (H * vals[i]) / vmax;
+      place.push({ bar, c: inner(bar, Math.max(20, bw - 2 * P)), x: i * (bw + COL_GAP), y: H - bh, w: bw, h: bh });
+    });
+  } else {
+    bars.forEach((bar, i) => {
+      const bw = (W * vals[i]) / vmax,
+        c = inner(bar, Math.max(120, bw - 2 * P)),
+        h = spanH(rowsFor(c.h + 2 * P));
+      if (i) H += ROW_GAP;
+      place.push({ bar, c, x: 0, y: H, w: bw, h });
+      H += h;
+    });
+  }
+  const lay = layers.map((k) => measure(ctx, k, W, d, al));
+  return {
+    w: W,
+    h: H,
+    col: true,
+    chart: true,
+    draw(x, y) {
+      for (const b of place) {
+        const bx = x + b.x,
+          by = y + b.y,
+          it = {
+            id: b.bar.id,
+            draw: () => {
+              if (b.w > 0 && b.h > 0) {
+                ctx.fillStyle = barView(b.bar, d).fill;
+                ctx.fillRect(bx, by, b.w, b.h);
+              }
+              b.c.draw(bx + P, by + P);
+            },
+          };
+        drawItem(it);
+        if (REC) REC.box(bx, by, b.w, b.h, 'group', b.bar.id, 'Bar');
+      }
+      for (const it of lay) {
+        drawItem(it, x, y);
+        if (REC) REC.box(x, y, it.w, it.h, recKind(it), it.id, it.name);
+      }
+    },
+  };
+}
 /* a group becomes free: its blocks keep the places they had */
 function freeFromLayout(n) {
   const box = (id) => VIEW.rec && VIEW.rec.boxes.find((b) => b[5] === id),
@@ -329,7 +415,7 @@ function freeFromLayout(n) {
     const cb = box(c.id);
     if (!cb) continue;
     c.fr = { x: Math.round(cb[0] - gb[0]), y: Math.round(cb[1] - gb[1]), w: Math.round(cb[2]) };
-    if (c.type === 'image') c.fr.h = Math.round(cb[3]);
+    if (c.type === 'image' || standing(c)) c.fr.h = Math.round(cb[3]);
   }
 }
 /* a row becomes a grid: its blocks side by side in the first rows (texts share the columns that are left) */

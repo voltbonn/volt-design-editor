@@ -83,8 +83,8 @@ function paginate(d) {
       h = 0,
       st = start;
     for (const n of blocks) {
-      /* grid groups start on a row line of the page grid */
-      const at = (t) => (isGrid(n) ? snapRow(t, 0) : t);
+      /* grid groups and bar charts start on a row line of the page grid */
+      const at = (t) => (snapsRow(n) ? snapRow(t, 0) : t);
       let top = at(cur.length ? h + 80 : 0),
         bh = measure(MCTX, n, F.cw, v, 'left', 0, top).h;
       if (cur.length && top + bh > avail + 0.5) {
@@ -119,10 +119,19 @@ const topOf = (nid) => {
   }
   return n;
 };
+/* the page as a block sees it (in a bar of a bar chart: the bar's colour is its background) */
 const pvOf = (n) => {
   const t = topOf(n.id),
-    i = t && LAST ? (LAST.pageOf[t.id] ?? 0) : 0;
-  return pv(D, i, LAST ? LAST.pages[i]?.blocks : []);
+    i = t && LAST ? (LAST.pageOf[t.id] ?? 0) : 0,
+    v = pv(D, i, LAST ? LAST.pages[i]?.blocks : []);
+  const bars = [];
+  let r = find(n.id);
+  while (r && r.parent) {
+    const up = find(r.parent.id);
+    if (up && isBarIn(r.parent, up.parent)) bars.unshift(r.parent);
+    r = up;
+  }
+  return bars.reduce((w, b) => barView(b, w), v);
 };
 function renderPage(ctx, d, i, blocks) {
   const v = pv(d, i, blocks),

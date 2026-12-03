@@ -108,6 +108,9 @@ const KNOWN = [
   'rotation',
   'fit',
   'free',
+  'chart',
+  'rows',
+  'value',
 ];
 const extras = (o, known) => {
   const x = {};
@@ -187,6 +190,10 @@ function docToFile(d, { zip = false } = {}) {
           gap: +n.gap || 80,
           children: n.children.map(block),
         });
+        /* a bar chart, its height in rows of the grid (bars side by side); a bar's value and colour */
+        if (n.chart === 'bar') Object.assign(b, { chart: 'bar', rows: +n.rows || CHART.rowsDefault });
+        if (n.value != null) b.value = +n.value || 0;
+        if (n.color) b.color = n.color;
         break;
     }
     /* the place of a block in a grid group: column and row (from 0) from its top left, columns and rows it takes */
@@ -419,6 +426,9 @@ async function fileToDoc(data, ctx = {}) {
           id: nodeId(b.id),
           dir: ['row', 'grid', 'free'].includes(b.direction) ? b.direction : 'column',
           gap: +b.gap || 80,
+          ...(b.chart === 'bar' ? { chart: 'bar', rows: Math.max(1, Math.round(+b.rows) || CHART.rowsDefault) } : {}),
+          ...(b.value != null && isFinite(+b.value) ? { value: Math.max(0, +b.value) } : {}),
+          ...(typeof b.color === 'string' ? { color: b.color } : {}),
         });
       default:
         console.warn('Unknown block type, skipped:', b.type);

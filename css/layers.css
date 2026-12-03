@@ -438,3 +438,59 @@ body.sorting * {
 .fields .dd.wide {
   flex-basis: 100%;
 }
+
+/* a bar chart: a block (white) that holds groups, its bars; a line runs down beside them like at a group */
+.sec.bchart > .shd {
+  background: var(--c-white);
+  color: var(--pd);
+}
+.sec.bchart > .shd .bmenu {
+  gap: 6px;
+}
+.sec.bchart > .shd .cico {
+  color: var(--p);
+}
+.sec.bchart > .shd .gbadge {
+  background: color-mix(in srgb, var(--pd) 10%, transparent);
+}
+.sec.bchart > .kids::before {
+  background: var(--c-white);
+}
+.sec.bchart > .kids::after {
+  background: radial-gradient(circle at 100% 100%, transparent 7.5px, var(--c-white) 8px);
+}
+.cacts {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 0 4px 18px;
+}
+/* a bar: a group with a bigger head, its value and its colour right there */
+.sec.cbar > .shd {
+  min-height: 48px;
+}
+.bval {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.bval input {
+  width: 84px;
+  font: 700 15px Ubuntu;
+  color: var(--pd);
+  background: var(--c-white);
+  border: 0;
+  border-radius: calc(var(--r-card) - 4px);
+  padding: 6px 8px;
+}
+.bval input:focus-visible {
+  outline: 2px solid var(--c-white);
+  outline-offset: 2px;
+}
+.sec > .shd .dd.bcol {
+  padding: 2px 2px 2px 8px;
+}
+.sec > .shd .dd.bcol .lbl {
+  display: none;
+}

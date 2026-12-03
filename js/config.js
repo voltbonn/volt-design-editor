@@ -215,6 +215,8 @@ const GROUP_TYPES = [
   ['grid', 'Grid', 'Move everything freely on the page grid'],
   ['free', 'Free', 'Move and size everything to the pixel, also over other blocks'],
 ];
+/* bar charts: the height of standing bars in rows of the page grid, the padding in a bar and the gap between its blocks */
+const CHART = { rows: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], rowsDefault: 7, pad: 40, gap: 20 };
 const GAPS = [
   [80, 'Gap 80', 'Between blocks'],
   [40, 'Gap 40', 'Very small things, e.g. date and details'],
@@ -228,7 +230,8 @@ const BLOCKS = {
   divider: ['horizontal_rule', 'Divider', 'Full or half width line'],
   claim: ['campaign', 'Claim', 'The Future, Made in Europe, every language'],
   logo: ['flag', 'Volt logo', 'Full width logo, white or purple'],
-  section: ['view_agenda', 'Group', 'Blocks side by side (row), stacked (column) or freely on the grid'],
+  chart: ['bar_chart', 'Bar chart', 'Bars from your numbers, on the page grid'],
+  section: ['view_agenda', 'Group', 'Blocks side by side, stacked, on the grid or anywhere'],
 };
 
 /* images: uploads are downscaled so the shorter side is at most this many px */

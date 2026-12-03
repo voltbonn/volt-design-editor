@@ -15,6 +15,26 @@ const N = {
   pagebreak: () => ({ id: id(), type: 'pagebreak' }),
   section: (children = [], o = {}) => ({ id: id(), type: 'section', dir: 'column', gap: 80, children, ...o }),
 };
+/* a bar chart: a group (chart 'bar') whose rows and columns are its bars. dir 'row': the bars stand side by side
+   and are as high as their value (the highest is rows grid rows high); dir 'column': they lie below each other
+   and are as wide as their value. A bar has a value and a colour; free and grid groups in a chart lie over it */
+N.bar = (value = 50, kids) =>
+  N.section(kids || [N.text({ size: 'h3', text: `${value} seats` }), N.text({ size: 'text', text: '2026' })], {
+    gap: 20,
+    value,
+    color: 'auto',
+  });
+N.chart = () =>
+  N.section(
+    [
+      N.bar(14, [N.text({ size: 'h3', text: '14 seats' }), N.text({ size: 'text', text: '2021' })]),
+      N.bar(62, [N.text({ size: 'h3', text: '62 seats' }), N.text({ size: 'text', text: '2026' })]),
+      N.section([N.icon({ icon: 'next-page', size: 120, rot: -45, color: 'white', fr: { x: 360, y: 530, w: 160 } })], {
+        dir: 'free',
+      }),
+    ],
+    { chart: 'bar', dir: 'row', rows: 7, gap: 40 },
+  );
 const row = (kids) => N.section(kids, { dir: 'row', gap: 40 });
 const col40 = (kids) => N.section(kids, { gap: 40 });
 /* layouts: where the content sits (see ALIGNS in js/config.js) */

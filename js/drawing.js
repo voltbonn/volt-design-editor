@@ -130,18 +130,14 @@ function drawMulti(ctx, m, x, y, w, d, mono) {
   const col = (r) =>
     mono
       ? r === 'bg'
-        ? d.photo
-          ? PAL.purple
-          : PAL[d.bg]
+        ? d.fill || (d.photo ? PAL.purple : PAL[d.bg])
         : mono
       : r === 'fg'
         ? white
           ? PAL.purple
           : PAL.white
         : r === 'bg'
-          ? white
-            ? PAL.white
-            : PAL.purple
+          ? d.fill || (white ? PAL.white : PAL.purple)
           : r === 'accent'
             ? PAL['purple-light']
             : r;

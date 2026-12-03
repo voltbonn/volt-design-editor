@@ -151,16 +151,16 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 
 ## Blocks
 
-| type         | Fields                                                                                                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`       | `style` (`title`, `headline-1`, `subtitle`, `headline-2`, `headline-3`, `text`, `text-small`), `color`, `text`. In the text, `**bold**` and `_italic_` work. An empty line starts a new paragraph |
-| `icon`       | `icon` (an id from `assets/assets.json`, or `{ "asset": "icon-1" }` for an uploaded SVG), `width`, `color`                                                                                        |
-| `image`      | `style` (`event`, `person`, `photo`), `width`, `asset` (missing = placeholder)                                                                                                                    |
-| `divider`    | `width`, `color`                                                                                                                                                                                  |
-| `claim`      | `lang`, `color`                                                                                                                                                                                   |
-| `logo`       | `script`, `color` (always full width)                                                                                                                                                             |
-| `group`      | `direction` (`column`, `row` or `grid`), `gap` (px: 80 or 40, only used by columns), `children`                                                                                                   |
-| `page-break` | Only in version 1 files: the next block starts a new page                                                                                                                                         |
+| type         | Fields                                                                                                                                                                                                                                                                                                                                                               |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`       | `style` (`title`, `headline-1`, `subtitle`, `headline-2`, `headline-3`, `text`, `text-small`), `color`, `text`, `fit` (optional, `{ "shrink": true, "grow": true }`: every line gets the font size that makes it as wide as the box, smaller when too wide, bigger when narrower). In the text, `**bold**` and `_italic_` work. An empty line starts a new paragraph |
+| `icon`       | `icon` (an id from `assets/assets.json`, or `{ "asset": "icon-1" }` for an uploaded SVG), `width`, `color`, `rotation` (optional, degrees: `7`, `-7`, `45`, `90`, `135`, `180`, `-135`, `-90`, `-45`; only the drawing turns, the icon takes the same room)                                                                                                          |
+| `image`      | `style` (`event`, `person`, `photo`), `width`, `asset` (missing = placeholder)                                                                                                                                                                                                                                                                                       |
+| `divider`    | `width`, `color`                                                                                                                                                                                                                                                                                                                                                     |
+| `claim`      | `lang`, `color`                                                                                                                                                                                                                                                                                                                                                      |
+| `logo`       | `script`, `color` (always full width)                                                                                                                                                                                                                                                                                                                                |
+| `group`      | `direction` (`column`, `row`, `grid` or `free`), `gap` (px: 80 or 40, only used by columns), `children`. A bar chart also has `chart` (`"bar"`) and `rows`; its bars have `value` and `color`                                                                                                                                                                        |
+| `page-break` | Only in version 1 files: the next block starts a new page                                                                                                                                                                                                                                                                                                            |
 
 ### Grid groups
 
@@ -171,6 +171,22 @@ The blocks of a group with `"direction": "grid"` sit freely on the page grid (co
 ```
 
 `columns` and `rows` are the size. Images fill it; every other block is as wide as its columns and as high as it needs (at least `rows`), and sits at the `top`, `middle` or `bottom` of its rows (`align`). The group is as high as its blocks and starts on a row line of the page.
+
+### Free groups
+
+The blocks of a group with `"direction": "free"` sit anywhere, to the pixel. Each block has its place in `free`, in px from the top left of the group (so they move with it): `{ "x": 360, "y": 120, "width": 160 }`. Images (and bar charts with bars side by side) also have a `height` and fill `width` × `height`; icons are `width` wide and as high as their drawing; every other block is `width` wide and as high as it needs. Blocks may reach above or beside the group, to lie over other blocks. The group is as high as its blocks reach below its top.
+
+### Bar charts
+
+A group with `"chart": "bar"` is a bar chart. Its groups with `direction` `column` or `row` are its bars; every bar has a `value` (a number, 0 or more) and a `color` (`auto`, or any colour but the page's). With `"direction": "row"` the bars stand side by side, all equally wide with 40 px between them; the bar with the highest value is as high as the chart (`rows` rows of the page grid, or the rows or `height` the chart has in a grid or free group), the others as high as their value makes them, all standing on the bottom. With `"direction": "column"` the bars lie below each other, 20 px apart, each as many rows high as its blocks need, and the bar with the highest value is as wide as the chart. The blocks in a bar have 40 px padding and 20 px between them, and their colours follow the bar's colour. Other groups in a chart (`grid` or `free`) lie over the whole chart, e.g. an arrow between the bars. A chart starts on a row line of the page.
+
+```json
+{ "type": "group", "chart": "bar", "direction": "row", "rows": 7, "children": [
+  { "type": "group", "direction": "column", "value": 14, "color": "auto", "children": [ … ] },
+  { "type": "group", "direction": "column", "value": 62, "color": "white", "children": [ … ] },
+  { "type": "group", "direction": "free", "children": [ { "type": "icon", "icon": "next-page", "rotation": -45, "free": { "x": 360, "y": 530, "width": 160 } } ] }
+] }
+```
 
 ## Assets
 

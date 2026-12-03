@@ -84,6 +84,7 @@ document.addEventListener('click', (e) => {
     renderBar();
     draw();
   } else if (d.addpage != null) addPage(+d.addpage);
+  else if (d.addbar) addBar(d.addbar);
 });
 document.addEventListener('pointerdown', (e) => {
   if (POP && !e.target.closest('.pop') && !e.target.closest(POP.sel)) closePop();
@@ -146,6 +147,14 @@ document.addEventListener('input', (e) => {
     grow(e.target);
     draw();
     noteChange(800);
+  } else if (d.value != null && e.target.matches('input[data-value]')) {
+    /* the value of a bar: the chart follows while you type */
+    const v = parseFloat(String(e.target.value).replace(',', '.'));
+    if (isFinite(v) && v >= 0) {
+      find(d.value).node.value = v;
+      draw();
+      noteChange(800);
+    }
   } else if (e.target.id === 'titleIn') sizeTitle(e.target);
   else if (d.bleed != null) setBleed(e.target);
 });
