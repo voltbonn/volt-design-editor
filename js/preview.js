@@ -913,8 +913,7 @@ function moveGridDrag(e) {
       rows = k.page ? pageRows(F) : Math.max(k.y + k.R + 2, 4),
       cands = [];
     /* a Volt logo: 80px only in the special places of the page (in a group: the corners and the middle at the
-       top and bottom of its cells), 200px in the middle of a cell, 920px at the bottom of its rows or right at
-       the top edge of the page */
+       top and bottom of its cells), 200px in the middle of a cell, 920px at the bottom of its rows or at the top of the grid */
     const lk = k.logo ? (k.lwide ? 'wide' : iw <= 80 ? 'small' : 'col') : null,
       HA = lk === 'wide' ? ['left'] : lk === 'col' ? ['center'] : ['left', 'center', 'right'],
       VA =
@@ -945,7 +944,7 @@ function moveGridDrag(e) {
         for (let r = 0; r + RR <= rows; r++)
           for (const ha of [...HA, ...(!lk && c + w < k.C ? ['gap'] : [])])
             for (const v of [...VA, ...(!lk && r + RR < rows ? ['gap'] : [])]) add(c, r, ha, v);
-    if (lk === 'wide' && k.page) for (let c = 0; c + w <= k.C; c++) add(c, 0, 'left', 'edge');
+    if (lk === 'wide') for (let c = 0; c + w <= k.C; c++) add(c, 0, 'left', 'top'); /* or at the top of the grid */
     if (lk === 'small' && k.page)
       for (const sp of spotsOf(F)) {
         const sb = spotBox(F, sp, iw, ih);
