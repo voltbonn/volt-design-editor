@@ -81,7 +81,7 @@
   height: 0;
   border-top: 3px dashed rgb(var(--c-white-rgb) / 80%);
 }
-.pauto button {
+.pauto button:not(.fold) {
   border: 0;
   background: none;
   color: var(--c-white);
@@ -96,8 +96,8 @@
   opacity: 0.8;
   margin-left: 4px;
 }
-.pauto button:hover,
-.pauto button[aria-expanded='true'] {
+.pauto button:not(.fold):hover,
+.pauto button:not(.fold)[aria-expanded='true'] {
   background: rgb(var(--c-white-rgb) / 20%);
 }
 /* at the end of every page: Add page, Add block */

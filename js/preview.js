@@ -1017,6 +1017,20 @@ function showHover(box, name) {
 function hideHover() {
   hov.style.display = 'none';
 }
+function foldedHead(el) {
+  let n = el.closest('.node');
+  while (n && !n.getClientRects().length) {
+    const up = n.parentElement && n.parentElement.closest('.node');
+    if (!up) break;
+    n = up;
+  }
+  if (n && n.getClientRects().length) return n.querySelector(':scope>.card,:scope>.shd') || n;
+  /* a block of a folded page or automatic page: its automatic page break, or the page's head */
+  const top = el.closest('.blist > .node');
+  for (let s = top && top.previousElementSibling; s; s = s.previousElementSibling)
+    if (s.classList.contains('pauto')) return s.getClientRects().length ? s : null;
+  return top ? top.closest('.pg')?.querySelector('.phead') : null;
+}
 function jumpTo(h) {
   select(h.id);
   let el;
@@ -1028,6 +1042,8 @@ function jumpTo(h) {
     const n = document.querySelector(`[data-node="${h.id}"]`);
     el = n && (n.querySelector(':scope>.card,:scope>.shd') || n);
   }
+  /* hidden in a folded group or page: go to the head of what is folded */
+  if (el && !el.getClientRects().length) el = foldedHead(el);
   if (!el) return;
   el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   el.classList.remove('flash');
