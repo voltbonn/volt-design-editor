@@ -141,10 +141,12 @@ body.noscroll {
   scroll-snap-type: x proximity;
   /* the row runs to the edges of the window (the tiles scroll out of the page's frame), its first tile still
      lines up with the heading; 6px of room for the hover ring */
-  --edge: calc(50vw - 50%);
-  padding: 6px var(--edge) 10px var(--edge);
+  /* (from the window's edge to the heading: the page's margin and its padding; no %, which scroll-padding would
+     take from the row itself) */
+  --edge: calc((100vw - min(1160px, 100vw)) / 2 + clamp(16px, 4vw, 40px));
+  padding: 6px 0 10px var(--edge);
   margin: -6px calc(-1 * var(--edge));
-  scroll-padding-inline: var(--edge);
+  scroll-padding-inline: var(--edge) 0;
   scrollbar-width: thin;
 }
 .tile {
@@ -479,4 +481,24 @@ body.noscroll {
 }
 .aboutpop .ms {
   font-size: 20px;
+}
+
+/* the row shows the first five templates and a tile for all of them */
+.gal:not(.all) .tile.later,
+.gal.all .moretile {
+  display: none;
+}
+.moretile .unf {
+  color: var(--pl);
+}
+/* (the room after the last tile: end padding of a scrolling row is not kept in every browser) */
+.galrow::after {
+  content: '';
+  flex: none;
+  width: var(--edge);
+  margin-left: -18px; /* (no gap before it) */
+  scroll-snap-align: end; /* (the very end is a place to stop too) */
+}
+.gal.all .galrow::after {
+  display: none;
 }
