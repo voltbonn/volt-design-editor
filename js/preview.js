@@ -477,6 +477,34 @@ viewEl.addEventListener('gesturechange', (e) => {
   const r = viewEl.getBoundingClientRect();
   zoomTo(gz * e.scale, e.clientX - r.left, e.clientY - r.top);
 });
+/* the editor works like an app: the page itself never zooms (pinch, double tap, Ctrl + wheel or trackpad pinch,
+   Ctrl/Cmd + plus or minus). In the preview those zoom the preview instead */
+for (const t of ['gesturestart', 'gesturechange', 'gestureend'])
+  document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length > 1 && !viewEl.contains(e.target)) e.preventDefault();
+  },
+  { passive: false },
+);
+document.addEventListener(
+  'wheel',
+  (e) => {
+    if ((e.ctrlKey || e.metaKey) && !viewEl.contains(e.target)) e.preventDefault();
+  },
+  { passive: false },
+);
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const k = e.key;
+  if (!['+', '=', '-', '_', '0'].includes(k)) return;
+  e.preventDefault();
+  if (VIEW_NAME !== 'editor') return;
+  if (k === '0') return fitView();
+  const r = viewEl.getBoundingClientRect();
+  zoomTo(VIEW.z * (k === '-' || k === '_' ? 0.8 : 1.25), r.width / 2, r.height / 2);
+});
 /* scroll (or a trackpad) moves, one finger moves on touch screens, two fingers pinch. Dragging with
    the mouse moves nothing but the logo of a page; a click selects the layer */
 const PTR = new Map();

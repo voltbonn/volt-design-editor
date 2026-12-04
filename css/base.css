@@ -194,3 +194,7 @@ html[data-view='editor'] body {
   height: 1px;
   pointer-events: none;
 }
+/* like an app: no double-tap zoom of the page */
+html {
+  touch-action: manipulation;
+}
