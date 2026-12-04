@@ -128,3 +128,21 @@ const bootSlow = setTimeout(() => {
   /* the presentation window leaves updates to the editor */
   if (VIEW_NAME !== 'present') offlineReady();
 })();
+
+/* turning a phone: which side the notch is on when it lies on its side (css/safe-area.css keeps only that side
+   free), and the page back at the top: after turning, iOS can leave the page shifted up, under the notch */
+function safeAreas() {
+  const r = document.documentElement,
+    a = screen.orientation ? screen.orientation.angle : +window.orientation || 0,
+    side = innerWidth > innerHeight ? (a === 90 ? 'left' : a === 270 || a === -90 ? 'right' : '') : '';
+  if (side) r.dataset.notch = side;
+  else delete r.dataset.notch;
+  if (VIEW_NAME === 'editor' || VIEW_NAME === 'present') window.scrollTo(0, 0);
+  /* (Safari reads the safe areas again when the viewport is set anew) */
+  const m = document.querySelector('meta[name="viewport"]');
+  if (m) m.setAttribute('content', m.getAttribute('content'));
+}
+safeAreas();
+addEventListener('resize', safeAreas);
+addEventListener('orientationchange', () => setTimeout(safeAreas, 250));
+screen.orientation?.addEventListener?.('change', () => setTimeout(safeAreas, 250));

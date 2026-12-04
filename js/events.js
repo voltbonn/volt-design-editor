@@ -366,31 +366,128 @@ document.addEventListener(
   },
   true,
 );
-/* phones: the layers panel is a sheet at the bottom. Drag its grip up or down (a tap toggles small/half) */
+/* phones: the layers panel is a sheet at the bottom, like a native one. It rests at three heights (just its top
+   row, half, nearly the whole screen) and follows the finger: drag its grip, or the list itself (up while the
+   sheet is not at full height; down while the list is scrolled to its top). On release it springs to the
+   height the movement points to (a quick flick goes on to the next one); a tap on the grip toggles small/half */
 {
   const grip = document.getElementById('grip'),
-    right = document.querySelector('.right');
-  let start = null;
+    right = document.querySelector('.right'),
+    panel = document.getElementById('panel'),
+    sc = document.getElementById('pscroll'),
+    on = () => PHONE.matches;
+  let H = 0,
+    anim = null;
   const setH = (h) => {
-    const max = innerHeight - 70;
-    h = Math.max(76, Math.min(max, h));
-    right.style.setProperty('--sheet-h', Math.round(h) + 'px');
-    document.documentElement.style.setProperty('--sheet-h', Math.round(h) + 'px');
+    H = h;
+    const v = Math.round(h) + 'px';
+    right.style.setProperty('--sheet-h', v);
+    document.documentElement.style.setProperty('--sheet-h', v);
+  };
+  /* the three heights: the top row (format and export) fully visible above the home bar, half, nearly all */
+  const snaps = () => {
+    const top = panel.querySelector('.ptop'),
+      sab = parseFloat(getComputedStyle(panel).paddingBottom) || 0,
+      row = top ? top.offsetTop + top.offsetHeight + 6 : 70,
+      min = Math.round(grip.offsetHeight + row + sab),
+      max = Math.round(innerHeight - 70);
+    return [min, Math.max(min, Math.round(innerHeight * 0.5)), Math.max(min, max)];
+  };
+  const clamp = (h) => {
+    const [a, , c] = snaps();
+    return Math.max(a - 40, Math.min(c, h));
+  };
+  function springTo(h) {
+    anim?.stop();
+    if (!window.Motion || !MOTION_OK()) return setH(h);
+    try {
+      anim = Motion.animate(H || right.offsetHeight, h, { ...SPRING_SOFT, onUpdate: setH });
+    } catch (_) {
+      setH(h);
+    }
+  }
+  /* where a release goes: the resting height nearest to where the movement would carry on to */
+  function release(v) {
+    const goal = H + v * 180,
+      s = snaps();
+    let best = s[0];
+    for (const x of s) if (Math.abs(x - goal) < Math.abs(best - goal)) best = x;
+    springTo(best);
+  }
+  let d = null; /* the drag: {y, h, t, v, moved, fromGrip} */
+  const begin = (y, fromGrip) => {
+    anim?.stop();
+    H = right.offsetHeight;
+    d = { y, y0: y, h: H, t: performance.now(), v: 0, moved: false, fromGrip };
+  };
+  const move = (y) => {
+    const now = performance.now(),
+      dt = Math.max(1, now - d.t);
+    d.v = 0.7 * d.v + 0.3 * ((d.y - y) / dt); /* px per ms, up is positive */
+    d.y = y;
+    d.t = now;
+    if (Math.abs(d.y0 - y) > 4) d.moved = true;
+    if (d.moved) setH(clamp(d.h + (d.y0 - y)));
+  };
+  const finish = () => {
+    if (!d) return;
+    if (d.moved) release(performance.now() - d.t > 80 ? 0 : d.v);
+    else if (d.fromGrip) {
+      const [a, b] = snaps();
+      springTo(right.offsetHeight > a + 20 ? a : b);
+    }
+    d = null;
   };
   grip.addEventListener('pointerdown', (e) => {
-    start = { y: e.clientY, h: right.offsetHeight, moved: false };
+    if (!on()) return;
+    begin(e.clientY, true);
     grip.setPointerCapture(e.pointerId);
   });
-  grip.addEventListener('pointermove', (e) => {
-    if (!start) return;
-    const dy = start.y - e.clientY;
-    if (Math.abs(dy) > 4) start.moved = true;
-    if (start.moved) setH(start.h + dy);
-  });
-  const end = () => {
-    if (start && !start.moved) setH(right.offsetHeight > 120 ? 76 : innerHeight * 0.45);
-    start = null;
+  grip.addEventListener('pointermove', (e) => d && d.fromGrip && move(e.clientY));
+  grip.addEventListener('pointerup', finish);
+  grip.addEventListener('pointercancel', () => (d = null));
+  /* the list: a touch decides on its first movement whether it scrolls the list or moves the sheet */
+  let t0 = null;
+  sc.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!on() || e.touches.length !== 1 || e.target.closest('.handle, input, textarea, select, [contenteditable]'))
+        return (t0 = null);
+      t0 = { y: e.touches[0].clientY, decided: false, sheet: false };
+    },
+    { passive: true },
+  );
+  sc.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!t0) return;
+      const y = e.touches[0].clientY;
+      if (!t0.decided) {
+        const dy = t0.y - y;
+        if (Math.abs(dy) < 6) return;
+        const max = snaps()[2];
+        t0.decided = true;
+        t0.sheet = (dy > 0 && right.offsetHeight < max - 2) || (dy < 0 && sc.scrollTop <= 0);
+        if (t0.sheet) begin(t0.y, false);
+      }
+      if (t0.sheet) {
+        e.preventDefault();
+        move(y);
+      }
+    },
+    { passive: false },
+  );
+  const tend = () => {
+    if (t0 && t0.sheet) finish();
+    t0 = null;
   };
-  grip.addEventListener('pointerup', end);
-  grip.addEventListener('pointercancel', () => (start = null));
+  sc.addEventListener('touchend', tend);
+  sc.addEventListener('touchcancel', tend);
+  /* a new window size (turning the phone): stay at the nearest resting height */
+  addEventListener('resize', () => {
+    if (!on() || d) return;
+    const s = snaps(),
+      h = right.offsetHeight;
+    setH(s.reduce((b, x) => (Math.abs(x - h) < Math.abs(b - h) ? x : b), s[0]));
+  });
 }

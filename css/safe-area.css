@@ -9,6 +9,14 @@
   --sa-b: env(safe-area-inset-bottom, 0px);
   --sa-l: env(safe-area-inset-left, 0px);
 }
+/* a phone on its side: only the side with the notch is kept free (js/main.js knows which side it is); the other
+   side may be used */
+html[data-notch='left'] {
+  --sa-r: 0px;
+}
+html[data-notch='right'] {
+  --sa-l: 0px;
+}
 /* start page: the bands are as wide as the screen, their content inside the safe area */
 .hhd,
 .galin,

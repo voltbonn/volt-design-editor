@@ -122,7 +122,7 @@ html[data-view='editor'] body {
     width: auto;
     padding: 0;
     height: var(--sheet-h, 45dvh);
-    min-height: 76px;
+    min-height: 0;
     max-height: calc(100dvh - 70px);
   }
   .panel {

@@ -324,8 +324,17 @@
   }
 }
 
-/* small phones: Grid & Helplines as an icon, so zoom, grid and Save fit in one row */
-@media (max-width: 520px) {
+/* little room for the bar (a phone, or a phone turned sideways next to the panel; the bar's own width, not the
+   window's): Grid & Helplines as an icon, then Save as an icon too */
+.bar {
+  container: bar / inline-size;
+}
+@container bar (max-width: 400px) {
+  .savebtn span:not(.ms) {
+    display: none;
+  }
+}
+@container bar (max-width: 640px) {
   .zlbl {
     display: none;
   }
