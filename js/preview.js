@@ -193,11 +193,54 @@ function pill(ctx, x, y, t, bg = clr('highlight')) {
   ctx.beginPath();
   ctx.roundRect(x - w / 2, y - 16, w, 32, 16);
   ctx.fill();
+  if (bg === clr('highlight')) {
+    /* distances: pink with a white ring, readable on any colour */
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = clr('white');
+    ctx.stroke();
+  }
   ctx.fillStyle = clr('white');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(t, x, y + 1);
   ctx.textAlign = 'left';
+}
+/* a distance: a pink line from (x1, y1) to (x2, y2) with short end ticks (white edged), its length in the middle */
+function distLine(ctx, x1, y1, x2, y2, t) {
+  const v = x1 === x2,
+    tk = 12;
+  const path = () => {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    for (const [x, y] of [
+      [x1, y1],
+      [x2, y2],
+    ]) {
+      ctx.moveTo(v ? x - tk : x, v ? y : y - tk);
+      ctx.lineTo(v ? x + tk : x, v ? y : y + tk);
+    }
+  };
+  ctx.setLineDash([]);
+  ctx.lineCap = 'round';
+  path();
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = clr('white');
+  ctx.stroke();
+  path();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = clr('highlight');
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  pill(ctx, (x1 + x2) / 2, (y1 + y2) / 2, t);
+}
+/* the grid, even: the column gaps run through, the row gaps only between them (no darker crossings) */
+function evenGrid(ctx, F, H, fill) {
+  const S = F.col + COL_GAP;
+  ctx.fillStyle = fill;
+  for (let k = 1; k < F.cols; k++) ctx.fillRect(k * S - COL_GAP, 0, COL_GAP, H);
+  for (let y = ROW_H; y < H; y += ROW_STEP)
+    for (let k = 0; k < F.cols; k++) ctx.fillRect(k * S, y, F.col, Math.min(ROW_GAP, H - y));
 }
 function drawGuides(rec, P) {
   const g = ox,
@@ -214,12 +257,7 @@ function drawGuides(rec, P) {
       const [x0, y0] = WL.pos[i];
       g.save();
       g.translate(x0 + F.m, y0 + F.pad);
-      g.fillStyle = clrA('white', 0.07);
-      const H = F.h - 2 * F.pad,
-        S = F.col + COL_GAP;
-      for (let k = 1; k < F.cols; k++) g.fillRect(k * S - COL_GAP, 0, COL_GAP, H);
-      for (let y = ROW_H; y < H; y += ROW_STEP)
-        for (let k = 0; k < F.cols; k++) g.fillRect(k * S, y, F.col, Math.min(ROW_GAP, H - y));
+      evenGrid(g, F, F.h - 2 * F.pad, clrA('white', 0.07));
       g.restore();
       if (fmtOf(D) === 'reel') {
         g.save();
@@ -256,22 +294,18 @@ function drawGuides(rec, P) {
       H = F.h;
     g.save();
     g.translate(x0, y0);
-    /* padding (red like the Figma grid) */
-    g.fillStyle = clrA('red', 0.22);
     const W = F.w,
       m = F.m;
-    g.fillRect(0, 0, W, F.pad);
-    g.fillRect(0, H - F.pad, W, F.pad);
-    g.fillRect(0, F.pad, m, H - 2 * F.pad);
-    g.fillRect(W - m, F.pad, m, H - 2 * F.pad);
     /* columns (200 or 280px) with 40px gaps, rows of 90px with 20px gaps */
-    g.fillStyle = clrA('blue', 0.22);
-    for (let k = 1; k < F.cols; k++) g.fillRect(m + k * (F.col + 40) - 40, F.pad, 40, H - 2 * F.pad);
-    for (let y = F.pad + 90; y < H - F.pad; y += 110) g.fillRect(m, y, F.cw, 20);
-    pill(g, W / 2, F.pad / 2, String(F.pad), clr('red'));
-    pill(g, W / 2, H - F.pad / 2, String(F.pad), clr('red'));
-    pill(g, m / 2, H / 2, String(Math.round(m)), clr('red'));
-    pill(g, W - m / 2, H / 2, String(Math.round(m)), clr('red'));
+    g.save();
+    g.translate(m, F.pad);
+    evenGrid(g, F, H - 2 * F.pad, clrA('blue', 0.22));
+    g.restore();
+    /* the paddings: a line along each distance */
+    distLine(g, W / 2, 0, W / 2, F.pad, String(F.pad));
+    distLine(g, W / 2, H - F.pad, W / 2, H, String(F.pad));
+    distLine(g, 0, H / 2, m, H / 2, String(Math.round(m)));
+    distLine(g, W - m, H / 2, W, H / 2, String(Math.round(m)));
     if (fmtOf(D) === 'reel') {
       g.setLineDash([14, 10]);
       g.strokeStyle = clr('white');
@@ -285,7 +319,7 @@ function drawGuides(rec, P) {
       g.setLineDash([]);
       pill(g, 960, 262, '3:4 crop', clr('purple-dark'));
       pill(g, 960, 1658, '3:4 crop', clr('purple-dark'));
-      pill(g, 40, 1920 - 62, '125', clr('red'));
+      distLine(g, 40, 1920 - 125, 40, 1920, '125');
     }
     /* a light dashed line around every page */
     g.setLineDash([18, 12]);
@@ -843,6 +877,7 @@ function moveGridDrag(e) {
     va = n.g?.va || 'top',
     spot = null;
   if (gdrag.edge === 'move' && k.b) {
+    hideHover(); /* only the current place shows, not the old one */
     /* an icon or logo: the nearest of the 3 × 3 places in any cells (or centred on a gap); a Volt logo right on
        the page also the special places. The places show while it moves (gdrag.cands) */
     const F = FMT[fmtOf(D)],
