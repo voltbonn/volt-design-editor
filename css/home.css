@@ -23,9 +23,18 @@
   max-width: 680px;
 }
 .bootc h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   margin: 0 0 6px;
-  font: 900 clamp(34px, 7vw, 56px) / 1.05 Inter;
+  font: 900 clamp(32px, 7vw, 56px) / 1.05 Inter;
   color: var(--p);
+  white-space: nowrap;
+}
+.blogo {
+  height: clamp(44px, 9vw, 72px);
+  width: auto;
 }
 .bspin {
   width: 40px;
@@ -87,16 +96,25 @@ body.noscroll {
 }
 .hhd h1 {
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
   font: 700 22px Ubuntu;
   color: var(--p);
+}
+/* the real Volt logo in front of the name */
+.hlogo {
+  height: 21px;
+  width: auto;
+  display: block;
 }
 .hhd a.btn {
   text-decoration: none;
 }
 /* new design: one row of templates that scrolls sideways */
 .gal {
-  background: var(--c-home-band);
+  background: var(--c-viewport);
   padding: 22px 0 26px;
 }
 .galhd,
@@ -111,7 +129,7 @@ body.noscroll {
   flex: 1;
   margin: 0;
   font: 700 18px Ubuntu;
-  color: var(--pd);
+  color: var(--p);
 }
 .galx {
   display: none;
@@ -125,7 +143,7 @@ body.noscroll {
   overflow-x: auto;
   scroll-snap-type: x proximity;
   /* room for the hover ring of the first tile, also when the row snaps to it */
-  padding: 6px 190px 10px 6px;
+  padding: 6px 60px 10px 6px;
   margin: -6px;
   scroll-padding-inline: 6px;
   scrollbar-width: thin;
@@ -197,16 +215,16 @@ body.noscroll {
 .galfade {
   position: absolute;
   top: 0;
-  right: -4px;
+  right: -6px;
   bottom: 0;
-  width: 200px;
+  width: 56px;
   pointer-events: none;
-  background: linear-gradient(to right, transparent, var(--c-home-band) 55%);
+  background: linear-gradient(to right, rgb(var(--c-viewport-rgb) / 0%), var(--c-viewport));
 }
-.galall {
-  position: absolute;
-  right: 0;
-  top: 75px;
+/* All templates: in the line of the heading, the arrow after the words */
+.galall .ms,
+.galx .ms {
+  margin: 0 -4px 0 -2px;
 }
 .gal.all .galfade {
   display: none;
@@ -402,10 +420,6 @@ body.noscroll {
   }
 }
 @media (max-width: 640px) {
-  .galall {
-    position: static;
-    margin-top: 14px;
-  }
   .galfade {
     display: none;
   }

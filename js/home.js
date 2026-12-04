@@ -13,12 +13,11 @@ function renderHome() {
       const n = paginate(t.doc).pages.length;
       return `<button class="tile" data-new="${i}"><span class="tth"><canvas data-th="${i}" aria-hidden="true"></canvas>${n > 1 ? `<i class="pcount">${n} pages</i>` : ''}</span><span class="tname">${esc(t.name)}</span><small>${esc(t.description)}</small></button>`;
     }).join('');
-  h.innerHTML = `<header class="hhd"><h1>${APP.name}</h1><a class="btn soft" href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a></header>
+  h.innerHTML = `<header class="hhd"><h1 aria-label="${esc(APP.name)}"><img class="hlogo" src="assets/logos/volt-Latn-200.svg" alt="" />Design Editor</h1><a class="btn soft" href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a></header>
   <section class="gal" id="gal" aria-labelledby="galH">
    <div class="galin">
-    <div class="galhd"><h2 id="galH">Start a new design</h2><button class="btn soft galx" id="galClose" aria-label="Close all templates">${ms('close')}Close</button></div>
-    <div class="galwrap"><div class="galrow" id="galRow">${tiles}</div><div class="galfade" aria-hidden="true"></div>
-     <button class="btn galall" id="galAll" aria-expanded="false" aria-controls="gal">${ms('expand_more')}All templates</button></div>
+    <div class="galhd"><h2 id="galH">Start a new design</h2><button class="btn galall" id="galAll" aria-expanded="false" aria-controls="gal">All templates${ms('expand_more')}</button><button class="btn galx" id="galClose" aria-label="Show fewer templates">All templates${ms('expand_less')}</button></div>
+    <div class="galwrap"><div class="galrow" id="galRow">${tiles}</div><div class="galfade" aria-hidden="true"></div></div>
    </div>
   </section>
   <section class="mine" aria-labelledby="mineH">

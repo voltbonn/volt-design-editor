@@ -44,7 +44,6 @@ const COLORS = {
 
   /* the editor only (never in a design) */
   viewport: { rgb: '#EDE8F2' } /* background of the preview, hover on white buttons */,
-  'home-band': { rgb: '#F3F0F6' } /* background of the template row on the start page */,
   highlight: { rgb: '#FF1A88' } /* hover outline in the preview, flashing layer, guides */,
   'logo-guide': { rgb: '#00B8FF' } /* outline of the logo in the guides */,
   'neon-green': { rgb: '#D1FF1A' } /* moving a block in the preview: the group it goes into */,
