@@ -225,6 +225,8 @@ function docToFile(d, { zip = false } = {}) {
       logo,
       overflow: p.overflow === false ? 'cut' : 'continue',
       ...(p.collapsed ? { collapsed: true } : {}),
+      /* automatic pages after it that are folded in the list: the ids of their first blocks */
+      ...(p.foldAuto && p.foldAuto.length ? { collapsedAutoPages: [...p.foldAuto] } : {}),
       blocks: blocks.map(block),
     };
   };
@@ -467,7 +469,20 @@ async function fileToDoc(data, ctx = {}) {
       },
     });
     if (q.collapsed === true) p.collapsed = true;
-    p.x = extras(q, ['canvas', 'layout', 'background', 'logo', 'overflow', 'collapsed', 'blocks']);
+    if (Array.isArray(q.collapsedAutoPages)) {
+      const ids = q.collapsedAutoPages.filter((v) => typeof v === 'string');
+      if (ids.length) p.foldAuto = ids;
+    }
+    p.x = extras(q, [
+      'canvas',
+      'layout',
+      'background',
+      'logo',
+      'overflow',
+      'collapsed',
+      'collapsedAutoPages',
+      'blocks',
+    ]);
     return p;
   };
   const pages = pagesIn.map(page);

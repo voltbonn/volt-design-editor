@@ -148,6 +148,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 - Older files may have a full width logo (`"width": "full"`) or `"show": "claim"`: the editor makes it a logo or claim block at the top or bottom of the page.
 - `overflow`: `continue` (a full page continues on automatic pages, the default) or `cut` (what doesn't fit is cut off)
 - `collapsed` (optional): `true` when the page's blocks are hidden in the editor's list
+- `collapsedAutoPages` (optional): the automatic pages after it that are folded in the editor's list, by the `id` of their first block
 - `blocks`: the content of the page
 
 ## Blocks

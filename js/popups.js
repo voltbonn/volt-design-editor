@@ -259,7 +259,11 @@ function buildPop(key) {
       );
     }
     case 'auto':
-      return `<h4>Automatic page break</h4><p class="pnote">The page before is full, so the rest continues here with the same settings. Convert to a fixed page?</p><div class="pyn"><button class="mbtn plain" data-v="no">No</button><button class="mbtn" data-v="yes">Yes, convert</button></div>`;
+      return `<h4>Automatic page break</h4>${
+        presRunning()
+          ? opt('present', presIcon('start'), 'Show this page in the presentation')
+          : opt('present', presIcon('start'), 'Start presentation from here', { sub: 'In a new window' })
+      }<hr><p class="pnote">The page before is full, so the rest continues here with the same settings. Convert to a fixed page?</p><div class="pyn"><button class="mbtn plain" data-v="no">No</button><button class="mbtn" data-v="yes">Yes, convert</button></div>`;
     case 'layout': {
       const k = pIdx(nid),
         p = D.pages[k],
@@ -477,6 +481,7 @@ function pick(v) {
       return;
     case 'auto':
       closePop();
+      if (v === 'present') startPresentation('auto:' + nid);
       if (v === 'yes') convertAuto(nid);
       return;
     case 'layout': {
@@ -633,6 +638,22 @@ function addLayer(cid, dir) {
 }
 /* show or hide the content of a group (its id) or a page (p and its number); kept in the file */
 function toggleFold(id) {
+  /* an automatic page (the id of its first block): kept with the page it continues */
+  if (id.startsWith('auto:')) {
+    const b = id.slice(5),
+      at = LAST.pages.find((p) => p.auto && p.start.id === b);
+    if (!at) return;
+    const pg = D.pages[at.set],
+      f = new Set(pg.foldAuto || []);
+    if (f.has(b)) f.delete(b);
+    else f.add(b);
+    pg.foldAuto = [...f];
+    if (!pg.foldAuto.length) delete pg.foldAuto;
+    renderTree();
+    document.querySelectorAll('#tree textarea').forEach(grow);
+    noteChange();
+    return;
+  }
   const m = /^p(\d+)$/.exec(id),
     o = m ? D.pages[+m[1]] : find(id)?.node;
   if (!o) return;

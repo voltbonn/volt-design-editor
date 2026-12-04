@@ -275,19 +275,26 @@ function renderTree0() {
     .map((blocks, k) => {
       const pg = D.pages[k],
         head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Layout, background, overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}${fold('p' + k, !!pg.collapsed)}</div>`,
-        body = blocks
-          .map(
-            (n) =>
-              (autoAt[n.id] != null
-                ? `<div class="pauto" data-auto="${n.id}"><span class="pline"></span><button data-pop="auto:${n.id}" aria-haspopup="true" aria-expanded="false" title="Convert to a fixed page">Automatic page break <small>Page ${autoAt[n.id] + 1}</small></button><span class="pline"></span></div>`
-                : '') + layer(n),
-          )
+        /* the page and each of its automatic pages fold on their own */
+        folds = pg.foldAuto || [];
+      let hide = !!pg.collapsed;
+      const body = blocks
+          .map((n) => {
+            let head = '';
+            if (autoAt[n.id] != null) {
+              hide = folds.includes(n.id);
+              head = `<div class="pauto" data-auto="${n.id}"><span class="pline"></span><button data-pop="auto:${n.id}" aria-haspopup="true" aria-expanded="false" title="Present from here, or convert to a fixed page">Automatic page break <small>Page ${autoAt[n.id] + 1}</small></button><span class="pline"></span>${fold('auto:' + n.id, hide)}</div>`;
+            }
+            const l = layer(n);
+            return head + (hide ? l.replace('<div class="node', '<div class="pfold node') : l);
+          })
           .join(''),
-        empty = blocks.length
-          ? ''
-          : '<div class="empty pe">Empty page. Add text, icons, images or mini templates.</div>',
+        empty =
+          blocks.length || pg.collapsed
+            ? ''
+            : '<div class="empty pe">Empty page. Add text, icons, images or mini templates.</div>',
         acts = `<div class="pacts"><button class="pact" data-addpage="${k}" title="A new page after this one">${ms('add')}Add page</button><button class="pact" data-pop="add:${heads[k + 1] || ''}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block${ms('expand_more')}</button></div>`;
-      return `<section class="pg${pg.collapsed ? ' shut' : ''}" aria-label="${pageName(k)}">${head}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
+      return `<section class="pg${pg.collapsed ? ' shut' : ''}${hide ? ' endshut' : ''}" aria-label="${pageName(k)}">${head}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
     })
     .join('');
 }

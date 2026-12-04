@@ -408,12 +408,18 @@ textarea {
 }
 .node.shut > .kids,
 .node.shut > .cacts,
-.pg.shut > .blist,
-.pg.shut > .pacts {
+.blist > .pfold,
+.pg.endshut > .pacts {
   display: none;
 }
-.pg.shut {
+.pg.endshut {
   margin-bottom: 24px;
+}
+.pauto .fold {
+  color: var(--c-white);
+}
+.pauto .fold:hover {
+  background: rgb(var(--c-white-rgb) / 20%);
 }
 .node.sec.shut > .shd {
   border-radius: var(--r-card);
