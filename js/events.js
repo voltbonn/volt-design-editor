@@ -513,7 +513,6 @@ document.addEventListener(
   bot.className = 'pfade bot';
   panel.append(top, bot);
   const upd = () => {
-    panel.style.setProperty('--fade-t', sc.offsetTop + 'px');
     panel.classList.toggle('up', sc.scrollTop > 2);
     panel.classList.toggle('down', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2);
   };

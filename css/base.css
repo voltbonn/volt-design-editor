@@ -199,11 +199,12 @@ html {
   touch-action: manipulation;
 }
 
-/* the panel's list: a soft fade (the panel's colour, with a light blur below it) at the top and the bottom while
-   there is more to scroll that way; it fades in and out. At the bottom of a phone's sheet it also covers the home
-   bar's room */
+/* the panel's list: a soft fade at the top and the bottom while there is more to scroll that way (the panel's
+   colour, never quite solid, over a light blur), fading in and out. It starts right at the panel's edge: on a
+   phone the list runs under the grip and under the home bar's room, so there is no solid strip anywhere */
 .panel {
   --fade: 26px;
+  --fade-top: 0px;
   --fade-b: 0px;
 }
 .pfade {
@@ -218,21 +219,34 @@ html {
   backdrop-filter: blur(3px);
 }
 .pfade.top {
-  top: var(--fade-t, 0px);
-  height: var(--fade);
-  background: linear-gradient(var(--pl), rgb(from var(--pl) r g b / 0%));
+  top: 0;
+  height: calc(var(--fade) + var(--fade-top));
+  background: linear-gradient(rgb(from var(--pl) r g b / 85%), rgb(from var(--pl) r g b / 0%));
   mask-image: linear-gradient(#000, transparent);
 }
 .pfade.bot {
   bottom: 0;
   height: calc(var(--fade) + var(--fade-b));
-  background: linear-gradient(rgb(from var(--pl) r g b / 0%), var(--pl) calc(100% - var(--fade-b)));
-  mask-image: linear-gradient(transparent, #000 calc(100% - var(--fade-b)));
+  background: linear-gradient(rgb(from var(--pl) r g b / 0%), rgb(from var(--pl) r g b / 85%));
+  mask-image: linear-gradient(transparent, #000);
 }
 .panel.up .pfade.top,
 .panel.down .pfade.bot {
   opacity: 1;
 }
-.panel .pfade.bot.keep {
-  opacity: 1; /* (over the home bar's room it always stays) */
+@media (max-width: 860px) {
+  /* the grip floats over the top of the list */
+  .grip {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  .pscroll {
+    padding-top: calc(26px + var(--pad-panel));
+  }
+  .panel {
+    --fade-top: 26px;
+  }
 }
