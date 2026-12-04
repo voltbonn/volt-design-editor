@@ -1,0 +1,82 @@
+/* =====================================================================
+   Safe areas (iPhone notch, rounded corners, home indicator; viewport-fit=cover in index.html).
+   Backgrounds and scrolling content run to the screen's edges; buttons, texts and panels stay inside
+   the safe area: env(safe-area-inset-*), which is 0 everywhere else. Loaded last, so it wins.
+   ===================================================================== */
+:root {
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+}
+/* start page: the bands are as wide as the screen, their content inside the safe area */
+.hhd,
+.galin,
+.mine,
+.inspin {
+  padding-left: max(clamp(16px, 4vw, 40px), var(--sa-l));
+  padding-right: max(clamp(16px, 4vw, 40px), var(--sa-r));
+}
+.hhd {
+  padding-top: max(18px, var(--sa-t));
+}
+.mine {
+  padding-bottom: max(60px, calc(var(--sa-b) + 24px));
+}
+.insp {
+  padding-bottom: max(40px, calc(var(--sa-b) + 24px));
+}
+.insp.full {
+  padding-top: max(clamp(20px, 5vw, 56px), calc(var(--sa-t) + 12px));
+}
+.lbx {
+  top: calc(16px + var(--sa-t));
+  right: calc(16px + var(--sa-r));
+}
+.lbnav.prev {
+  left: calc(16px + var(--sa-l));
+}
+.lbnav.next {
+  right: calc(16px + var(--sa-r));
+}
+/* editor: the pills at the top, the panel on the right, the warning at the bottom */
+.bar {
+  padding-top: max(
+    16px,
+    calc(var(--sa-t) + 8px),
+    calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 8px)
+  );
+  padding-left: max(16px, var(--sa-l));
+  padding-right: calc(max(16px, var(--sa-r)) + var(--panel-space));
+}
+.right {
+  padding-top: max(
+    12px,
+    calc(var(--sa-t) + 4px),
+    calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 4px)
+  );
+  padding-right: max(12px, var(--sa-r));
+  padding-bottom: max(12px, var(--sa-b));
+}
+.app {
+  --panel-space: calc(var(--panel-width) + 12px + max(0px, var(--sa-r) - 12px));
+}
+.left > .warn {
+  bottom: calc(16px + var(--sa-b));
+}
+@media (max-width: 860px) {
+  .app {
+    --panel-space: 0px;
+  }
+  /* the sheet at the bottom: its colour runs to the edges, its content stays clear of them */
+  .right {
+    padding: 0;
+  }
+  .panel {
+    padding: 0 var(--sa-r) var(--sa-b) var(--sa-l);
+  }
+}
+/* presentation */
+.presnote {
+  bottom: calc(18px + var(--sa-b));
+}
