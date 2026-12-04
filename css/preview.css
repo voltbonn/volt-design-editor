@@ -363,3 +363,27 @@
   font: 16px var(--ui-font);
   margin: 0;
 }
+
+/* the page the presentation shows: a red frame, a little apart from the page, glowing up and down slowly */
+.presframe {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  border: 3px solid var(--danger);
+  border-radius: 14px;
+  z-index: 2;
+  animation: presglow 3s ease-in-out infinite alternate;
+}
+@keyframes presglow {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presframe {
+    animation: none;
+  }
+}

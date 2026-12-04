@@ -66,6 +66,7 @@ function setPresLive(on) {
     PRES.win = null;
   }
   renderPresBtn();
+  presMark();
 }
 function renderPresBtn() {
   const b = document.getElementById('presentBtn');
@@ -85,6 +86,7 @@ function startPresentation(key = 'first') {
   if (PRES.live) {
     PRES.key = key;
     presSend({ t: 'go', eid: PRES.eid, key });
+    presMark();
     try {
       PRES.win && PRES.win.focus();
     } catch (_) {}
@@ -136,12 +138,48 @@ function presSync(now = false) {
     now ? 0 : 250,
   );
 }
+/* the page the presentation shows: a red dot at its head in the list, a slowly glowing red frame around it
+   in the preview (nothing at the black end page) */
+const presEl = document.createElement('div');
+presEl.className = 'presframe';
+presEl.setAttribute('aria-hidden', 'true');
+selEl.after(presEl);
+function presIndex() {
+  if (!PRES.live || !PRES.key || !LAST || PRES.key === 'end') return -1;
+  return pageKeys(D, LAST).indexOf(PRES.key);
+}
+function placePres() {
+  const i = VIEW_NAME === 'editor' ? presIndex() : -1;
+  if (i < 0) {
+    presEl.style.display = 'none';
+    return;
+  }
+  const [x, y, w, h] = worldLayout(D, LAST.pages.length).pos[i],
+    g = 10;
+  presEl.style.cssText = `display:block;left:${VIEW.tx + x * VIEW.z - g}px;top:${VIEW.ty + y * VIEW.z - g}px;width:${w * VIEW.z + 2 * g}px;height:${h * VIEW.z + 2 * g}px`;
+}
+function presMark() {
+  document.querySelectorAll('#tree .presdot').forEach((e) => e.remove());
+  placePres();
+  const i = presIndex();
+  if (i < 0) return;
+  const p = LAST.pages[i],
+    at = p.auto
+      ? document.querySelector(`#tree [data-auto="${p.start.id}"] button`)
+      : document.querySelector(`#tree [data-phead="${p.set}"] .pgbtn`);
+  at?.insertAdjacentHTML(
+    'afterend',
+    '<span class="presdot" title="Shown in the presentation right now" role="img" aria-label="Shown in the presentation"></span>',
+  );
+}
 function presEditorMessage(m) {
   if (!m || m.eid !== presEid()) return;
   if (m.t === 'here') {
     PRES.seen = Date.now();
+    const moved = PRES.key !== m.key;
     PRES.key = m.key;
     setPresLive(true);
+    if (moved) presMark();
     if (m.need) PRES.sig = '';
     if (!PRES.sig) presSync(true);
   } else if (m.t === 'bye') setPresLive(false);
@@ -181,7 +219,7 @@ function presKey(e) {
   if (k === ' ' || k === 'ArrowRight' || k === 'PageDown' || k === 'Enter') presStep(1);
   else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') presStep(-1);
   else if (k === 'Home') presGo(0);
-  else if (k === 'End') presGo(PS.n - 1);
+  else if (k === 'End') presGo(PS.n);
   else if (k === 'Escape') presClose();
   else return;
   e.preventDefault();
@@ -201,16 +239,21 @@ function presClose() {
 function presStep(dir) {
   presGo(PS.i + dir);
 }
+/* after the last page: a black page, so it is clear the presentation is over (index n, id 'end') */
 function presGo(i) {
   if (!PS.d) return;
-  PS.i = Math.max(0, Math.min(PS.n - 1, i));
-  PS.key = PS.keys[PS.i];
+  PS.i = Math.max(0, Math.min(PS.n, i));
+  PS.key = PS.i === PS.n ? 'end' : PS.keys[PS.i];
   presSend({ t: 'here', eid: PS.eid, key: PS.key });
   presDraw();
 }
 /* where the page with the id is now (or, when it is gone, the page that holds its first block, or the
    same number as before) */
 function presFind() {
+  if (PS.key === 'end') {
+    PS.i = PS.n;
+    return;
+  }
   let i = PS.keys.indexOf(PS.key);
   if (i < 0 && /^auto:/.test(PS.key)) {
     const id = PS.key.slice(5);
@@ -256,7 +299,12 @@ function presDraw() {
   cv.hidden = !PS.d;
   if (!PS.d) return;
   presLayout();
-  if (PS.i >= PS.n) presFind();
+  if (PS.i > PS.n || (PS.i === PS.n && PS.key !== 'end')) presFind();
+  if (PS.i === PS.n) {
+    cv.hidden = true;
+    document.title = `${PS.name ? PS.name + ' · ' : ''}End · Presentation`;
+    return;
+  }
   const F = FMT[fmtOf(PS.d)],
     s = Math.min(innerWidth / F.w, innerHeight / F.h),
     dpr = devicePixelRatio || 1,

@@ -30,6 +30,7 @@ function select(id) {
   placeSel();
 }
 function placeSel() {
+  if (typeof placePres === 'function') placePres();
   const b = SEL && VIEW.rec && !(typeof RD !== 'undefined' && RD) && VIEW.rec.boxes.find((q) => q[5] === SEL);
   if (!b) {
     selEl.style.display = 'none';

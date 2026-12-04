@@ -254,6 +254,7 @@ const pageName = (k) => `Page ${firstOut(k) + 1}`;
 function renderTree() {
   renderTree0();
   if (typeof initSort === 'function') initSort();
+  if (typeof presMark === 'function') presMark();
 }
 function renderTree0() {
   const t = document.getElementById('tree'),

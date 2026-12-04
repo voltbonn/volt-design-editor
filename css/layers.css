@@ -547,3 +547,12 @@ body.sorting * {
 .sec.bchart > .shd .ib {
   color: var(--p);
 }
+/* the page the presentation shows right now */
+.presdot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 2px var(--c-white);
+  flex: none;
+}
