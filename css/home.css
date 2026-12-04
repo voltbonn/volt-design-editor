@@ -139,10 +139,12 @@ body.noscroll {
   gap: 18px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  /* room for the hover ring of the first tile, also when the row snaps to it */
-  padding: 6px 60px 10px 6px;
-  margin: -6px;
-  scroll-padding-inline: 6px;
+  /* the row runs to the edges of the window (the tiles scroll out of the page's frame), its first tile still
+     lines up with the heading; 6px of room for the hover ring */
+  --edge: calc(50vw - 50%);
+  padding: 6px var(--edge) 10px var(--edge);
+  margin: -6px calc(-1 * var(--edge));
+  scroll-padding-inline: var(--edge);
   scrollbar-width: thin;
 }
 .tile {
@@ -223,14 +225,15 @@ body.noscroll {
   flex: none;
   margin: 0 -4px 0 -2px;
 }
-.gal.all .galfade {
-  display: none;
+.galfade {
+  display: none; /* (the row reaches the edge of the window: no fade needed) */
 }
 /* all templates: the row wraps in place, the header stays */
 .gal.all .galrow {
   flex-wrap: wrap;
   overflow: visible;
-  padding-right: 4px;
+  padding: 6px;
+  margin: -6px;
 }
 /* your designs: a simple list */
 .mine {
