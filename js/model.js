@@ -6,7 +6,7 @@
 let uid = 0;
 const id = () => 'n' + ++uid;
 const N = {
-  text: (o = {}) => ({ id: id(), type: 'text', size: 'sub', color: 'auto', text: 'Lorem ipsum dolor sit amet.', ...o }),
+  text: (o = {}) => ({ id: id(), type: 'text', size: 'sub', color: 'auto', text: '', ...o }),
   icon: (o = {}) => ({ id: id(), type: 'icon', icon: 'love', size: 200, color: 'auto', ...o }),
   image: (o = {}) => ({ id: id(), type: 'image', style: 'event', width: 200, src: null, ...o }),
   divider: (o = {}) => ({ id: id(), type: 'divider', width: 920, color: 'auto', ...o }),
@@ -16,10 +16,10 @@ const N = {
   section: (children = [], o = {}) => ({ id: id(), type: 'section', dir: 'column', gap: 80, children, ...o }),
 };
 /* a bar chart: a group (chart 'bar') whose rows and columns are its bars. dir 'row': the bars stand side by side
-   and are as high as their value (the highest is rows grid rows high); dir 'column': they lie below each other
-   and are as wide as their value. A bar has a value and a colour; free and grid groups in a chart lie over it */
+   and are as high as their value in percent of the chart (which is rows grid rows high); dir 'column': they lie
+   below each other and are as wide as their value in percent. A bar has a value and a colour; free and grid groups in a chart lie over it */
 N.bar = (value = 50, kids) =>
-  N.section(kids || [N.text({ size: 'h3', text: `${value} seats` }), N.text({ size: 'text', text: '2026' })], {
+  N.section(kids || [N.text({ size: 'h3' }), N.text({ size: 'text' })], {
     gap: 20,
     value,
     color: 'auto',
@@ -27,13 +27,13 @@ N.bar = (value = 50, kids) =>
 N.chart = () =>
   N.section(
     [
-      N.bar(14, [N.text({ size: 'h3', text: '14 seats' }), N.text({ size: 'text', text: '2021' })]),
-      N.bar(62, [N.text({ size: 'h3', text: '62 seats' }), N.text({ size: 'text', text: '2026' })]),
+      N.bar(25),
+      N.bar(100),
       N.section([N.icon({ icon: 'next-page', size: 120, rot: -45, color: 'white', fr: { x: 360, y: 530, w: 160 } })], {
         dir: 'free',
       }),
     ],
-    { chart: 'bar', dir: 'row', rows: 7, gap: 40 },
+    { chart: 'bar', dir: 'row', gap: 40 },
   );
 const row = (kids) => N.section(kids, { dir: 'row', gap: 40 });
 const col40 = (kids) => N.section(kids, { gap: 40 });

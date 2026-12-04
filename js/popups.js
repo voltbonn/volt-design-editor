@@ -365,24 +365,11 @@ function buildPop(key) {
       return GAPS.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.gap === v })).join('');
     case 'node': {
       if (isChart(n)) {
-        const side = n.dir !== 'column',
-          rows = +n.rows || CHART.rowsDefault;
+        const side = n.dir !== 'column';
         return (
           menuHead('Bars') +
           opt('cdir:row', chartIcon(true), 'Columns', { sub: 'Side by side, as high as their value', on: side }) +
           opt('cdir:column', chartIcon(false), 'Rows', { sub: 'Below each other, as wide as their value', on: !side }) +
-          (side
-            ? menuHead('Height in rows of the grid') +
-              `<div class="chips crows">${CHART.rows.map((v) => `<button class="chip${rows === v ? ' on' : ''}" data-v="rows:${v}" aria-pressed="${rows === v}">${v}</button>`).join('')}</div>`
-            : '') +
-          '<hr>' +
-          opt('addbar', ms('add'), 'Add bar') +
-          opt('addlayer:free', groupIcon('free'), 'Add free layer', {
-            sub: 'Icons and more anywhere over the chart, e.g. an arrow',
-          }) +
-          opt('addlayer:grid', groupIcon('grid'), 'Add grid layer', {
-            sub: 'Blocks on the page grid, over the chart',
-          }) +
           '<hr>' +
           opt('dup', ms('content_copy'), 'Duplicate bar chart') +
           opt('del', ms('delete'), 'Delete bar chart', { danger: true })
@@ -574,9 +561,6 @@ function pick(v) {
         return;
       }
       if (v.startsWith('cdir:')) n.dir = v.slice(5);
-      else if (v.startsWith('rows:')) n.rows = +v.slice(5);
-      else if (v === 'addbar') return addBar(nid);
-      else if (v.startsWith('addlayer:')) n.children.push(N.section([], { dir: v.slice(9), gap: 40 }));
       else if (v.startsWith('dir:')) {
         const t = v.slice(4);
         if (t === 'grid' && n.dir === 'row') gridFromRow(n);
@@ -623,8 +607,29 @@ function addBar(cid) {
     b = N.bar(last ? +last.value || 50 : 50);
   if (last && last.color && last.color !== 'auto') b.color = last.color;
   c.children.splice(last ? c.children.indexOf(last) + 1 : 0, 0, b);
+  c.collapsed = false;
   render();
   document.querySelector(`[data-node="${b.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* a free or grid group over the whole bar chart */
+function addLayer(cid, dir) {
+  const c = find(cid)?.node;
+  if (!c) return;
+  const g = N.section([], { dir, gap: 40 });
+  c.children.push(g);
+  c.collapsed = false;
+  render();
+  document.querySelector(`[data-node="${g.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* show or hide the content of a group (its id) or a page (p and its number); kept in the file */
+function toggleFold(id) {
+  const m = /^p(\d+)$/.exec(id),
+    o = m ? D.pages[+m[1]] : find(id)?.node;
+  if (!o) return;
+  o.collapsed = !o.collapsed;
+  renderTree();
+  document.querySelectorAll('#tree textarea').forEach(grow);
+  noteChange();
 }
 /* the blocks of page k (everything between its page breaks) */
 function blocksOfPage(k) {

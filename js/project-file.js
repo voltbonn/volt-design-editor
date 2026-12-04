@@ -111,6 +111,7 @@ const KNOWN = [
   'chart',
   'rows',
   'value',
+  'collapsed',
 ];
 const extras = (o, known) => {
   const x = {};
@@ -194,6 +195,8 @@ function docToFile(d, { zip = false } = {}) {
         if (n.chart === 'bar') Object.assign(b, { chart: 'bar', rows: +n.rows || CHART.rowsDefault });
         if (n.value != null) b.value = +n.value || 0;
         if (n.color) b.color = n.color;
+        /* hidden in the layers list (only there; the page shows it as always) */
+        if (n.collapsed) b.collapsed = true;
         break;
     }
     /* the place of a block in a grid group: column and row (from 0) from its top left, columns and rows it takes */
@@ -219,6 +222,7 @@ function docToFile(d, { zip = false } = {}) {
       background,
       logo,
       overflow: p.overflow === false ? 'cut' : 'continue',
+      ...(p.collapsed ? { collapsed: true } : {}),
       blocks: blocks.map(block),
     };
   };
@@ -429,6 +433,7 @@ async function fileToDoc(data, ctx = {}) {
           ...(b.chart === 'bar' ? { chart: 'bar', rows: Math.max(1, Math.round(+b.rows) || CHART.rowsDefault) } : {}),
           ...(b.value != null && isFinite(+b.value) ? { value: Math.max(0, +b.value) } : {}),
           ...(typeof b.color === 'string' ? { color: b.color } : {}),
+          ...(b.collapsed === true ? { collapsed: true } : {}),
         });
       default:
         console.warn('Unknown block type, skipped:', b.type);
@@ -458,7 +463,8 @@ async function fileToDoc(data, ctx = {}) {
         color: ['white', 'purple'].includes(lg.color) ? lg.color : 'auto',
       },
     });
-    p.x = extras(q, ['canvas', 'layout', 'background', 'logo', 'overflow', 'blocks']);
+    if (q.collapsed === true) p.collapsed = true;
+    p.x = extras(q, ['canvas', 'layout', 'background', 'logo', 'overflow', 'collapsed', 'blocks']);
     return p;
   };
   const pages = pagesIn.map(page);

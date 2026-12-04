@@ -237,7 +237,7 @@
 }
 .savebtn {
   max-width: 260px;
-  color: var(--pd);
+  color: var(--p);
 }
 .savebtn span:last-child {
   overflow: hidden;

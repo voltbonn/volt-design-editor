@@ -153,7 +153,7 @@ function fields(n, inGrid = false) {
       return (
         trig(`size:${n.id}`, '', TS[n.size].name + fitTag(n)) +
         colorTrig(n) +
-        `<textarea data-id="${n.id}" data-k="text" aria-label="Text" rows="1" dir="auto" title="**bold**, _italic_, an empty line starts a new paragraph">${esc(n.text)}</textarea>`
+        `<textarea data-id="${n.id}" data-k="text" aria-label="Text" rows="1" dir="auto" placeholder="${esc(phOf(n, inBar(n.id)))}" title="**bold**, _italic_, an empty line starts a new paragraph">${esc(n.text)}</textarea>`
       );
     case 'icon':
       return (
@@ -205,6 +205,9 @@ function freePos(n) {
   if (!f) return '';
   return `<span class="gpos" title="${f.x}px from the left and ${f.y}px from the top of the group, ${f.w} × ${f.h}px. Drag it in the preview to move it, drag its edges to resize it">X ${f.x} · Y ${f.y} · ${f.w}×${f.h}</span>`;
 }
+/* the button at the right of a group or page head that hides its content (kept in the file) */
+const fold = (id, shut) =>
+  `<button class="ib fold" data-fold="${id}" aria-expanded="${!shut}" aria-label="${shut ? 'Expand' : 'Collapse'}" title="${shut ? 'Show the content' : 'Hide the content'}">${ms('expand_more')}</button>`;
 function layer(n, parent = null) {
   const inFree = parent && parent.dir === 'free',
     inGrid = (parent && parent.dir === 'grid') || inFree,
@@ -212,21 +215,24 @@ function layer(n, parent = null) {
     menu = (cls, label) =>
       `<button class="${cls}" data-pop="node:${n.id}" aria-haspopup="true" aria-expanded="false" title="Type, duplicate, delete">${label}${ms('expand_more')}</button>`,
     pos = inFree ? freePos(n) : inGrid ? gridPos(n) : '';
+  const shut = !!n.collapsed,
+    kids = (empty) =>
+      `<div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">${empty}</div>`}</div>`;
   if (isChart(n)) {
     const side = n.dir !== 'column',
-      badge = `<span class="gbadge" title="Change it in the menu">${side ? `Columns · ${+n.rows || CHART.rowsDefault} rows high` : 'Rows'}</span>`;
-    return `<div class="node sec bchart" data-node="${n.id}"><div class="shd hd">${hdl}${menu('bmenu', `${chartIcon(side)}<b>Bar chart</b>`)}<span class="grow"></span>${badge}${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">No bars yet.</div>`}</div><div class="cacts"><button class="pact" data-addbar="${n.id}">${ms('add')}Add bar</button></div></div>`;
+      acts = `<div class="cacts"><button class="pact" data-addbar="${n.id}">${ms('add')}Add bar</button><button class="pact" data-addlayer="${n.id}:free" title="Icons and more anywhere over the chart, e.g. an arrow">${groupIcon('free')}Add free layer</button><button class="pact" data-addlayer="${n.id}:grid" title="Blocks on the page grid, over the chart">${groupIcon('grid')}Add grid layer</button></div>`;
+    return `<div class="node sec bchart${shut ? ' shut' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('bmenu', `${chartIcon(side)}<b>Bar chart</b>`)}<span class="grow"></span>${pos}${fold(n.id, shut)}</div>${kids('No bars yet.')}${acts}</div>`;
   }
   if (isBarIn(n, parent)) {
-    const val = `<label class="bval" title="The value of this bar: the biggest value fills the chart, the others are as big as their value makes them">Value<input type="number" inputmode="decimal" min="0" step="any" value="${esc(n.value ?? 0)}" data-value="${n.id}" aria-label="Value"></label>`;
-    return `<div class="node sec cbar" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Bar</span>`)}${val}${trig(`color:${n.id}`, `<span class="sw0" style="background:${swatchOf(n, pvOf(n))}"></span>`, '', 'bcol')}<span class="grow"></span>${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+    const set = `<div class="bset"><label class="bval" title="How high the bar is (how wide, when the bars lie below each other): 100 % is the whole chart">Height in percent:<span class="pin"><input type="number" inputmode="decimal" min="0" max="100" step="any" value="${esc(barPct(n))}" data-value="${n.id}" aria-label="Height in percent"><span aria-hidden="true">%</span></span></label>${trig(`color:${n.id}`, `<span class="sw0" style="background:${swatchOf(n, pvOf(n))}"></span>`, colorLabel(n), 'bcol')}</div>`;
+    return `<div class="node sec cbar${shut ? ' shut' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Bar</span>`)}<span class="grow"></span>${pos}${fold(n.id, shut)}${set}</div>${kids('Empty. Drag blocks here.')}</div>`;
   }
   if (n.type === 'section') {
     const gap =
       n.dir === 'column'
         ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
         : '';
-    return `<div class="node sec" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}<span class="grow"></span>${gap}${pos}</div><div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">Empty. Drag blocks here.</div>`}</div></div>`;
+    return `<div class="node sec${shut ? ' shut' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}<span class="grow"></span>${gap}${pos}${fold(n.id, shut)}</div>${kids('Empty. Drag blocks here.')}</div>`;
   }
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
 }
@@ -261,7 +267,7 @@ function renderTree0() {
   t.innerHTML = segs
     .map((blocks, k) => {
       const pg = D.pages[k],
-        head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Layout, background, overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}</div>`,
+        head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Layout, background, overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}${fold('p' + k, !!pg.collapsed)}</div>`,
         body = blocks
           .map(
             (n) =>
@@ -274,7 +280,7 @@ function renderTree0() {
           ? ''
           : '<div class="empty pe">Empty page. Add text, icons, images or mini templates.</div>',
         acts = `<div class="pacts"><button class="pact" data-addpage="${k}" title="A new page after this one">${ms('add')}Add page</button><button class="pact" data-pop="add:${heads[k + 1] || ''}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block${ms('expand_more')}</button></div>`;
-      return `<section class="pg" aria-label="${pageName(k)}">${head}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
+      return `<section class="pg${pg.collapsed ? ' shut' : ''}" aria-label="${pageName(k)}">${head}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
     })
     .join('');
 }

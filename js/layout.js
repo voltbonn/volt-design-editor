@@ -343,15 +343,16 @@ function measureFree(ctx, n, W, d, al) {
 }
 /* ================= bar charts =================
    Bars side by side (dir 'row'): all as wide as each other with the 40px gap of the columns between them, the
-   highest as high as the chart (rows rows of the page grid, or H0 px in a grid or free group), the others as high
-   as their value makes them, all standing on the bottom. Bars below each other (dir 'column'): 20px apart like the
-   rows of the grid, each as many rows high as its blocks need, the longest as wide as the chart. In a bar its blocks
+   chart rows rows of the page grid high (or H0 px in a grid or free group), every bar as high as its value in
+   percent of it, all standing on the bottom. Bars below each other (dir 'column'): 20px apart like the rows of the
+   grid, each as many rows high as its blocks need and as wide as its value in percent of the chart. In a bar its blocks
    have 40px padding and 20px between them. Other groups (free, grid) lie over the whole chart */
+/* the value of a bar: percent of the chart, 0 to 100 */
+const barPct = (b) => Math.max(0, Math.min(100, +b.value || 0));
 function measureChart(ctx, n, W, d, al, H0) {
   const bars = n.children.filter((k) => isBarIn(k, n)),
     layers = n.children.filter((k) => !isBarIn(k, n)),
-    vals = bars.map((b) => Math.max(0, +b.value || 0)),
-    vmax = Math.max(0, ...vals) || 1,
+    vals = bars.map((b) => barPct(b) / 100),
     P = CHART.pad,
     side = n.dir !== 'column';
   const inner = (bar, w) => {
@@ -371,12 +372,12 @@ function measureChart(ctx, n, W, d, al, H0) {
     H = H0 != null ? H0 : spanH(Math.max(1, Math.round(+n.rows) || CHART.rowsDefault));
     const bw = bars.length ? (W - COL_GAP * (bars.length - 1)) / bars.length : W;
     bars.forEach((bar, i) => {
-      const bh = (H * vals[i]) / vmax;
+      const bh = H * vals[i];
       place.push({ bar, c: inner(bar, Math.max(20, bw - 2 * P)), x: i * (bw + COL_GAP), y: H - bh, w: bw, h: bh });
     });
   } else {
     bars.forEach((bar, i) => {
-      const bw = (W * vals[i]) / vmax,
+      const bw = W * vals[i],
         c = inner(bar, Math.max(120, bw - 2 * P)),
         h = spanH(rowsFor(c.h + 2 * P));
       if (i) H += ROW_GAP;

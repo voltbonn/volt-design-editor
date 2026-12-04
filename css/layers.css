@@ -44,7 +44,7 @@
   border: 0;
   border-radius: 20px;
   background: var(--c-white);
-  color: var(--pd);
+  color: var(--p);
   font: 700 15px var(--ui-font);
   padding: 0 10px 0 12px;
   cursor: pointer;
@@ -116,7 +116,7 @@
   border: 0;
   border-radius: 20px;
   background: var(--c-white);
-  color: var(--pd);
+  color: var(--p);
   font: 700 15px var(--ui-font);
   padding: 0 16px 0 12px;
   cursor: pointer;
@@ -143,6 +143,7 @@
 }
 .card {
   background: var(--c-white);
+  color: var(--p);
   border-radius: var(--r-card);
   padding: 4px var(--pad-card) var(--pad-card);
 }
@@ -150,7 +151,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 32px;
   padding: 0 4px 0 6px;
 }
 .hd b {
@@ -336,8 +337,8 @@ textarea {
   margin-left: 6px;
 }
 .card .gpos {
-  background: color-mix(in srgb, var(--pd) 10%, transparent);
-  color: var(--pd);
+  background: color-mix(in srgb, var(--p) 10%, transparent);
+  color: var(--p);
   margin: 0 4px 0 0;
 }
 .empty {
@@ -345,24 +346,25 @@ textarea {
   color: var(--pd);
   padding: 10px 4px;
 }
-/* the name in the head of a group or block opens its menu */
+/* the name in the head of a group or block opens its menu: no background of its own, as compact as the head */
 .hmenu,
 .bmenu {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   border: 0;
   cursor: pointer;
   min-width: 0;
-  font: inherit;
+  background: none;
+  color: inherit;
+  font: 700 15px Ubuntu;
+  padding: 4px 2px 4px 6px;
+  border-radius: 8px;
+  white-space: nowrap;
 }
-.hmenu {
-  background: var(--c-white);
-  color: var(--pd);
-  font-size: 14px;
-  font-weight: 700;
-  padding: 5px 6px 5px 12px;
-  border-radius: calc(var(--r-card) - 4px);
+.hmenu b,
+.bmenu b {
+  font: inherit;
   white-space: nowrap;
 }
 .gbadge {
@@ -373,27 +375,54 @@ textarea {
   border-radius: 999px;
   background: rgb(var(--c-white-rgb) / 15%);
 }
-.bmenu {
-  background: none;
-  color: inherit;
-  padding: 4px 4px 4px 6px;
-  border-radius: 8px;
-}
-.bmenu b {
-  font: 700 17px Ubuntu;
-  white-space: nowrap;
-}
 .bmenu:hover,
 .bmenu[aria-expanded='true'] {
-  background: color-mix(in srgb, var(--pd) 8%, transparent);
+  background: color-mix(in srgb, var(--p) 10%, transparent);
 }
 .hmenu:hover,
 .hmenu[aria-expanded='true'] {
-  box-shadow: 0 0 0 2px rgb(var(--c-white-rgb) / 40%);
+  background: rgb(var(--c-white-rgb) / 15%);
 }
 .hmenu .ms,
 .bmenu .ms {
   font-size: 20px;
+}
+/* show or hide the content of a group or page */
+.fold .ms {
+  transition: transform 0.15s;
+}
+.fold[aria-expanded='true'] .ms {
+  transform: rotate(180deg);
+}
+.hd .fold,
+.phead .fold {
+  width: 30px;
+  height: 30px;
+}
+.phead .fold {
+  color: var(--c-white);
+  margin-left: -4px;
+}
+.phead .fold:hover {
+  background: rgb(var(--c-white-rgb) / 20%);
+}
+.sec > .shd .fold:hover {
+  background: rgb(var(--c-white-rgb) / 15%);
+}
+.sec.bchart > .shd .fold:hover {
+  background: color-mix(in srgb, var(--p) 10%, transparent);
+}
+.node.shut > .kids,
+.node.shut > .cacts,
+.pg.shut > .blist,
+.pg.shut > .pacts {
+  display: none;
+}
+.pg.shut {
+  margin-bottom: 24px;
+}
+.node.sec.shut > .shd {
+  border-radius: var(--r-card);
 }
 .hd > .grow {
   flex: 1;
@@ -442,16 +471,10 @@ body.sorting * {
 /* a bar chart: a block (white) that holds groups, its bars; a line runs down beside them like at a group */
 .sec.bchart > .shd {
   background: var(--c-white);
-  color: var(--pd);
+  color: var(--p);
 }
 .sec.bchart > .shd .bmenu {
   gap: 6px;
-}
-.sec.bchart > .shd .cico {
-  color: var(--p);
-}
-.sec.bchart > .shd .gbadge {
-  background: color-mix(in srgb, var(--pd) 10%, transparent);
 }
 .sec.bchart > .kids::before {
   background: var(--c-white);
@@ -459,38 +482,74 @@ body.sorting * {
 .sec.bchart > .kids::after {
   background: radial-gradient(circle at 100% 100%, transparent 7.5px, var(--c-white) 8px);
 }
+/* at the end of a bar chart: Add bar, Add free layer, Add grid layer */
 .cacts {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 8px 0 4px 18px;
 }
-/* a bar: a group with a bigger head, its value and its colour right there */
+.cacts .pact svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+/* a bar: below its name, its height in percent and its colour, each on a line of its own */
 .sec.cbar > .shd {
-  min-height: 48px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.bset {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0 4px 4px 40px;
 }
 .bval {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
   font-weight: 700;
 }
-.bval input {
-  width: 84px;
-  font: 700 15px Ubuntu;
-  color: var(--pd);
+.bval .pin {
+  display: flex;
+  align-items: center;
   background: var(--c-white);
+  color: var(--p);
+  border-radius: calc(var(--r-card) - 4px);
+  padding: 0 10px 0 0;
+  font: 700 15px Ubuntu;
+}
+.bval input {
+  width: 64px;
+  font: inherit;
+  color: inherit;
+  background: none;
   border: 0;
   border-radius: calc(var(--r-card) - 4px);
-  padding: 6px 8px;
+  padding: 6px 4px 6px 10px;
+  text-align: right;
+  -moz-appearance: textfield;
 }
-.bval input:focus-visible {
+.bval input::-webkit-outer-spin-button,
+.bval input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.bval .pin:focus-within {
   outline: 2px solid var(--c-white);
   outline-offset: 2px;
 }
-.sec > .shd .dd.bcol {
-  padding: 2px 2px 2px 8px;
+.bval input:focus-visible {
+  outline: none;
 }
-.sec > .shd .dd.bcol .lbl {
-  display: none;
+.sec > .shd .dd.bcol {
+  padding: 2px 4px 2px 8px;
+}
+.sec.bchart > .shd .ib {
+  color: var(--p);
 }

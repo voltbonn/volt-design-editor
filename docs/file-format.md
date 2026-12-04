@@ -147,6 +147,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 - `logo.script`: `Latn`, `Grek` or `Cyrl`
 - Older files may have a full width logo (`"width": "full"`) or `"show": "claim"`: the editor makes it a logo or claim block at the top or bottom of the page.
 - `overflow`: `continue` (a full page continues on automatic pages, the default) or `cut` (what doesn't fit is cut off)
+- `collapsed` (optional): `true` when the page's blocks are hidden in the editor's list
 - `blocks`: the content of the page
 
 ## Blocks
@@ -159,7 +160,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 | `divider`    | `width`, `color`                                                                                                                                                                                                                                                                                                                                                     |
 | `claim`      | `lang`, `color`                                                                                                                                                                                                                                                                                                                                                      |
 | `logo`       | `script`, `color` (always full width)                                                                                                                                                                                                                                                                                                                                |
-| `group`      | `direction` (`column`, `row`, `grid` or `free`), `gap` (px: 80 or 40, only used by columns), `children`. A bar chart also has `chart` (`"bar"`) and `rows`; its bars have `value` and `color`                                                                                                                                                                        |
+| `group`      | `direction` (`column`, `row`, `grid` or `free`), `gap` (px: 80 or 40, only used by columns), `children`. A bar chart also has `chart` (`"bar"`) and `rows`; its bars have `value` and `color`. `collapsed: true` hides its blocks in the editor's list                                                                                                                                                                       |
 | `page-break` | Only in version 1 files: the next block starts a new page                                                                                                                                                                                                                                                                                                            |
 
 ### Grid groups
@@ -178,12 +179,12 @@ The blocks of a group with `"direction": "free"` sit anywhere, to the pixel. Eac
 
 ### Bar charts
 
-A group with `"chart": "bar"` is a bar chart. Its groups with `direction` `column` or `row` are its bars; every bar has a `value` (a number, 0 or more) and a `color` (`auto`, or any colour but the page's). With `"direction": "row"` the bars stand side by side, all equally wide with 40 px between them; the bar with the highest value is as high as the chart (`rows` rows of the page grid, or the rows or `height` the chart has in a grid or free group), the others as high as their value makes them, all standing on the bottom. With `"direction": "column"` the bars lie below each other, 20 px apart, each as many rows high as its blocks need, and the bar with the highest value is as wide as the chart. The blocks in a bar have 40 px padding and 20 px between them, and their colours follow the bar's colour. Other groups in a chart (`grid` or `free`) lie over the whole chart, e.g. an arrow between the bars. A chart starts on a row line of the page.
+A group with `"chart": "bar"` is a bar chart. Its groups with `direction` `column` or `row` are its bars; every bar has a `value` (its size in percent of the chart, 0 to 100) and a `color` (`auto`, or any colour but the page's). With `"direction": "row"` the bars stand side by side, all equally wide with 40 px between them; the chart is `rows` rows of the page grid high (or the rows or `height` it has in a grid or free group) and every bar is `value` percent of that high, all standing on the bottom. With `"direction": "column"` the bars lie below each other, 20 px apart, each as many rows high as its blocks need and `value` percent of the chart wide. The blocks in a bar have 40 px padding and 20 px between them, and their colours follow the bar's colour. Other groups in a chart (`grid` or `free`) lie over the whole chart, e.g. an arrow between the bars. A chart starts on a row line of the page.
 
 ```json
 { "type": "group", "chart": "bar", "direction": "row", "rows": 7, "children": [
-  { "type": "group", "direction": "column", "value": 14, "color": "auto", "children": [ … ] },
-  { "type": "group", "direction": "column", "value": 62, "color": "white", "children": [ … ] },
+  { "type": "group", "direction": "column", "value": 25, "color": "auto", "children": [ … ] },
+  { "type": "group", "direction": "column", "value": 100, "color": "white", "children": [ … ] },
   { "type": "group", "direction": "free", "children": [ { "type": "icon", "icon": "next-page", "rotation": -45, "free": { "x": 360, "y": 530, "width": 160 } } ] }
 ] }
 ```

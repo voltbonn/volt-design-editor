@@ -117,7 +117,14 @@ function draw() {
   }
   cx.clearRect(0, 0, bw, bh);
   const rec = newRec();
-  const over = renderWorld(cx, D, P, res, PAGE_GAP, rec);
+  /* empty texts show their placeholder, faint, only here */
+  PH = true;
+  let over;
+  try {
+    over = renderWorld(cx, D, P, res, PAGE_GAP, rec);
+  } finally {
+    PH = false;
+  }
   VIEW.rec = rec;
   placeSel();
   /* a page that may overflow only gets too full with one very tall block; a page that may not

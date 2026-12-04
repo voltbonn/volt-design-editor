@@ -141,10 +141,20 @@ function fitSize(ctx, T, segs, W, n) {
   }
   return sz;
 }
+/* an empty text shows a placeholder: in the field, and faint in the preview (not in downloads). It takes the
+   room of the placeholder everywhere, so nothing moves when you start typing */
+const phOf = (n, bar) =>
+  bar
+    ? /^(title|h\d)$/.test(n.size)
+      ? 'Value'
+      : 'Label'
+    : { title: 'Title', h1: 'Headline', h2: 'Headline', h3: 'Headline', sub: 'Subtitle' }[n.size] || 'Text';
+let PH = false;
 function measureText(ctx, n, W, d, align) {
   const T = TS[n.size] || TS.sub;
-  const lines = [];
-  String(n.text)
+  const lines = [],
+    empty = !String(n.text ?? '').trim();
+  (empty ? phOf(n, IN_BAR > 0) : String(n.text))
     .replace(/\r/g, '')
     .split(/\n[ \t]*\n/)
     .forEach((p, pi) => {
@@ -167,8 +177,11 @@ function measureText(ctx, n, W, d, align) {
     h,
     kind: 'text',
     draw(x, y) {
+      if (empty && !PH) return;
       ctx.fillStyle = colorOf(n, d);
       ctx.textBaseline = 'alphabetic';
+      ctx.save();
+      if (empty) ctx.globalAlpha *= 0.35;
       for (const l of lines) {
         const lw = width(ctx, T.fam, l.size, l.segs);
         if (l.dir === 'rtl') {
@@ -195,6 +208,7 @@ function measureText(ctx, n, W, d, align) {
           cx += ctx.measureText(s.t).width;
         }
       }
+      ctx.restore();
     },
   };
 }
