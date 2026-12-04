@@ -575,6 +575,7 @@ function pick(v) {
       break;
     case 'iw':
       n.size = +v;
+      if (n.g) n.g.w = gridCols(FMT[fmtOf(D)], n, FMT[fmtOf(D)].cols);
       break;
     case 'rot':
       if (+v) n.rot = +v;
@@ -595,6 +596,7 @@ function pick(v) {
       break;
     case 'lw':
       n.width = +v;
+      if (n.g) n.g.w = gridCols(FMT[fmtOf(D)], n, FMT[fmtOf(D)].cols);
       break;
     case 'script':
       n.script = v;

@@ -228,7 +228,7 @@ function layer(n, parent = null, kidsHtml = null) {
         : '';
     return `<div class="node sec${shut ? ' shut' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span>${typeBadge(n)}${gap}${pos}${fold(n.id, shut)}</div>${kids('Empty. Drag blocks here.')}</div>`;
   }
-  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid && !(n.type === 'logo' && n.g?.spot))}</div></div></div>`;
+  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid && !(parent && parent.dir === 'grid' && smallGrid(n)) && !(n.type === 'logo' && n.g?.spot))}</div></div></div>`;
 }
 /* the number of page k in the preview (automatic pages count too) */
 const firstOut = (k) =>

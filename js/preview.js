@@ -21,7 +21,7 @@ function edgesOf(id) {
   const rec = VIEW.rec;
   if (!rec) return '';
   const gk = rec.gkids.find((k) => k.id === id);
-  if (gk) return gk.spot ? '' : 'lrtb';
+  if (gk) return gk.b ? '' : 'lrtb';
   const f = (rec.fkids || []).find((k) => k.id === id);
   if (f) return f.type === 'image' || f.type === 'icon' || f.type === 'chart' ? 'lrtb' : 'lr';
   return chartEdges(id);
@@ -80,18 +80,20 @@ function newRec() {
           gy: gy + this.oy,
           C,
           col,
-          spot: g.k.g.spot,
+          spot: g.cell ? null : g.k.g.spot,
           b: g.spot,
-          x: 0,
-          y: 0,
-          w: 1,
-          R: 1,
+          x: g.cell ? g.x : 0,
+          y: g.cell ? g.y : 0,
+          w: g.cell ? g.w : 1,
+          R: g.cell ? g.R : 1,
+          logo: g.k.type === 'logo',
+          lwide: +g.k.width >= 920 || !+g.k.width,
           need: 1,
           ch: g.it.h,
           lw: g.it.w,
           fill: false,
           top: cy + this.oy,
-          page: true,
+          page: String(gid).startsWith('page:'),
         });
       this.gkids.push({
         id,
@@ -250,6 +252,21 @@ function drawGuides(rec, P) {
     if (P.pages.length > 1) pill(g, W - 70, F.pad / 2, `Page ${i + 1}`, clr('purple-dark'));
     g.restore();
   });
+  /* moving an icon or logo: only the grid, and the places it can go (the nearest one outlined) */
+  if (gdrag && gdrag.moved && gdrag.cands) {
+    g.fillStyle = clrA('highlight', 0.75);
+    for (const [cx0, cy0] of gdrag.cands) {
+      g.beginPath();
+      g.arc(cx0, cy0, 2.5 / VIEW.z, 0, 7);
+      g.fill();
+    }
+    const [px, py, pw, ph] = gdrag.pick;
+    g.lineWidth = 3 / VIEW.z;
+    g.strokeStyle = clr('highlight');
+    g.strokeRect(px, py, pw, ph);
+    return;
+  }
+  if (gdrag && gdrag.moved) return;
   /* blocks and gaps */
   for (const [x, y, w, h, k] of rec.boxes) {
     g.lineWidth = k === 'group' ? 2 : 3;
@@ -600,7 +617,7 @@ viewEl.addEventListener('pointerdown', (e) => {
 /* ---- blocks in a grid group: drag to move them on the grid, drag an edge to change their columns or rows ---- */
 const COL_STEP = (k) => k.col + COL_GAP;
 function gridBoxOf(k) {
-  if (k.spot) return [k.gx + k.b.x, k.gy + k.b.y, k.b.w, k.b.h];
+  if (k.b) return [k.gx + k.b.x, k.gy + k.b.y, k.b.w, k.b.h];
   return [k.gx + k.x * COL_STEP(k), k.gy + k.y * ROW_STEP, spanW({ col: k.col }, k.w), spanH(k.R)];
 }
 /* the block of a grid group under the pointer (the smallest), and which edge it is near */
@@ -616,7 +633,7 @@ function gridKidAt(sx, sy, touch = false) {
     if (x < bx - t / 2 || y < by - t / 2 || x > bx + bw + t / 2 || y > by + bh + t / 2) continue;
     if (bw * bh < ba) {
       ba = bw * bh;
-      const m = k.spot ? 0 : Math.min(t, bw / 4, bh / 4),
+      const m = k.b ? 0 : Math.min(t, bw / 4, bh / 4),
         edge =
           Math.abs(x - (bx + bw)) < m
             ? 'r'
@@ -781,33 +798,63 @@ function moveGridDrag(e) {
     h = hs,
     va = n.g?.va || 'top',
     spot = null;
-  if (gdrag.edge === 'move' && (k.spot || (k.logo && k.page && (+n.width || 920) <= 200))) {
-    /* a Volt logo right on the page: the nearest cell of the grid, or one of the special places */
+  if (gdrag.edge === 'move' && k.b) {
+    /* an icon or logo: the nearest of the 3 × 3 places in any cells (or centred on a gap); a Volt logo right on
+       the page also the special places. The places show while it moves (gdrag.cands) */
     const F = FMT[fmtOf(D)],
-      lw = k.spot ? k.lw : spanW(F, 1),
-      lh = k.ch,
-      x0 = (k.spot ? k.b.x : k.x * S) + dx,
-      y0 = (k.spot ? k.b.y : k.top - k.gy) + dy,
-      R = pageRows(F);
-    let bd = 1e18;
+      iw = k.b.w,
+      ih = k.b.h,
+      x0 = k.b.x + dx,
+      y0 = k.b.y + dy,
+      sw = spanW(F, w),
+      RR = rowsFor(ih),
+      rows = k.page ? pageRows(F) : Math.max(k.y + k.R + 2, 4),
+      cands = [];
     for (let c = 0; c + w <= k.C; c++)
-      for (let r = 0; r < R; r++)
-        for (const [v, o] of [
-          ['top', 0],
-          ['bottom', spanH(1) - lh],
-        ]) {
-          const dd = Math.hypot(c * S - x0, r * ROW_STEP + o - y0);
-          if (dd < bd - 0.01) [bd, x, y, va, spot] = [dd, c, r, v, null];
-        }
-    const lw0 = logoW(F, n);
-    for (const sp of LOGO_SPOTS) {
-      const b = spotBox(F, sp, lw0, lh * (lw0 / lw)),
-        dd = Math.hypot(b.x - x0, b.y - y0);
-      /* a place that is also a cell of the grid is the cell */
-      const same = logoCell(F, sp, +n.width <= 80 ? 80 : 200, n.script);
-      if (!same && dd < bd - 0.01) [bd, spot] = [dd, sp];
+      for (let r = 0; r + RR <= rows; r++)
+        for (const ha of ['left', 'center', 'right', ...(c + w < k.C ? ['gap'] : [])])
+          for (const v of ['top', 'middle', 'bottom', ...(r + RR < rows ? ['gap'] : [])]) {
+            const bx = c * S + smallX(ha, sw, iw),
+              by =
+                r * ROW_STEP +
+                (v === 'middle'
+                  ? (spanH(RR) - ih) / 2
+                  : v === 'bottom'
+                    ? spanH(RR) - ih
+                    : v === 'gap'
+                      ? spanH(RR) + ROW_GAP / 2 - ih / 2
+                      : 0);
+            if (!cands.some((q) => Math.abs(q.bx - bx) < 1 && Math.abs(q.by - by) < 1))
+              cands.push({ c, r, ha, v, bx, by });
+          }
+    if (k.logo && k.page && !k.lwide)
+      for (const sp of LOGO_SPOTS) {
+        const lw0 = logoW(F, n),
+          sb = spotBox(F, sp, lw0, ih * (lw0 / iw));
+        if (!cands.some((q) => Math.abs(q.bx - sb.x) < 1 && Math.abs(q.by - sb.y) < 1))
+          cands.push({ spot: sp, bx: sb.x, by: sb.y, w: sb.w, h: sb.h });
+      }
+    let best = cands[0],
+      bd = 1e18;
+    for (const q of cands) {
+      const dd = Math.hypot(q.bx - x0, q.by - y0);
+      if (dd < bd) [bd, best] = [dd, q];
     }
-    if (!spot) h = 1;
+    gdrag.cands = cands.map((q) => [k.gx + q.bx + (q.w || iw) / 2, k.gy + q.by + (q.h || ih) / 2]);
+    gdrag.pick = [k.gx + best.bx, k.gy + best.by, best.w || iw, best.h || ih];
+    const g0 = n.g || {};
+    if (best.spot) {
+      if (g0.spot === best.spot) return drawGuides(VIEW.rec, LAST);
+      n.g = { ...g0, spot: best.spot };
+    } else {
+      const ng = { x: best.c, y: best.r, w, h: 1, va: best.v, ha: best.ha };
+      if (!g0.spot && g0.x === ng.x && g0.y === ng.y && g0.va === ng.va && g0.ha === ng.ha)
+        return drawGuides(VIEW.rec, LAST);
+      n.g = ng;
+    }
+    gdrag.changed = true;
+    draw();
+    return;
   } else if (gdrag.edge === 'move') {
     x = Math.max(0, Math.min(k.C - w, Math.round((k.x * S + dx) / S)));
     /* the nearest of: the top, the middle or the bottom of any rows */

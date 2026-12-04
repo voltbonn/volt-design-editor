@@ -244,6 +244,10 @@ function gridRowsOfImage(F, k, w) {
   return rowsFor(k.style === 'normal' ? (sw * 4) / 3 : sw);
 }
 /* a Volt logo right on a page that is a grid may also sit in one of the special places (spotBox) */
+const smallGrid = (k) => k.type === 'icon' || k.type === 'logo';
+/* where an icon or logo sits across its cells: left, center, right, or centred on the gap after them */
+const smallX = (ha, sw, w) =>
+  ha === 'center' ? (sw - w) / 2 : ha === 'right' ? sw - w : ha === 'gap' ? sw + COL_GAP / 2 - w / 2 : 0;
 const logoW = (F, k) => (+k.width <= 80 ? 80 : F.col);
 const onSpot = (n, k) => !!n.page && k.type === 'logo' && LOGO_SPOTS.includes(k.g?.spot);
 function measureGrid(ctx, n, W, d, al) {
@@ -285,6 +289,13 @@ function measureGrid(ctx, n, W, d, al) {
         : { w: sw, h: sh, draw: (px, py) => drawImage(ctx, k, px, py, sw, sh) };
       it.id = k.id;
       it.name = standing(k) ? 'Bar chart' : KIND_NAME.image;
+    } else if (smallGrid(k)) {
+      /* icons and Volt logos keep their own size and sit in one of 3 × 3 places of their cells (or centred on
+         the gap after them) */
+      const nw = k.type === 'icon' ? iconW(k, sw) : Math.min(+k.width >= 920 || !+k.width ? sw : logoW(F, k), sw);
+      it = measure(ctx, k.type === 'icon' ? { ...k, size: nw } : { ...k, width: nw }, nw, d, al);
+      it.small = true;
+      R = Math.max(Math.round(g.h) || 1, rowsFor(it.h));
     } else {
       it = measure(ctx, gridNode(k), sw, d, al);
       R = Math.max(Math.round(g.h) || 1, rowsFor(it.h));
@@ -292,14 +303,23 @@ function measureGrid(ctx, n, W, d, al) {
     }
     const ex = extra && y + R === PR ? extra : 0,
       room = spanH(R) + ex - it.h,
-      va = g.va === 'middle' || g.va === 'bottom' ? g.va : 'top';
-    let dy = fillsGrid(k) ? 0 : va === 'middle' ? room / 2 : va === 'bottom' ? room : 0;
+      va = ['middle', 'bottom', 'gap'].includes(g.va) ? g.va : 'top';
+    let dy = fillsGrid(k)
+      ? 0
+      : va === 'middle'
+        ? room / 2
+        : va === 'bottom'
+          ? room
+          : va === 'gap'
+            ? spanH(R) + ROW_GAP / 2 - it.h / 2
+            : 0;
+    const hx = !it.small ? 0 : smallX(g.ha, sw, it.w);
     /* a group with a grid group in it stays on the row lines */
     if (dy && k.children && hasGrid(k.children))
       dy = (va === 'middle' ? Math.round : Math.floor)(dy / ROW_STEP + 1e-6) * ROW_STEP;
     rows = Math.max(rows, y + R);
     if (!k._part) GINFO[k.id] = { x, y, w, h: R, va, C };
-    items.push({ k, it, x, y, w, R, ex, dy, va, need: fillsGrid(k) ? 1 : rowsFor(it.h) });
+    items.push({ k, it, x, y, w, R, ex, dy, hx, va, need: fillsGrid(k) ? 1 : rowsFor(it.h) });
   });
   const h = rows ? spanH(rows) : 0;
   /* where the content is (not the logo): for the overlay of a photo */
@@ -325,8 +345,17 @@ function measureGrid(ctx, n, W, d, al) {
       for (const g of items) {
         const px = x + g.x * (F.col + COL_GAP),
           py = y + g.y * ROW_STEP;
-        drawItem(g.it, px, py + g.dy);
-        if (REC) {
+        drawItem(g.it, px + g.hx, py + g.dy);
+        if (REC && g.it.small) {
+          /* an icon or logo: its outline as big as it really is */
+          REC.box(px + g.hx, py + g.dy, g.it.w, g.it.h, recKind(g.it), g.k.id, g.it.name);
+          if (!g.k._part)
+            REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, {
+              ...g,
+              spot: { x: px + g.hx - x, y: py + g.dy - y, w: g.it.w, h: g.it.h },
+              cell: true,
+            });
+        } else if (REC) {
           REC.box(px, py, spanW(F, g.w), spanH(g.R) + g.ex, recKind(g.it), g.k.id, g.it.name);
           /* (a part of a group that goes on on another page is moved by its first part) */
           if (!g.k._part) REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);
