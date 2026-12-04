@@ -134,6 +134,24 @@ function newRec() {
     },
   };
 }
+/* the part of the world that is rendered: what the window shows and a quarter of a window around it (all of it
+   before the view is set up) */
+function shownPart(W, H) {
+  const r = viewEl.getBoundingClientRect(),
+    z = VIEW.z;
+  if (!VIEW.ready || !z || !r.width) return [0, 0, W, H];
+  const sw = r.width / z,
+    sh = r.height / z,
+    sx = -VIEW.tx / z,
+    sy = -VIEW.ty / z,
+    x = Math.max(0, Math.floor(sx - sw / 4)),
+    y = Math.max(0, Math.floor(sy - sh / 4)),
+    x1 = Math.min(W, Math.ceil(sx + sw * 1.25)),
+    y1 = Math.min(H, Math.ceil(sy + sh * 1.25));
+  return x1 - x < 1 || y1 - y < 1 ? [0, 0, 1, 1] : [x, y, x1 - x, y1 - y];
+}
+/* pixels per design pixel: the screen's, within a budget of pixels */
+const resFor = (w, h) => Math.max(0.1, Math.min(VIEW.z * (devicePixelRatio || 1), Math.sqrt(16e6 / (w * h))));
 function draw() {
   const P = (LAST = paginate(D)),
     n = P.pages.length,
@@ -143,18 +161,19 @@ function draw() {
   const changed = W !== VIEW.W || H !== VIEW.H;
   VIEW.W = W;
   VIEW.H = H;
-  const dpr = devicePixelRatio || 1,
-    res = Math.max(0.25, Math.min(VIEW.z * dpr, Math.sqrt(14e6 / (W * H)), 3));
+  /* only what you see (and a bit around it) is rendered, at the sharpness of the screen: as sharp at 400 % as
+     at 100 % */
+  const [vx, vy, vw, vh] = (VIEW.part = shownPart(W, H)),
+    res = resFor(vw, vh);
   VIEW.res = res;
-  const bw = Math.round(W * res),
-    bh = Math.round(H * res);
+  const bw = Math.round(vw * res),
+    bh = Math.round(vh * res);
   for (const c of [cv, ov]) {
     if (c.width !== bw || c.height !== bh) {
       c.width = bw;
       c.height = bh;
     }
-    c.style.width = W + 'px';
-    c.style.height = H + 'px';
+    c.style.cssText = `left:${vx}px;top:${vy}px;width:${vw}px;height:${vh}px`;
   }
   cx.clearRect(0, 0, bw, bh);
   const rec = newRec();
@@ -162,7 +181,7 @@ function draw() {
   PH = true;
   let over;
   try {
-    over = renderWorld(cx, D, P, res, PAGE_GAP, rec);
+    over = renderWorld(cx, D, P, res, PAGE_GAP, rec, [vx, vy]);
   } finally {
     PH = false;
   }
@@ -249,7 +268,7 @@ function drawGuides(rec, P) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, ov.width, ov.height);
   if (!UI.guides && !(gdrag && gdrag.moved)) return; /* while a block in a grid moves, the grid shows */
-  g.setTransform(VIEW.res, 0, 0, VIEW.res, 0, 0);
+  g.setTransform(VIEW.res, 0, 0, VIEW.res, -VIEW.part[0] * VIEW.res, -VIEW.part[1] * VIEW.res);
   /* moving something in a grid (Grid & Helplines off): as little as possible. The grid, very light and even
      (no darker crossings), the 3:4 crop lines of a Reel cover, and the places it can go */
   if (!UI.guides) {
@@ -425,9 +444,12 @@ function applyView() {
   hideHover();
   clearTimeout(resTimer);
   resTimer = setTimeout(() => {
-    const dpr = devicePixelRatio || 1,
-      want = Math.max(0.25, Math.min(VIEW.z * dpr, Math.sqrt(14e6 / (VIEW.W * VIEW.H)), 3));
-    if (Math.abs(want - VIEW.res) / VIEW.res > 0.12) draw();
+    /* sharper or softer, or moved past what is rendered: render again */
+    const [x, y, w, h] = VIEW.part || [0, 0, 0, 0],
+      [nx, ny, nw, nh] = shownPart(VIEW.W, VIEW.H),
+      want = resFor(nw, nh),
+      out = nx < x - 0.5 || ny < y - 0.5 || nx + nw > x + w + 0.5 || ny + nh > y + h + 0.5;
+    if (out || Math.abs(want - VIEW.res) / VIEW.res > 0.12) draw();
   }, 140);
 }
 function zoomTo(z, sx, sy) {
