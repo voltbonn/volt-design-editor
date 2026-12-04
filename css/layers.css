@@ -340,6 +340,9 @@ textarea {
   background: rgb(var(--c-white-rgb) / 15%);
   margin-left: 6px;
 }
+.shd .gpos {
+  margin-left: 0; /* (the head's gap spaces it like the other badges) */
+}
 .card .gpos {
   background: color-mix(in srgb, var(--p) 10%, transparent);
   color: var(--p);

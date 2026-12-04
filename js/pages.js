@@ -157,7 +157,7 @@ function splitGrid(ctx, n, W, d, al, room, oy, forced, it) {
           : null;
       if (r && r.head && r.tail) {
         real++;
-        head.push({ ...r.head, g: { ...g, h: R0 - c.y }, _part: true });
+        head.push({ ...r.head, g: { ...g, h: R0 - c.y }, _part: true, _head: !k._part });
         tail.push({ ...r.tail, g: { ...g, y: 0, h: c.y + gh >= R0 ? Math.min(gh, R0) : 1 }, _part: true });
       } else if ((r && r.head) || (forced && !real)) {
         head.push(k);
@@ -299,16 +299,19 @@ function renderPage(ctx, d, i, blocks) {
    on the next page, exactly where it would be if the pages were one picture. Page i draws those parts of its
    neighbours too (only the blocks that reach into it, clipped to the page and its bleed), so every export shows it */
 const joinsPages = (d) => fmtOf(d) === 'post';
+const P_anyFree = (d) => d.pages.some((p) => p.dir === 'free') || hasFree(d.root.children);
 const hasFree = (kids) =>
   kids.some((k) => (k.type === 'section' && k.dir === 'free') || (k.children && hasFree(k.children)));
+/* (a page whose own layout is free counts too: a page is a group) */
+const freePage = (d, j, kids) => d.pages[setOf(d, j)]?.dir === 'free' || hasFree(kids);
 function fromNeighbours(ctx, d, i, F) {
-  if (!joinsPages(d) || !hasFree(d.root.children)) return;
+  if (!joinsPages(d) || !P_anyFree(d)) return;
   const P = d === D && LAST ? LAST : paginate(d);
   if (!P.pages[i]) return;
   const b = ctx.bleed || 0;
   for (const j of [i - 1, i + 1]) {
     const pg = P.pages[j];
-    if (!pg || !hasFree(pg.blocks)) continue;
+    if (!pg || !freePage(d, j, pg.blocks)) continue;
     const v = pv(d, j, pg.blocks),
       dx = (j - i) * F.w;
     /* which blocks of free groups reach into page i: lay the page out once, without drawing anywhere that shows */
@@ -329,7 +332,7 @@ function fromNeighbours(ctx, d, i, F) {
     }
     if (!leaf.length) continue;
     /* the groups around them */
-    const path = new Set(leaf),
+    const path = new Set([...leaf, v.root.id]),
       up = (n, chain) => {
         if (leaf.includes(n.id)) chain.forEach((c) => path.add(c));
         (n.children || []).forEach((c) => up(c, [...chain, n.id]));

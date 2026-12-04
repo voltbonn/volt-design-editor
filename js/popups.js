@@ -829,7 +829,30 @@ function blocksOfPage(k) {
 }
 /* the document gets another format: every page keeps its layout and logo */
 function setDocFormat(f) {
+  const F0 = FMT[D.fmt],
+    F1 = FMT[f];
+  /* a block in a grid that is as wide as its grid stays as wide (also when the new format has more or fewer
+     columns); one right on a page that reaches down to the bottom of the page grid stays reaching there */
+  const full = [];
+  if (F0 && F1 && F0 !== F1) {
+    const R0 = pageRows(F0),
+      R1 = pageRows(F1),
+      walk = (kids, onPage) =>
+        kids.forEach((k) => {
+          const gi = GINFO[k.id];
+          if (k.g && gi && !k.g.spot) {
+            if (gi.x === 0 && gi.w >= gi.C) full.push(k);
+            if (onPage && gi.y + gi.h >= R0 && R1 - gi.y >= 1) k.g.h = R1 - gi.y;
+          }
+          if (k.children) walk(k.children, false);
+        });
+    walk(D.root.children, true);
+  }
   D.fmt = f;
+  if (!full.length) return;
+  full.forEach((k) => (k.g.w = 999)); /* (clamped to the grid when laid out) */
+  paginate(D);
+  full.forEach((k) => (k.g.w = GINFO[k.id]?.C || k.g.w));
 }
 /* a new, empty page after page k, with the settings of page k */
 function addPage(k) {

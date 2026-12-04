@@ -318,7 +318,7 @@ function measureGrid(ctx, n, W, d, al) {
     if (dy && k.children && hasGrid(k.children))
       dy = (va === 'middle' ? Math.round : Math.floor)(dy / ROW_STEP + 1e-6) * ROW_STEP;
     rows = Math.max(rows, y + R);
-    if (!k._part) GINFO[k.id] = { x, y, w, h: R, va, C };
+    if (!k._part || k._head) GINFO[k.id] = { x, y, w, h: R, va, C };
     items.push({ k, it, x, y, w, R, ex, dy, hx, va, need: fillsGrid(k) ? 1 : rowsFor(it.h) });
   });
   const h = rows ? spanH(rows) : 0;
@@ -357,8 +357,8 @@ function measureGrid(ctx, n, W, d, al) {
             });
         } else if (REC) {
           REC.box(px, py, spanW(F, g.w), spanH(g.R) + g.ex, recKind(g.it), g.k.id, g.it.name);
-          /* (a part of a group that goes on on another page is moved by its first part) */
-          if (!g.k._part) REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);
+          /* (a group that goes on on another page is moved and sized by its first part) */
+          if (!g.k._part || g.k._head) REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);
         }
       }
       for (const s of spots) {

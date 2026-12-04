@@ -21,7 +21,7 @@ function edgesOf(id) {
   const rec = VIEW.rec;
   if (!rec) return '';
   const gk = rec.gkids.find((k) => k.id === id);
-  if (gk) return gk.b ? '' : 'lrtb';
+  if (gk) return gk.b ? '' : gk.head ? 'lr' : 'lrtb';
   const f = (rec.fkids || []).find((k) => k.id === id);
   if (f) return f.type === 'image' || f.type === 'icon' || f.type === 'chart' ? 'lrtb' : 'lr';
   return chartEdges(id);
@@ -113,6 +113,7 @@ function newRec() {
         /* right on a page that is a grid: a Volt logo there may also go to the special places */
         page: String(gid).startsWith('page:'),
         logo: g.k.type === 'logo',
+        head: !!g.k._head /* the first part of a group that goes on on the next page: width and place only */,
       });
     },
     /* a block in a free group: its group's top left (gx, gy) and its box there */
