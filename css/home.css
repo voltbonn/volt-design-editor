@@ -222,8 +222,9 @@ body.noscroll {
   background: linear-gradient(to right, rgb(var(--c-viewport-rgb) / 0%), var(--c-viewport));
 }
 /* All templates: in the line of the heading, the arrow after the words */
-.galall .ms,
-.galx .ms {
+.galall .unf,
+.galx .unf {
+  flex: none;
   margin: 0 -4px 0 -2px;
 }
 .gal.all .galfade {
