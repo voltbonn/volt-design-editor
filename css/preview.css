@@ -366,3 +366,29 @@
     animation: none;
   }
 }
+
+/* presentation: a small note at the bottom edge (last page, paused) */
+.presnote {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 8px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: rgb(255 255 255 / 85%) !important;
+  font-size: 14px !important;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.presnote.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.present.paused canvas {
+  visibility: hidden;
+}

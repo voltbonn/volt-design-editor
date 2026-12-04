@@ -216,12 +216,14 @@ function startPresenter(eid, key) {
     sw = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
       swiped = true;
-      presStep(dx < 0 ? 1 : -1);
+      if (PS.paused) presPause(false);
+      else presStep(dx < 0 ? 1 : -1);
     }
   });
   el.addEventListener('pointercancel', () => (sw = null));
   el.addEventListener('click', (e) => {
     if (swiped) return void (swiped = false);
+    if (PS.paused) return presPause(false);
     if (e.button === 0) presStep(1);
   });
   addEventListener('resize', presDraw);
@@ -235,10 +237,15 @@ function startPresenter(eid, key) {
 function presKey(e) {
   if (VIEW_NAME !== 'present' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
-  if (k === ' ' || k === 'ArrowRight' || k === 'PageDown' || k === 'Enter') presStep(1);
+  /* paused (black): any key shows the presentation again, and does nothing else */
+  if (PS.paused) {
+    if (['Shift', 'Control', 'Alt', 'Meta'].includes(k)) return;
+    presPause(false);
+  } else if (k === 'b' || k === 'B') presPause(true);
+  else if (k === ' ' || k === 'ArrowRight' || k === 'PageDown' || k === 'Enter') presStep(1);
   else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') presStep(-1);
   else if (k === 'Home') presGo(0);
-  else if (k === 'End') presGo(PS.n);
+  else if (k === 'End') presGo(PS.n - 1);
   else if (k === 'Escape') presClose();
   else return;
   e.preventDefault();
@@ -256,23 +263,43 @@ function presClose() {
   }, 300);
 }
 function presStep(dir) {
+  /* on past the last page: it stays, with a short note at the bottom */
+  if (PS.d && dir > 0 && PS.i >= PS.n - 1)
+    return presNote('This is the last page. Press Esc to end the presentation.', 3500);
   presGo(PS.i + dir);
 }
-/* after the last page: a black page, so it is clear the presentation is over (index n, id 'end') */
+/* a small note at the bottom edge (ms: how long; 0: until it is hidden) */
+let presNoteT = 0;
+function presNote(text, ms = 0) {
+  let el = document.getElementById('presNote');
+  if (!el) {
+    el = document.createElement('p');
+    el.id = 'presNote';
+    el.className = 'presnote';
+    document.getElementById('present').appendChild(el);
+  }
+  clearTimeout(presNoteT);
+  el.textContent = text || '';
+  el.classList.toggle('on', !!text);
+  if (text && ms) presNoteT = setTimeout(() => el.classList.remove('on'), ms);
+}
+/* B: the screen goes black (a pause), any key or a click shows it again */
+function presPause(on) {
+  PS.paused = on;
+  document.getElementById('present').classList.toggle('paused', on);
+  presNote(on ? 'Presentation paused. Press any key to show it again.' : '');
+}
 function presGo(i) {
   if (!PS.d) return;
-  PS.i = Math.max(0, Math.min(PS.n, i));
-  PS.key = PS.i === PS.n ? 'end' : PS.keys[PS.i];
+  PS.i = Math.max(0, Math.min(PS.n - 1, i));
+  PS.key = PS.keys[PS.i];
   presSend({ t: 'here', eid: PS.eid, key: PS.key });
   presDraw();
 }
 /* where the page with the id is now (or, when it is gone, the page that holds its first block, or the
    same number as before) */
 function presFind() {
-  if (PS.key === 'end') {
-    PS.i = PS.n;
-    return;
-  }
+  if (PS.key === 'end') PS.key = PS.keys[PS.n - 1]; /* (the black end page of older versions) */
   let i = PS.keys.indexOf(PS.key);
   if (i < 0 && /^auto:/.test(PS.key)) {
     const id = PS.key.slice(5);
@@ -318,12 +345,7 @@ function presDraw() {
   cv.hidden = !PS.d;
   if (!PS.d) return;
   presLayout();
-  if (PS.i > PS.n || (PS.i === PS.n && PS.key !== 'end')) presFind();
-  if (PS.i === PS.n) {
-    cv.hidden = true;
-    document.title = `${PS.name ? PS.name + ' · ' : ''}End · Presentation`;
-    return;
-  }
+  if (PS.i >= PS.n) presFind();
   const F = FMT[fmtOf(PS.d)],
     s = Math.min(innerWidth / F.w, innerHeight / F.h),
     dpr = devicePixelRatio || 1,
