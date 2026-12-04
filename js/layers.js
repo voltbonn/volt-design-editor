@@ -58,36 +58,6 @@ function fmtThumb(f, c) {
     h = Math.round(w * r);
   return `<svg class="th" width="${w + 2}" height="28" viewBox="0 0 ${w + 2} 28" aria-hidden="true"><rect x="1" y="${(28 - h) / 2}" width="${w}" height="${h}" rx="2" fill="${c}"/></svg>`;
 }
-/* small picture of a page's layout: where the content and the logo sit (k: scale) */
-function layoutThumb(f, p, c, bg, k = 1) {
-  const L = layoutOf(p),
-    r = FMT[f].h / FMT[f].w,
-    W = r < 1 ? Math.min(44, Math.round(20 / r)) : 24,
-    H = r < 1 ? Math.round(W * r) : Math.round(W * r),
-    pad = Math.max(3, Math.round((H * FMT[f].pad) / FMT[f].h));
-  const bars = [14, 11, 16].map((bw) => [
-    L.align === 'center' ? (W - bw) / 2 : L.align === 'right' ? W - 3 - bw : 3,
-    bw,
-  ]);
-  const y0 = L.anchor === 'bottom' ? H - pad - 13 : L.anchor === 'middle' ? (H - 13) / 2 : pad;
-  let s = `<svg class="th" width="${(W + 2) * k}" height="${(H + 2) * k}" viewBox="-1 -1 ${W + 2} ${H + 2}" aria-hidden="true"><rect x="0" y="0" width="${W}" height="${H}" rx="2" fill="${bg}"/>`;
-  if (L.anchor === 'split') {
-    s += `<rect x="3" y="${pad}" width="16" height="3" rx="1" fill="${c}"/><rect x="3" y="${pad + 5}" width="12" height="3" rx="1" fill="${c}"/><rect x="3" y="${H - pad - 4}" width="14" height="3" rx="1" fill="${c}"/>`;
-  } else
-    bars.forEach(([x, bw], i) => {
-      s += `<rect x="${x}" y="${y0 + i * 5}" width="${bw}" height="3" rx="1" fill="${c}"/>`;
-    });
-  const lg = p.logo || {};
-  if (lg.show && +lg.size < 920) {
-    const pos = lg.pos || 'tl',
-      lw = +lg.size <= 80 ? 4 : 7,
-      lx = pos[1] === 'l' ? 3 : pos[1] === 'r' ? W - 3 - lw : (W - lw) / 2,
-      ly = pos[0] === 't' ? Math.max(2, pad - 3) : H - Math.max(2, pad - 3) - 2;
-    s += `<rect x="${lx}" y="${ly}" width="${lw}" height="2.5" rx="1" fill="${clr('highlight')}"/>`;
-  }
-  return s + '</svg>';
-}
-
 /* ================= top bar and the top of the panel =================
    Top bar: Home, the name, zoom, Grid & Helplines, Save. Top of the panel: the format of the document, Export */
 function renderBar() {
@@ -206,6 +176,8 @@ function fields(n, inGrid = false) {
 function gridPos(n) {
   const g = GINFO[n.id];
   if (!g) return '';
+  if (g.spot)
+    return `<span class="gpos" title="A special place of the Volt logo on the page. Drag it in the preview to another place or into the grid">${spotName(FMT[fmtOf(D)], g.spot)}</span>`;
   return `<span class="gpos" title="Column ${g.x + 1}, row ${g.y + 1}, ${g.w} column${g.w > 1 ? 's' : ''} wide, ${g.h} row${g.h > 1 ? 's' : ''} high. Drag it in the preview to move it, drag its edges to resize it">X${g.x + 1} · Y${g.y + 1} · ${g.w}×${g.h}</span>`;
 }
 /* the head of a group or block: its name opens a menu (type and gap of a group, duplicate, delete);
@@ -226,7 +198,11 @@ const unfoldIcon = (k, size = 22) =>
   `<svg class="unf" viewBox="0 -960 960 960" width="${size}" height="${size}" fill="currentColor" aria-hidden="true"><path d="${UNFOLD[k]}"/></svg>`;
 const fold = (id, shut) =>
   `<button class="ib fold" data-fold="${id}" aria-expanded="${!shut}" aria-label="${shut ? 'Expand' : 'Collapse'}" title="${shut ? 'Show the content' : 'Hide the content'}">${unfoldIcon(shut ? 'more' : 'less')}</button>`;
-function layer(n, parent = null) {
+/* the badge on the right of a group or page head: its type (Column, Row, Grid, Free) */
+const typeBadge = (o) =>
+  `<span class="gbadge tbadge" title="${esc(GROUP_TYPES.find((t) => t[0] === o.dir)?.[1] || '')}, change it in the menu">${DIR_NAME[o.dir] || 'Column'}</span>`;
+/* kidsHtml: the blocks inside a group, when they are given (the part of a group on one page) */
+function layer(n, parent = null, kidsHtml = null) {
   const inFree = parent && parent.dir === 'free',
     inGrid = (parent && parent.dir === 'grid') || inFree,
     hdl = `<button class="handle" data-handle="${n.id}" aria-label="Drag to move" title="Drag to move">${ms('menu')}</button>`,
@@ -235,7 +211,7 @@ function layer(n, parent = null) {
     pos = inFree ? freePos(n) : inGrid ? gridPos(n) : '';
   const shut = !!n.collapsed,
     kids = (empty) =>
-      `<div class="kids" data-kids="${n.id}">${n.children.map((c) => layer(c, n)).join('') || `<div class="empty">${empty}</div>`}</div>`;
+      `<div class="kids" data-kids="${n.id}">${(kidsHtml ?? n.children.map((c) => layer(c, n)).join('')) || `<div class="empty">${empty}</div>`}</div>`;
   if (isChart(n)) {
     const side = n.dir !== 'column',
       acts = `<div class="cacts"><button class="pact" data-addbar="${n.id}">${ms('add')}Add bar</button><button class="pact" data-addlayer="${n.id}:free" title="Icons and more anywhere over the chart, e.g. an arrow">${groupIcon('free')}Add free layer</button><button class="pact" data-addlayer="${n.id}:grid" title="Blocks on the page grid, over the chart">${groupIcon('grid')}Add grid layer</button></div>`;
@@ -250,9 +226,9 @@ function layer(n, parent = null) {
       n.dir === 'column'
         ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
         : '';
-    return `<div class="node sec${shut ? ' shut' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>${DIR_NAME[n.dir] || 'Column'}</span>`)}<span class="grow"></span>${gap}${pos}${fold(n.id, shut)}</div>${kids('Empty. Drag blocks here.')}</div>`;
+    return `<div class="node sec${shut ? ' shut' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span>${typeBadge(n)}${gap}${pos}${fold(n.id, shut)}</div>${kids('Empty. Drag blocks here.')}</div>`;
   }
-  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid)}</div></div></div>`;
+  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid && !(n.type === 'logo' && n.g?.spot))}</div></div></div>`;
 }
 /* the number of page k in the preview (automatic pages count too) */
 const firstOut = (k) =>
@@ -268,6 +244,33 @@ function renderTree() {
   if (typeof initSort === 'function') initSort();
   if (typeof presMark === 'function') presMark();
 }
+/* the rest of a group on a later page (after an automatic page break): only the line on its left, and a link
+   to the group's head, where its settings are */
+const contNode = (n, items) =>
+  `<div class="node sec cont${n.collapsed ? ' shut' : ''}" data-cont="${n.id}"><div class="chd"><button class="clink" data-goto="${n.id}" title="Show the head of the group, with its settings">${n.collapsed ? 'Group collapsed · ' : ''}Settings from the group above</button></div><div class="kids" data-kids="${n.id}">${items}</div></div>`;
+/* a block or group in the list, in parts by the pages it is on: [{p (page in the preview), html}]. A group that
+   goes on on the next page is cut there: its head and the blocks of the first page, then the rest */
+function pieces(n, parent) {
+  const P = LAST,
+    at = P.pageOf[n.id] ?? 0;
+  if (!splittable(n)) return [{ p: at, html: layer(n, parent) }];
+  let all = [];
+  for (const c of n.children) all.push(...pieces(c, n));
+  /* in a grid the blocks of the first page come first */
+  if (n.dir === 'grid')
+    all = all
+      .map((x, i) => [x, i])
+      .sort((a, b) => a[0].p - b[0].p || a[1] - b[1])
+      .map((x) => x[0]);
+  const runs = [];
+  for (const x of all) {
+    const last = runs[runs.length - 1];
+    if (last && last.p === x.p) last.items.push(x.html);
+    else runs.push({ p: x.p, items: [x.html] });
+  }
+  if (runs.length < 2) return [{ p: at, html: layer(n, parent, runs[0] ? runs[0].items.join('') : null) }];
+  return runs.map((r, j) => ({ p: r.p, html: j ? contNode(n, r.items.join('')) : layer(n, parent, r.items.join('')) }));
+}
 function renderTree0() {
   const t = document.getElementById('tree'),
     P = LAST,
@@ -279,26 +282,32 @@ function renderTree0() {
       heads.push(n.id);
     } else segs[segs.length - 1].push(n);
   }
-  const autoAt = {};
-  P.pages.forEach((p, i) => {
-    if (p.auto) autoAt[p.start.id] = i;
-  });
   t.innerHTML = segs
     .map((blocks, k) => {
       const pg = D.pages[k],
-        head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Layout, background, overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}${fold('p' + k, !!pg.collapsed)}</div>`,
+        head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Background, the page as a group (type, gap, alignment), overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}${typeBadge(pg)}${fold('p' + k, !!pg.collapsed)}</div>`,
         /* the page and each of its automatic pages fold on their own */
-        folds = pg.foldAuto || [];
-      let hide = !!pg.collapsed;
-      const body = blocks
-          .map((n) => {
+        folds = pg.foldAuto || [],
+        S = pageSec(pg, blocks);
+      let all = [];
+      for (const n of blocks) all.push(...pieces(n, S));
+      if (S.dir === 'grid')
+        all = all
+          .map((x, i) => [x, i])
+          .sort((a, b) => a[0].p - b[0].p || a[1] - b[1])
+          .map((x) => x[0]);
+      let hide = !!pg.collapsed,
+        cur = firstOut(k);
+      const body = all
+          .map((x) => {
             let head = '';
-            if (autoAt[n.id] != null) {
-              hide = folds.includes(n.id);
-              head = `<div class="pauto" data-auto="${n.id}"><span class="pline"></span><button data-pop="auto:${n.id}" aria-haspopup="true" aria-expanded="false" title="Present from here, or convert to a fixed page">Automatic page break <small>Page ${autoAt[n.id] + 1}</small></button><span class="pline"></span>${fold('auto:' + n.id, hide)}</div>`;
+            if (x.p > cur && P.pages[x.p]?.auto) {
+              cur = x.p;
+              const id = P.pages[x.p].start.id;
+              hide = folds.includes(id);
+              head = `<div class="pauto" data-auto="${id}"><span class="pline"></span><button data-pop="auto:${id}" aria-haspopup="true" aria-expanded="false" title="Present from here, or convert to a fixed page">Automatic page break <small>Page ${x.p + 1}</small></button><span class="pline"></span>${fold('auto:' + id, hide)}</div>`;
             }
-            const l = layer(n);
-            return head + (hide ? l.replace('<div class="node', '<div class="pfold node') : l);
+            return head + (hide ? x.html.replace('<div class="node', '<div class="pfold node') : x.html);
           })
           .join(''),
         empty =

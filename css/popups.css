@@ -587,3 +587,20 @@
 .pop .pnone {
   margin: 8px;
 }
+/* the group settings of a page: set apart, so you see they are the same as a group's */
+.pop .gset {
+  margin: 8px 4px 4px;
+  padding: 2px 0 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--p) 6%, transparent);
+}
+.pop .gset h4.gshd {
+  margin-top: 8px;
+  color: var(--pd);
+}
+.pop .gsnote {
+  margin: -2px 12px 4px;
+  font-size: 12.5px;
+  color: var(--p);
+  opacity: 0.8;
+}

@@ -15,8 +15,11 @@ stage.append(rlayer);
 function reorderable(id) {
   if (!id || id.startsWith('page:')) return false;
   const r = find(id);
+  if (r && r.parent === D.root) return flowPage(pageOfBlock(id));
   return !!(r && r.parent && !placesKids(r.parent));
 }
+/* a page whose blocks flow (a column or a row; a grid or free page places them itself) */
+const flowPage = (p) => !!p && (p.dir === 'column' || p.dir === 'row');
 const boxOf = (id) => VIEW.rec.boxes.find((b) => b[5] === id);
 function worldAt(e) {
   const r = viewEl.getBoundingClientRect();
@@ -25,7 +28,7 @@ function worldAt(e) {
 /* where a block sits: a group (column or row) or a page (the pages' own blocks) */
 function containerOf(id) {
   const r = find(id);
-  if (r.parent === D.root) return { kind: 'page', i: LAST.pageOf[id] ?? 0, dir: 'column' };
+  if (r.parent === D.root) return { kind: 'page', i: LAST.pageOf[id] ?? 0, dir: pageOfBlock(id)?.dir || 'column' };
   return { kind: 'sec', id: r.parent.id, dir: r.parent.dir };
 }
 const sameCont = (a, b) => a.kind === b.kind && (a.kind === 'page' ? a.i === b.i : a.id === b.id);
@@ -220,7 +223,9 @@ function containerAt(wx, wy) {
   const WL = worldLayout(D, LAST.pages.length);
   for (let i = 0; i < WL.pos.length; i++) {
     const [x, y, w, h] = WL.pos[i];
-    if (wx >= x && wy >= y && wx <= x + w && wy <= y + h) return { kind: 'page', i, dir: 'column', box: WL.pos[i] };
+    const p = D.pages[setOf(D, i)];
+    if (wx >= x && wy >= y && wx <= x + w && wy <= y + h)
+      return flowPage(p) ? { kind: 'page', i, dir: p.dir, box: WL.pos[i] } : null;
   }
   return null;
 }
@@ -249,8 +254,10 @@ function switchTo(tc, wx, wy) {
       }),
       ch = D.root.children;
     let at;
-    if (after.length < blocks.length) at = ch.indexOf(blocks[after.length]);
-    else if (blocks.length) at = ch.indexOf(blocks[blocks.length - 1]) + 1;
+    /* (the blocks of a page may be parts of groups that go on on the next page: found by their ids) */
+    const idx = (b) => ch.findIndex((c) => c.id === b.id);
+    if (after.length < blocks.length) at = idx(blocks[after.length]);
+    else if (blocks.length) at = idx(blocks[blocks.length - 1]) + 1;
     else {
       const br = breaksOf(D)[LAST.pages[tc.i].set];
       at = br ? ch.indexOf(br) : ch.length;

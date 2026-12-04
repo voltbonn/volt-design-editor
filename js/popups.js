@@ -118,6 +118,57 @@ function colorGrid(n) {
  <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colours don’t work here.` : `Faded colours don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
 }
 const pIdx = (nid) => +(nid || 'p0').slice(1);
+/* ---- the settings of a group, the same for a page (a page is a group): its type, and for a column flow the gap
+   and where its blocks sit, for a row flow where they sit in its height. Options are "g.<key>:<value>" ---- */
+function groupMenu(o, bar = false) {
+  const head = (t) => menuHead(t);
+  let h =
+    head('Type') +
+    GROUP_TYPES.map(([v, l, s]) => opt('g.dir:' + v, groupIcon(v), l, { sub: s, on: o.dir === v })).join('');
+  if (o.dir === 'column' && !bar) {
+    h += head('Gap') + GAPS.map(([v, l, s]) => opt('g.gap:' + v, '', l, { sub: s, on: +o.gap === v })).join('');
+    h +=
+      head('Blocks sit') +
+      COL_ALIGNS.map(([v, l]) => opt('g.align:' + v, alignIcon(v), l, { on: (o.align || 'left') === v })).join('');
+  }
+  if (o.dir === 'row')
+    h +=
+      head('Blocks sit') +
+      ROW_ALIGNS.map(([v, l]) => opt('g.va:' + v, alignIcon(v), l, { on: (o.va || 'top') === v })).join('');
+  return h;
+}
+/* small pictures of where the blocks sit: three bars on the left, centred or on the right; three columns at the
+   top, in the middle or at the bottom */
+function alignIcon(a) {
+  const r = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`;
+  const col = (x0) => r(x0(14), 4, 14, 4) + r(x0(10), 10, 10, 4) + r(x0(16), 16, 16, 4);
+  const shapes =
+    a === 'left'
+      ? col(() => 4)
+      : a === 'center'
+        ? col((w) => 12 - w / 2)
+        : a === 'right'
+          ? col((w) => 20 - w)
+          : [
+              [4, 12],
+              [10, 8],
+              [16, 14],
+            ]
+              .map(([x, h]) => r(x, a === 'top' ? 4 : a === 'middle' ? 12 - h / 2 : 20 - h, 4, h))
+              .join('');
+  return `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${shapes}</svg>`;
+}
+/* a choice in groupMenu: changes o (a group, or a page with its blocks kids) */
+function setGroup(o, v, kids = o.children, box = null) {
+  const [k, val] = v.slice(2).split(':');
+  if (k === 'dir') {
+    const n = { id: o.id, dir: o.dir, children: kids };
+    if (val === 'grid' && o.dir === 'row') gridFromRow(n);
+    if (val === 'free' && o.dir !== 'free') freeFromLayout(n, box);
+    o.dir = val;
+  } else if (k === 'gap') o.gap = +val;
+  else o[k] = val;
+}
 /* the export menu: raster images, vector files and print. Every option is a solid button;
    the size and paper choices are small segmented toggles at the right of a heading */
 const seg = (label, items) =>
@@ -234,7 +285,6 @@ function buildPop(key) {
         on = p.overflow !== false;
       return (
         menuHead(`${pageName(k)}`) +
-        opt('go:layout', layoutThumb(f, p, PAL.white, PAL.purple), 'Layout', { meta: layoutName(p.layout) }) +
         opt('go:bg', `<span class="sw0" style="${swatchCss(p)}"></span>`, 'Background', {
           meta: p.photo ? 'Photo' : cname(p.bg),
         }) +
@@ -247,6 +297,8 @@ function buildPop(key) {
             ? 'Only what is on this page, not the automatic pages after it'
             : '',
         }) +
+        /* the page is a group: the same settings as every group */
+        `<div class="gset"><h4 class="gshd">Group settings of the page</h4><p class="gsnote">A page is a group: the same settings as every group.</p>${groupMenu(p)}</div>` +
         `<hr>` +
         optToggle(
           'overflow',
@@ -273,38 +325,6 @@ function buildPop(key) {
           ? opt('present', presIcon('start'), 'Show this page in the presentation')
           : opt('present', presIcon('start'), 'Start presentation from here', { sub: 'In a new window' }))
       );
-    case 'layout': {
-      const k = pIdx(nid),
-        p = D.pages[k],
-        f = fmtOf(D),
-        lg = p.logo,
-        spots = logoSpots(p.layout);
-      /* a 3 × 3 grid: where the content sits; next to it a small live preview */
-      const cell = (a) =>
-        `<button class="acell${p.layout === a ? ' on' : ''}" data-v="l:${a}" aria-pressed="${p.layout === a}" title="${layoutName(a)}" aria-label="${layoutName(a)}"><i></i></button>`;
-      const spot = (a) =>
-        spots.includes(a)
-          ? `<button class="acell lspot${lg.pos === a ? ' on' : ''}" data-v="p:${a}" aria-pressed="${lg.pos === a}" title="${logoPosName(a)}" aria-label="${logoPosName(a)}"><i></i></button>`
-          : `<span class="acell off"></span>`;
-      return (
-        `<h4>Content</h4><div class="lay"><div class="agrid" role="group" aria-label="Where the content sits">${ALIGNS.map(cell).join('')}</div>` +
-        `<div class="lprev">${layoutThumb(f, p, PAL.white, PAL.purple, 2.4)}<span>${layoutName(p.layout)}</span></div></div>` +
-        `<div class="chips lsplit"><button class="chip${p.layout === 'split' ? ' on' : ''}" data-v="l:split">Top and bottom <small>the last block at the bottom</small></button></div>` +
-        `<hr>` +
-        optToggle(
-          't:logo',
-          'Volt logo',
-          'The full width logo and the claim are blocks of their own (Add block).',
-          lg.show,
-        ) +
-        (lg.show
-          ? `<div class="lay lpos"><div><h4>Position</h4><div class="agrid sm" role="group" aria-label="Where the logo sits">${['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map((a) => (a[0] === 'm' ? '<span class="acell off"></span>' : spot(a))).join('')}</div></div>` +
-            `<div class="lopts"><h4>Size</h4><div class="chips">${LOGO_SIZES.map(([v, l]) => `<button class="chip${+lg.size === v ? ' on' : ''}" data-v="s:${v}">${l} <small>${v}</small></button>`).join('')}</div>` +
-            `<h4>Script</h4><div class="chips">${SCRIPTS.map((sc) => `<button class="chip${lg.script === sc ? ' on' : ''}" data-v="c:${sc}" title="${SCRIPT_NAME[sc]}" aria-label="${SCRIPT_NAME[sc]}">${logoSvg(sc, 'currentColor')}</button>`).join('')}</div></div></div>` +
-            `<p class="pnote">Tip: drag the logo in the preview to another corner.</p>`
-          : '')
-      );
-    }
     case 'bg': {
       const i = pIdx(nid),
         p = D.pages[i];
@@ -413,14 +433,7 @@ function buildPop(key) {
         isSec = n.type === 'section',
         what = bar ? 'bar' : isSec ? 'group' : 'block';
       return (
-        (isSec
-          ? menuHead(`Type of group`) +
-            GROUP_TYPES.map(([v, l, s]) => opt('dir:' + v, groupIcon(v), l, { sub: s, on: n.dir === v })).join('') +
-            (n.dir === 'column' && !bar
-              ? menuHead(`Gap`) + GAPS.map(([v, l, s]) => opt('gap:' + v, '', l, { sub: s, on: +n.gap === v })).join('')
-              : '') +
-            '<hr>'
-          : '') +
+        (isSec ? groupMenu(n, bar) + '<hr>' : '') +
         opt('dup', ms('content_copy'), `Duplicate ${what}`, { sub: isSec ? 'With everything in it' : '' }) +
         opt('del', ms('delete'), `Delete ${what}`, {
           sub: isSec && n.children.length ? 'Its blocks are deleted too' : '',
@@ -463,6 +476,14 @@ function pick(v) {
         POP.back = i;
         fillPop();
         POP.el.querySelector('.opt:not(.back),button:not(.back)')?.focus({ preventScroll: true });
+        return;
+      }
+      if (v.startsWith('g.')) {
+        const F = FMT[fmtOf(D)],
+          [ox, oy] = worldLayout(D, LAST.pages.length).pos[firstOut(i)];
+        setGroup(D.pages[i], v, blocksOfPage(i), [ox + F.m, oy + F.pad, F.cw, F.h - 2 * F.pad]);
+        render();
+        fillPop();
         return;
       }
       if (v === 'overflow') {
@@ -509,20 +530,6 @@ function pick(v) {
       if (v === 'present') startPresentation('auto:' + nid);
       if (v === 'yes') convertAuto(nid);
       return;
-    case 'layout': {
-      keep = true;
-      const p = D.pages[pIdx(nid)],
-        [k, ...rest] = v.split(':'),
-        val = rest.join(':');
-      if (k === 'l') {
-        p.layout = val;
-        p.logo.pos = defaultLogoPos(val, fmtOf(D));
-      } else if (k === 't') p.logo.show = !p.logo.show;
-      else if (k === 'p') p.logo.pos = val;
-      else if (k === 's') p.logo.size = +val;
-      else if (k === 'c') p.logo.script = val;
-      break;
-    }
     case 'bg': {
       const p = D.pages[pIdx(nid)];
       if (v === 'photo') p.photo = true;
@@ -604,20 +611,21 @@ function pick(v) {
         return;
       }
       if (v.startsWith('cdir:')) n.dir = v.slice(5);
-      else if (v.startsWith('dir:')) {
-        const t = v.slice(4);
-        if (t === 'grid' && n.dir === 'row') gridFromRow(n);
-        if (t === 'free' && n.dir !== 'free') freeFromLayout(n);
-        n.dir = t;
-      } else if (v.startsWith('gap:')) n.gap = +v.slice(4);
+      else if (v.startsWith('g.')) setGroup(n, v);
       render();
       return;
     case 'add': {
       const [t, k] = v.split(':');
       closePop();
-      const add = (nodes) => {
+      const add = (nodes, first = false) => {
         /* "Add block" at the end of a page: in front of the page break that ends it */
-        const at = nid ? D.root.children.findIndex((c) => c.id === nid) : -1;
+        let at = nid ? D.root.children.findIndex((c) => c.id === nid) : -1;
+        /* a Volt logo on a page that is a grid comes first (and can then go anywhere on the page) */
+        if (first) {
+          const br = breaksOf(D),
+            k = at >= 0 ? br.findIndex((b) => b.id === nid) : br.length;
+          at = k > 0 ? D.root.children.indexOf(br[k - 1]) + 1 : 0;
+        }
         if (at >= 0) D.root.children.splice(at, 0, ...nodes);
         else D.root.children.push(...nodes);
         render();
@@ -629,7 +637,8 @@ function pick(v) {
         snippetBlocks(+k).then(add);
         return;
       }
-      add([k === 'section' ? N.section() : N[k]()]);
+      const pk = nid ? breaksOf(D).findIndex((b) => b.id === nid) : D.pages.length - 1;
+      add([k === 'section' ? N.section() : N[k]()], k === 'logo' && D.pages[pk]?.dir === 'grid');
       return;
     }
   }
@@ -755,13 +764,22 @@ function toggleFold(id) {
     if (!o || !node) return;
     shut = o.collapsed = !o.collapsed;
     setFoldBtn(btn, shut);
-    const parts = [...node.querySelectorAll(':scope>.kids,:scope>.cacts')];
+    /* (with its rest on later pages) */
+    const conts = [...document.querySelectorAll(`#tree [data-cont="${id}"]`)],
+      all = [node, ...conts],
+      parts = all.flatMap((x) => [...x.querySelectorAll(':scope>.kids,:scope>.cacts')]);
+    conts.forEach((c) => {
+      const l = c.querySelector('.clink');
+      if (l) l.textContent = (shut ? 'Group collapsed · ' : '') + 'Settings from the group above';
+    });
     if (!shut) {
-      node.classList.remove('shut');
-      node.querySelectorAll(':scope>.kids textarea').forEach(grow);
+      all.forEach((x) => x.classList.remove('shut'));
+      all.forEach((x) => x.querySelectorAll(':scope>.kids textarea').forEach(grow));
       parts.forEach((el) => heightSpring(el, true));
     } else
-      parts.forEach((el, i) => heightSpring(el, false, i ? null : () => o.collapsed && node.classList.add('shut')));
+      parts.forEach((el, i) =>
+        heightSpring(el, false, i ? null : () => o.collapsed && all.forEach((x) => x.classList.add('shut'))),
+      );
     noteChange();
     return;
   }
@@ -816,7 +834,9 @@ function addPage(k) {
   const breaks = breaksOf(D),
     next = breaks[k]; /* the page break that starts page k+1 */
   const at = next ? D.root.children.indexOf(next) : D.root.children.length;
-  D.root.children.splice(at, 0, N.pagebreak());
+  /* the Volt logo of the page (on its grid) comes along */
+  const logo = blocksOfPage(k).find((b) => b.type === 'logo' && b.g);
+  D.root.children.splice(at, 0, N.pagebreak(), ...(logo ? [cloneNode(logo)] : []));
   D.pages.splice(k + 1, 0, copyPage(D.pages[k]));
   render();
   const i = firstOut(k + 1);
@@ -841,8 +861,13 @@ function duplicateNode(nid) {
   if (!r || !r.parent) return;
   const c = cloneNode(r.node);
   /* in a grid group the copy goes below the other blocks, in a free group a little to the right and down */
-  if (r.parent.dir === 'grid' && c.g)
-    c.g.y = Math.max(0, ...r.parent.children.map((k) => (GINFO[k.id] ? GINFO[k.id].y + GINFO[k.id].h : 0)));
+  const top = r.parent === D.root,
+    dir = top ? pageOfBlock(nid)?.dir : r.parent.dir,
+    sibs = top ? blocksOfPage(D.pages.indexOf(pageOfBlock(nid))) : r.parent.children;
+  if (dir === 'grid' && c.g) {
+    delete c.g.spot;
+    c.g.y = Math.max(0, ...sibs.map((k) => (GINFO[k.id] && !GINFO[k.id].spot ? GINFO[k.id].y + GINFO[k.id].h : 0)));
+  }
   if (r.parent.dir === 'free' && c.fr) c.fr = { ...c.fr, x: c.fr.x + 40, y: c.fr.y + 40 };
   r.parent.children.splice(r.parent.children.indexOf(r.node) + 1, 0, c);
   render();
@@ -865,12 +890,48 @@ function deletePage(k) {
   clampView();
   applyView();
 }
-/* an automatic page break becomes a real one: the page gets its own settings (a copy) */
+/* an automatic page break becomes a real one: the page gets its own settings (a copy). What is on the automatic
+   page (and after it) moves to the new page; a group cut there is cut for real: its rest is a copy of it there */
 function convertAuto(bid) {
-  const pg = LAST.pages.find((p) => p.auto && p.start.id === bid),
-    at = D.root.children.findIndex((c) => c.id === bid);
-  if (!pg || at < 0) return;
-  D.root.children.splice(at, 0, N.pagebreak());
-  D.pages.splice(pg.set + 1, 0, copyPage(D.pages[pg.set]));
+  const i = LAST.pages.findIndex((p) => p.auto && p.start.id === bid);
+  if (i < 0) return;
+  const k = LAST.pages[i].set,
+    later = (id) => {
+      const j = LAST.pageOf[id];
+      return j >= i && LAST.pages[j]?.set === k;
+    };
+  /* where the blocks of a grid sit on the automatic page */
+  const gOf = {};
+  const walk = (n) => {
+    if (n.id && n.g) gOf[n.id] = n.g;
+    (n.children || []).forEach(walk);
+  };
+  LAST.pages[i].blocks.forEach(walk);
+  const take = (n) => {
+    if (!splittable(n)) return later(n.id) ? n : null;
+    const kids = n.children.map(take).filter(Boolean);
+    if (!kids.length) return null;
+    const whole = kids.length === n.children.length && kids.every((c, j) => c === n.children[j]);
+    const out = whole ? n : { ...n, id: id(), children: kids };
+    if (gOf[n.id]) out.g = { ...gOf[n.id] };
+    delete out.collapsed;
+    return out;
+  };
+  const leave = (n) => {
+    if (!splittable(n)) return later(n.id) ? null : n;
+    const kids = n.children.map(leave).filter(Boolean);
+    if (!kids.length) return null;
+    n.children = kids;
+    return n;
+  };
+  const blocks = blocksOfPage(k),
+    moved = blocks.map(take).filter(Boolean),
+    stay = blocks.map(leave).filter(Boolean),
+    br = breaksOf(D),
+    s = k ? D.root.children.indexOf(br[k - 1]) + 1 : 0;
+  for (const n of moved) if (n.g && !gOf[n.id]) n.g = { ...n.g, y: 0 };
+  D.root.children.splice(s, blocks.length, ...stay, N.pagebreak(), ...moved);
+  D.pages.splice(k + 1, 0, copyPage(D.pages[k]));
+  delete D.pages[k + 1].foldAuto;
   render();
 }

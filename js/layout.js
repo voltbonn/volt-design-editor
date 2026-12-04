@@ -41,7 +41,8 @@ function inBar(nid) {
 /* blocks that share the room of a row; a bar chart with a width of its own (dragged in the preview) doesn't */
 const isFlex = (n) => (n.type === 'text' || n.type === 'claim' || n.type === 'section') && !(isChart(n) && +n.width);
 const KIND_NAME = { text: 'Text', icon: 'Icon', image: 'Image', divider: 'Divider', claim: 'Claim', logo: 'Volt logo' };
-const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid', free: 'Free' };
+/* the short names of the group types (badges in the layers list, hover in the preview) */
+const DIR_NAME = Object.fromEntries(GROUP_TYPES.map((t) => [t[0], t[3]]));
 /* oy: how far below a row line of the page grid the block starts (for grid groups, which snap to the rows) */
 function measure(ctx, n, W, d, al, pad = 0, oy = 0) {
   const it = measure0(ctx, n, W, d, al, pad, oy);
@@ -97,7 +98,10 @@ function measure0(ctx, n, W, d, al, pad, oy) {
           ? measureGrid(ctx, n, W, d, al)
           : n.dir === 'free'
             ? measureFree(ctx, n, W, d, al)
-            : measureCol(ctx, n.children, W, +n.gap || 80, d, al, pad, oy);
+            : measureCol(ctx, n.children, W, +n.gap || 80, d, n.align || al, pad, oy);
+    case 'spacer':
+      /* the room a block keeps in a row whose other blocks go on on the next page */
+      return { w: Math.min(+n.width || 0, W), h: 0, draw() {} };
   }
   return { w: 0, h: 0, draw() {} };
 }
@@ -189,16 +193,19 @@ function measureRow(ctx, n, W, d, al, oy = 0) {
   const solid = items.filter((i) => !i.stretch),
     h = Math.max(0, ...(solid.length ? solid : items).map((i) => i.h));
   const w = nf ? W : items.reduce((s, i) => s + i.w, 0) + gap * (items.length - 1);
+  /* where the blocks sit in the row's height: top, middle or bottom */
+  const va = n.va === 'middle' ? 0.5 : n.va === 'bottom' ? 1 : 0;
   return {
     w,
     h,
     row: true,
+    items,
     draw(x, y) {
       let cx = x;
       (rtl ? [...items].reverse() : items).forEach((it, i) => {
-        drawItem(it, cx, y, it.stretch ? h : undefined);
+        drawItem(it, cx, y + (it.stretch ? 0 : (h - it.h) * va), it.stretch ? h : undefined);
         if (REC) {
-          REC.box(cx, y, it.w, it.stretch ? h : it.h, recKind(it), it.id, it.name);
+          REC.box(cx, y + (it.stretch ? 0 : (h - it.h) * va), it.w, it.stretch ? h : it.h, recKind(it), it.id, it.name);
           if (i < items.length - 1) REC.gap(cx + it.w, y, gap, h, 'h');
         }
         cx += it.w + gap;
@@ -236,15 +243,32 @@ function gridRowsOfImage(F, k, w) {
   const sw = spanW(F, w);
   return rowsFor(k.style === 'normal' ? (sw * 4) / 3 : sw);
 }
+/* a Volt logo right on a page that is a grid may also sit in one of the special places (spotBox) */
+const logoW = (F, k) => (+k.width <= 80 ? 80 : F.col);
+const onSpot = (n, k) => !!n.page && k.type === 'logo' && LOGO_SPOTS.includes(k.g?.spot);
 function measureGrid(ctx, n, W, d, al) {
   const F = FMT[d.fmt],
     C = colsOf(F, W),
-    kids = n.children;
+    kids = n.children,
+    /* right on a page: the last row of the page grid reaches down to the bottom padding (where the page
+       is not a whole number of rows high), so blocks at the bottom sit exactly there */
+    PR = n.page ? pageRows(F) : 0,
+    extra = n.page ? Math.max(0, F.h - 2 * F.pad - spanH(PR)) : 0;
   let rows = 0;
-  const items = kids.map((k) => {
+  const spots = [];
+  const items = [];
+  kids.forEach((k) => {
+    if (onSpot(n, k)) {
+      const w = logoW(F, k),
+        it = measure(ctx, { ...k, width: w }, w, d, al),
+        b = spotBox(F, k.g.spot, w, it.h);
+      if (!k._part) GINFO[k.id] = { spot: k.g.spot, C };
+      spots.push({ k, it, b });
+      return;
+    }
     let g = k.g;
     if (!g || !(g.w >= 1)) {
-      /* a new block: below the others, as wide as its width (or the group) */
+      /* a new block: below the others (on a full page: on the next page), as wide as its width (or the group) */
       const w = gridCols(F, k, C);
       g = k.g = { x: 0, y: rows, w, h: fillsGrid(k) ? gridRowsOfImage(F, k, w) : 1, va: 'top' };
     }
@@ -264,28 +288,55 @@ function measureGrid(ctx, n, W, d, al) {
     } else {
       it = measure(ctx, gridNode(k), sw, d, al);
       R = Math.max(Math.round(g.h) || 1, rowsFor(it.h));
+      if (extra && y < PR && y + R > PR && it.h <= spanH(PR - y) + extra + 0.5) R = PR - y;
     }
-    const room = spanH(R) - it.h,
-      va = g.va === 'middle' || g.va === 'bottom' ? g.va : 'top',
-      dy = fillsGrid(k) ? 0 : va === 'middle' ? room / 2 : va === 'bottom' ? room : 0;
+    const ex = extra && y + R === PR ? extra : 0,
+      room = spanH(R) + ex - it.h,
+      va = g.va === 'middle' || g.va === 'bottom' ? g.va : 'top';
+    let dy = fillsGrid(k) ? 0 : va === 'middle' ? room / 2 : va === 'bottom' ? room : 0;
+    /* a group with a grid group in it stays on the row lines */
+    if (dy && k.children && hasGrid(k.children))
+      dy = (va === 'middle' ? Math.round : Math.floor)(dy / ROW_STEP + 1e-6) * ROW_STEP;
     rows = Math.max(rows, y + R);
-    GINFO[k.id] = { x, y, w, h: R, va, C };
-    return { k, it, x, y, w, R, dy, need: fillsGrid(k) ? 1 : rowsFor(it.h) };
+    if (!k._part) GINFO[k.id] = { x, y, w, h: R, va, C };
+    items.push({ k, it, x, y, w, R, ex, dy, va, need: fillsGrid(k) ? 1 : rowsFor(it.h) });
   });
   const h = rows ? spanH(rows) : 0;
+  /* where the content is (not the logo): for the overlay of a photo */
+  const body = items.filter((g) => g.k.type !== 'logo');
+  const ext = body.length
+    ? [
+        Math.min(...body.map((g) => g.y * ROW_STEP + g.dy)),
+        Math.max(...body.map((g) => g.y * ROW_STEP + g.dy + (fillsGrid(g.k) ? spanH(g.R) : g.it.h))),
+      ]
+    : null;
+  /* the top of the content that sits low (in the middle or at the bottom of its rows), if there is some */
+  const lows = body.filter((g) => !fillsGrid(g.k) && g.va !== 'top');
+  const lowTop = lows.length ? Math.min(...lows.map((g) => g.y * ROW_STEP + g.dy)) : null;
   return {
     w: W,
     h,
     col: true,
     grid: true,
+    cells: items,
+    ext,
+    lowTop,
     draw(x, y) {
       for (const g of items) {
         const px = x + g.x * (F.col + COL_GAP),
           py = y + g.y * ROW_STEP;
         drawItem(g.it, px, py + g.dy);
         if (REC) {
-          REC.box(px, py, spanW(F, g.w), spanH(g.R), recKind(g.it), g.k.id, g.it.name);
-          REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);
+          REC.box(px, py, spanW(F, g.w), spanH(g.R) + g.ex, recKind(g.it), g.k.id, g.it.name);
+          /* (a part of a group that goes on on another page is moved by its first part) */
+          if (!g.k._part) REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);
+        }
+      }
+      for (const s of spots) {
+        drawItem(s.it, x + s.b.x, y + s.b.y);
+        if (REC) {
+          REC.box(x + s.b.x, y + s.b.y, s.b.w, s.b.h, 'block', s.k.id, s.it.name);
+          if (!s.k._part) REC.gkid(s.k.id, n.id, x, y, C, F.col, x + s.b.x, y + s.b.y, { spot: s.b, k: s.k, it: s.it });
         }
       }
     },
@@ -421,9 +472,9 @@ function measureChart(ctx, n, W, d, al, H0) {
   };
 }
 /* a group becomes free: its blocks keep the places they had */
-function freeFromLayout(n) {
+function freeFromLayout(n, gb0 = null) {
   const box = (id) => VIEW.rec && VIEW.rec.boxes.find((b) => b[5] === id),
-    gb = box(n.id);
+    gb = gb0 || box(n.id);
   if (!gb) return;
   for (const c of n.children) {
     const cb = box(c.id);
@@ -463,47 +514,17 @@ function rowRtl(n) {
   const f = (n.children || []).map(first).find(Boolean);
   return !!f && isRtlNode(f);
 }
-/* where the logo of a page sits (pos: tl, tc, tr, bl, bc, br; another pos for the drag preview) */
-function logoBox(d, pos = d.logo.pos, force = false) {
-  const F = FMT[d.fmt],
-    w = +d.logo.size <= 80 ? 80 : F.col;
-  if (!force && (!d.logo.show || +d.logo.size >= 920)) return null;
-  const art = logoArt(d.logo.script, w),
-    h = (w * art.h) / art.w;
-  const x = pos[1] === 'l' ? F.m : pos[1] === 'r' ? F.w - F.m - w : (F.w - w) / 2;
-  const bottom = d.fmt === 'reel' ? F.h - 125 : F.h - F.pad;
-  return { x, y: pos[0] === 't' ? F.pad : bottom - h, w, h, art };
+/* a page is a group (its settings: GROUP): the page grid, a column or row flow, or free. It sits in the content
+   area of the page (inside the margins and the top and bottom padding) */
+function pageSec(p, blocks, id = null) {
+  return { id, type: 'section', page: true, ...groupOf(p, GROUP.page), children: blocks };
 }
-/* place the content by the layout's anchor */
-function placeRoot(ctx, d) {
-  const F = FMT[d.fmt],
-    L = layoutOf(d),
-    H = F.h,
-    kids = d.root.children,
-    al = L.align,
-    parts = [];
-  if (L.anchor === 'split' && kids.length > 1) {
-    const a = measureCol(ctx, kids.slice(0, -1), F.cw, 80, d, al),
-      b = measureCol(ctx, kids.slice(-1), F.cw, 80, d, al);
-    let by = Math.max(F.pad + a.h + 80, H - F.pad - b.h);
-    if (hasGrid(kids)) by = F.pad + Math.ceil((by - F.pad) / ROW_STEP - 1e-6) * ROW_STEP;
-    parts.push([a, F.pad], [b, by]);
-    return { parts, h: a.h + 80 + b.h, low: true };
-  }
-  const c = measureCol(ctx, kids, F.cw, 80, d, al);
-  let y =
-    L.anchor === 'bottom'
-      ? Math.max(F.pad, H - F.pad - c.h)
-      : L.anchor === 'middle'
-        ? Math.max(F.pad, (H - c.h) / 2)
-        : F.pad;
-  /* with a grid group the content starts on a row line, so the group sits on the page grid */
-  if (hasGrid(kids)) {
-    const k = (y - F.pad) / ROW_STEP;
-    y = F.pad + Math.max(0, L.anchor === 'bottom' ? Math.floor(k + 1e-6) : Math.round(k)) * ROW_STEP;
-  }
-  parts.push([c, y]);
-  return { parts, h: c.h, low: L.anchor !== 'top' };
+function placeRoot(ctx, v) {
+  const F = FMT[v.fmt],
+    S = v.root,
+    /* (only a column flow passes on where its blocks sit) */
+    it = measure(ctx, S, F.cw, v, S.dir === 'column' ? S.align || 'left' : 'left', 0, 0);
+  return { parts: [[it, F.pad]], h: it.h, it };
 }
 /* Figma overlay gradient: Purple Dark over the content frame (content + padding to the edge) */
 const STOPS = [

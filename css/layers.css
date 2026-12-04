@@ -566,3 +566,41 @@ body.sorting * {
   box-shadow: 0 0 0 2px var(--c-white);
   flex: none;
 }
+/* the type of a page (Column, Row, Grid, Free), on the right of its head */
+.phead .tbadge {
+  color: var(--p);
+  background: var(--c-white);
+}
+/* the rest of a group on a later page: only the line on its left, and a small link up to the group's head */
+.sec.cont > .chd {
+  display: flex;
+  align-items: flex-end;
+  min-height: 22px;
+  border-left: 10px solid var(--pd);
+  border-radius: 5px 0 0 0;
+}
+.sec.cont > .kids {
+  padding-top: 4px;
+}
+.sec.cont > .kids::after {
+  display: none;
+}
+.clink {
+  border: 0;
+  background: none;
+  color: var(--pd);
+  font: 700 12px var(--ui-font);
+  padding: 2px 8px;
+  margin-left: 2px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.clink:hover {
+  background: color-mix(in srgb, var(--pd) 12%, transparent);
+}
+.sec.cont.shut > .chd {
+  border-radius: 5px;
+  min-height: 26px;
+  align-items: center;
+}

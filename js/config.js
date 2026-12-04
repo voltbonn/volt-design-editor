@@ -227,12 +227,24 @@ const DIV_W = [
   [920, 'Full width', '920px'],
   [440, 'Half width', '440px'],
 ];
-/* the types of a group, in the menu of its head */
+/* the types of a group (and of a page, which is a group too): [value, name in the menu, line below, short name on
+   the badge in the layers list] */
 const GROUP_TYPES = [
-  ['row', 'Row', 'Side by side'],
-  ['column', 'Column', 'Stacked'],
-  ['grid', 'Grid', 'Move everything freely on the page grid'],
-  ['free', 'Free', 'Move and size everything to the pixel, also over other blocks'],
+  ['column', 'Column flow', 'Blocks flow below each other', 'Column'],
+  ['row', 'Row flow', 'Blocks flow side by side', 'Row'],
+  ['grid', 'Grid', 'Place everything on the page grid', 'Grid'],
+  ['free', 'Free moving', 'Move and size everything to the pixel, also over other blocks', 'Free'],
+];
+/* where the blocks of a column flow sit (left, center, right) and those of a row flow (top, middle, bottom) */
+const COL_ALIGNS = [
+  ['left', 'Left'],
+  ['center', 'Center'],
+  ['right', 'Right'],
+];
+const ROW_ALIGNS = [
+  ['top', 'Top'],
+  ['middle', 'Middle'],
+  ['bottom', 'Bottom'],
 ];
 /* bar charts: the height of standing bars in rows of the page grid, the padding in a bar and the gap between its blocks */
 const CHART = { rows: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], rowsDefault: 7, pad: 40, gap: 20 };

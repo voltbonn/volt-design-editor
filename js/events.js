@@ -90,6 +90,7 @@ document.addEventListener('click', (e) => {
   else if (d.addbar) addBar(d.addbar);
   else if (d.addlayer) addLayer(...d.addlayer.split(':'));
   else if (d.fold) toggleFold(d.fold);
+  else if (d.goto) jumpTo({ id: d.goto });
 });
 document.addEventListener('pointerdown', (e) => {
   if (POP && !e.target.closest('.pop') && !e.target.closest(POP.sel)) closePop();
@@ -272,7 +273,7 @@ function initSort() {
       new Sortable(el, {
         group: 'blocks',
         handle: '.handle',
-        draggable: '.node',
+        draggable: '.node:not(.cont)',
         filter: '.pauto,.empty',
         preventOnFilter: false,
         animation: 180,
@@ -314,13 +315,25 @@ function initSort() {
 function moveFromTree(nid, list) {
   const r = find(nid);
   if (!r) return render();
-  const order = [...list.children].filter((el) => el.matches('.node')).map((el) => el.dataset.node),
+  const order = [...list.children].filter((el) => el.matches('.node:not(.cont)')).map((el) => el.dataset.node),
     i = order.indexOf(nid),
     from = r.parent,
     node = detach(nid);
   if (list.dataset.kids) {
-    const to = find(list.dataset.kids).node;
-    to.children.splice(Math.min(i, to.children.length), 0, node);
+    /* in front of the block that now follows it (a group on two pages shows its blocks in two lists), else after
+       the one before it, else at the end */
+    const to = find(list.dataset.kids).node,
+      at = (id) => to.children.findIndex((c) => c.id === id),
+      next = order
+        .slice(i + 1)
+        .map(at)
+        .find((j) => j >= 0),
+      prev = order
+        .slice(0, i)
+        .reverse()
+        .map(at)
+        .find((j) => j >= 0);
+    to.children.splice(next != null ? next : prev != null ? prev + 1 : to.children.length, 0, node);
     if (to !== from && to.dir === 'grid') delete node.g;
     if (to !== from && to.dir === 'free') delete node.fr;
   } else {
@@ -333,6 +346,8 @@ function moveFromTree(nid, list) {
       br = breaksOf(D)[k];
     const at = next ? D.root.children.indexOf(next) : br ? D.root.children.indexOf(br) : D.root.children.length;
     D.root.children.splice(at, 0, node);
+    /* onto a page that is a grid from elsewhere: it finds a place of its own there */
+    if (from !== D.root && node.g && D.pages[k]?.dir === 'grid') delete node.g;
   }
   render();
 }

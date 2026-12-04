@@ -20,7 +20,8 @@ hov.after(selEl);
 function edgesOf(id) {
   const rec = VIEW.rec;
   if (!rec) return '';
-  if (rec.gkids.some((k) => k.id === id)) return 'lrtb';
+  const gk = rec.gkids.find((k) => k.id === id);
+  if (gk) return gk.spot ? '' : 'lrtb';
   const f = (rec.fkids || []).find((k) => k.id === id);
   if (f) return f.type === 'image' || f.type === 'icon' || f.type === 'chart' ? 'lrtb' : 'lr';
   return chartEdges(id);
@@ -70,6 +71,28 @@ function newRec() {
     /* a block in a grid group: its group's top left (gx, gy), columns, and where it sits */
     gkids: [],
     gkid(id, gid, gx, gy, C, col, cx, cy, g) {
+      /* a Volt logo in a special place of the page: its box there (b, from the top left of the grid) */
+      if (g.spot)
+        return this.gkids.push({
+          id,
+          gid,
+          gx: gx + this.ox,
+          gy: gy + this.oy,
+          C,
+          col,
+          spot: g.k.g.spot,
+          b: g.spot,
+          x: 0,
+          y: 0,
+          w: 1,
+          R: 1,
+          need: 1,
+          ch: g.it.h,
+          lw: g.it.w,
+          fill: false,
+          top: cy + this.oy,
+          page: true,
+        });
       this.gkids.push({
         id,
         gid,
@@ -85,6 +108,9 @@ function newRec() {
         ch: g.it.h,
         fill: fillsGrid(g.k),
         top: cy + this.oy,
+        /* right on a page that is a grid: a Volt logo there may also go to the special places */
+        page: String(gid).startsWith('page:'),
+        logo: g.k.type === 'logo',
       });
     },
     /* a block in a free group: its group's top left (gx, gy) and its box there */
@@ -528,11 +554,10 @@ document.addEventListener('keydown', (e) => {
   zoomTo(VIEW.z * (k === '-' || k === '_' ? 0.8 : 1.25), r.width / 2, r.height / 2);
 });
 /* scroll (or a trackpad) moves, one finger moves on touch screens, two fingers pinch. Dragging with
-   the mouse moves nothing but the logo of a page; a click selects the layer */
+   the mouse moves blocks (in their group or on the grid); a click selects the layer */
 const PTR = new Map();
 let drag0 = null,
   pinch = null,
-  ldrag = null,
   gdrag = null,
   rdrag = null;
 viewEl.addEventListener('pointerdown', (e) => {
@@ -545,7 +570,6 @@ viewEl.addEventListener('pointerdown', (e) => {
     const [a, b] = [...PTR.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: VIEW.z };
     drag0 = null;
-    endLogoDrag(false);
     endGridDrag(false);
     if (RD) endReorder(false);
     rdrag = null;
@@ -556,11 +580,6 @@ viewEl.addEventListener('pointerdown', (e) => {
     touch = e.pointerType !== 'mouse',
     /* with a finger, only the selected block moves (tap it first); everything else pans the view */
     may = (id) => !touch || (id && id === SEL);
-  if (h && h.box && h.box[4] === 'logo' && may(h.id)) {
-    ldrag = { i: +h.id.slice(5), x: e.clientX, y: e.clientY, box: h.box, moved: false, h };
-    drag0 = null;
-    return;
-  }
   const gk = gridKidAt(e.clientX - r.left, e.clientY - r.top, touch),
     hid = h && h.box ? h.id : null,
     canMove = reorderable(hid) && may(hid);
@@ -581,6 +600,7 @@ viewEl.addEventListener('pointerdown', (e) => {
 /* ---- blocks in a grid group: drag to move them on the grid, drag an edge to change their columns or rows ---- */
 const COL_STEP = (k) => k.col + COL_GAP;
 function gridBoxOf(k) {
+  if (k.spot) return [k.gx + k.b.x, k.gy + k.b.y, k.b.w, k.b.h];
   return [k.gx + k.x * COL_STEP(k), k.gy + k.y * ROW_STEP, spanW({ col: k.col }, k.w), spanH(k.R)];
 }
 /* the block of a grid group under the pointer (the smallest), and which edge it is near */
@@ -596,7 +616,7 @@ function gridKidAt(sx, sy, touch = false) {
     if (x < bx - t / 2 || y < by - t / 2 || x > bx + bw + t / 2 || y > by + bh + t / 2) continue;
     if (bw * bh < ba) {
       ba = bw * bh;
-      const m = Math.min(t, bw / 4, bh / 4),
+      const m = k.spot ? 0 : Math.min(t, bw / 4, bh / 4),
         edge =
           Math.abs(x - (bx + bw)) < m
             ? 'r'
@@ -759,8 +779,36 @@ function moveGridDrag(e) {
     hs = Math.max(1, Math.round(n.g?.h) || 1);
   let { x, y, w } = k,
     h = hs,
-    va = n.g?.va || 'top';
-  if (gdrag.edge === 'move') {
+    va = n.g?.va || 'top',
+    spot = null;
+  if (gdrag.edge === 'move' && (k.spot || (k.logo && k.page && (+n.width || 920) <= 200))) {
+    /* a Volt logo right on the page: the nearest cell of the grid, or one of the special places */
+    const F = FMT[fmtOf(D)],
+      lw = k.spot ? k.lw : spanW(F, 1),
+      lh = k.ch,
+      x0 = (k.spot ? k.b.x : k.x * S) + dx,
+      y0 = (k.spot ? k.b.y : k.top - k.gy) + dy,
+      R = pageRows(F);
+    let bd = 1e18;
+    for (let c = 0; c + w <= k.C; c++)
+      for (let r = 0; r < R; r++)
+        for (const [v, o] of [
+          ['top', 0],
+          ['bottom', spanH(1) - lh],
+        ]) {
+          const dd = Math.hypot(c * S - x0, r * ROW_STEP + o - y0);
+          if (dd < bd - 0.01) [bd, x, y, va, spot] = [dd, c, r, v, null];
+        }
+    const lw0 = logoW(F, n);
+    for (const sp of LOGO_SPOTS) {
+      const b = spotBox(F, sp, lw0, lh * (lw0 / lw)),
+        dd = Math.hypot(b.x - x0, b.y - y0);
+      /* a place that is also a cell of the grid is the cell */
+      const same = logoCell(F, sp, +n.width <= 80 ? 80 : 200, n.script);
+      if (!same && dd < bd - 0.01) [bd, spot] = [dd, sp];
+    }
+    if (!spot) h = 1;
+  } else if (gdrag.edge === 'move') {
     x = Math.max(0, Math.min(k.C - w, Math.round((k.x * S + dx) / S)));
     /* the nearest of: the top, the middle or the bottom of any rows */
     const want = k.top - k.gy + dy,
@@ -797,8 +845,13 @@ function moveGridDrag(e) {
     h = bottom - y;
   }
   const g = n.g || {};
-  if (g.x === x && g.y === y && g.w === w && g.h === h && g.va === va) return;
-  n.g = { x, y, w, h, va };
+  if (spot) {
+    if (g.spot === spot) return;
+    n.g = { ...g, spot };
+  } else {
+    if (g.x === x && g.y === y && g.w === w && g.h === h && g.va === va && !g.spot) return;
+    n.g = { x, y, w, h, va };
+  }
   /* outside a grid the block keeps the width it had here */
   const px = spanW(k, w);
   if (n.type === 'image') n.width = px;
@@ -816,72 +869,6 @@ function endGridDrag(drop) {
   if (l.changed) render();
   else if (l.moved) draw();
   else if (drop) jumpTo(l.h || { id: l.k.id });
-}
-/* dragging the logo: the places it may go are shown, it snaps to the nearest one when you let go */
-const ldragEl = document.createElement('div');
-ldragEl.className = 'ldrag';
-ldragEl.hidden = true;
-viewEl.append(ldragEl);
-function startLogoDrag() {
-  const i = ldrag.i,
-    v = pv(D, i),
-    [ox, oy] = worldLayout(D, LAST.pages.length).pos[i],
-    z = VIEW.z,
-    k = setOf(D, i);
-  ldrag.k = k;
-  ldrag.spots = logoSpots(D.pages[k].layout).map((pos) => {
-    const b = logoBox(v, pos, true);
-    return { pos, x: VIEW.tx + (ox + b.x) * z, y: VIEW.ty + (oy + b.y) * z, w: b.w * z, h: b.h * z };
-  });
-  const b = logoBox(v, v.logo.pos, true),
-    a = b.art;
-  ldrag.g = { x: VIEW.tx + (ox + b.x) * z, y: VIEW.ty + (oy + b.y) * z, w: b.w * z, h: b.h * z };
-  ldragEl.innerHTML =
-    ldrag.spots
-      .map(
-        (s) =>
-          `<div class="lspot" data-pos="${s.pos}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px"></div>`,
-      )
-      .join('') +
-    `<div class="lghost" style="width:${ldrag.g.w}px;height:${ldrag.g.h}px"><svg viewBox="0 0 ${a.w} ${a.h}" fill="${PAL[pageLogoKey(v)]}" width="100%" height="100%">${a.ds.map((d) => `<path d="${d}"/>`).join('')}</svg></div>`;
-  ldragEl.hidden = false;
-  viewEl.classList.add('dragging-logo');
-}
-function moveLogoDrag(e) {
-  const g = ldrag.g,
-    x = g.x + e.clientX - ldrag.x,
-    y = g.y + e.clientY - ldrag.y,
-    cx = x + g.w / 2,
-    cy = y + g.h / 2;
-  let best = null,
-    bd = 1e18;
-  for (const s of ldrag.spots) {
-    const d = Math.hypot(s.x + s.w / 2 - cx, s.y + s.h / 2 - cy);
-    if (d < bd) {
-      bd = d;
-      best = s;
-    }
-  }
-  ldrag.near = best && best.pos;
-  const gh = ldragEl.querySelector('.lghost');
-  gh.style.transform = `translate(${x}px,${y}px)`;
-  ldragEl.querySelectorAll('.lspot').forEach((el) => el.classList.toggle('near', el.dataset.pos === ldrag.near));
-}
-function endLogoDrag(drop) {
-  if (!ldrag) return;
-  const l = ldrag;
-  ldrag = null;
-  ldragEl.hidden = true;
-  ldragEl.innerHTML = '';
-  viewEl.classList.remove('dragging-logo');
-  if (drop && l.moved && l.near) {
-    const p = D.pages[l.k];
-    if (p.logo.pos !== l.near) {
-      p.logo.pos = l.near;
-      render();
-      noteChange();
-    }
-  } else if (drop && !l.moved) jumpTo(l.h);
 }
 viewEl.addEventListener('pointermove', (e) => {
   const r = viewEl.getBoundingClientRect();
@@ -909,15 +896,6 @@ viewEl.addEventListener('pointermove', (e) => {
     if (gdrag.moved) moveGridDrag(e);
     return;
   }
-  if (ldrag && PTR.has(e.pointerId)) {
-    if (!ldrag.moved && Math.hypot(e.clientX - ldrag.x, e.clientY - ldrag.y) > 4) {
-      ldrag.moved = true;
-      hideHover();
-      startLogoDrag();
-    }
-    if (ldrag.moved) moveLogoDrag(e);
-    return;
-  }
   if (drag0 && PTR.has(e.pointerId)) {
     const dx = e.clientX - drag0.x,
       dy = e.clientY - drag0.y;
@@ -940,10 +918,6 @@ const endPtr = (e) => {
     was = drag0;
   PTR.delete(e.pointerId);
   if (PTR.size < 2) pinch = null;
-  if (ldrag) {
-    endLogoDrag(e.type === 'pointerup');
-    return;
-  }
   if (gdrag) {
     endGridDrag(e.type === 'pointerup');
     return;
@@ -1007,7 +981,7 @@ function hoverAt(sx, sy) {
   }
   showHover(h.box, h.name);
   const gk = gridKidAt(sx, sy);
-  viewEl.style.cursor = gk ? GRID_CURSOR[gk.edge] : h.box[4] === 'logo' || reorderable(h.id) ? 'grab' : 'pointer';
+  viewEl.style.cursor = gk ? GRID_CURSOR[gk.edge] : reorderable(h.id) ? 'grab' : 'pointer';
 }
 function showHover(box, name) {
   const [x, y, w, hh] = box;

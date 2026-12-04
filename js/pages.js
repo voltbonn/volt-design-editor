@@ -44,19 +44,144 @@ function pv(d, i, blocks = []) {
   const p = d.pages[setOf(d, i)];
   return {
     fmt: fmtOf(d),
-    layout: p.layout,
     bg: p.bg,
     photo: p.photo,
     photoSrc: p.photoSrc,
-    logo: p.logo,
-    root: { type: 'section', children: blocks },
+    root: pageSec(p, blocks, 'page:' + i),
     page: i,
   };
 }
 const MCTX = document.createElement('canvas').getContext('2d');
+/* ================= overflow =================
+   A page that is full goes on on automatic pages with the same settings (unless its overflow is off). Groups
+   are cut where the page ends, at any depth: a column between its blocks, a row in every block that is too
+   high (the others keep their room on the next page, so a text next to a photo goes on in the same place),
+   a grid between its rows. Texts, images, icons, bar charts and free groups are never cut.
+   A part of a group is a copy of it with the blocks of that page ({...group, children, _part}): the same id,
+   so clicking it in the preview finds the group. Every block that is not a group is on exactly one page */
+const splittable = (n) =>
+  !!n && n.type === 'section' && !isChart(n) && n.dir !== 'free' && !!n.children && n.children.length > 0;
+const partOf = (n, children, extra = {}) => ({ ...n, ...extra, children, _part: true });
+const spacer = (w) => ({ id: null, type: 'spacer', width: w });
+/* n split so that its first part is at most room high: {head, tail} (head null: nothing of it fits). With forced,
+   something always stays (the top of a page): a block too tall for a whole page runs over its bottom */
+function splitNode(ctx, n, W, d, al, room, oy, forced) {
+  const it = measure(ctx, n, W, d, al, 0, oy);
+  if (it.h <= room + 0.5) return { head: n, tail: null };
+  if (!splittable(n)) return forced ? { head: n, tail: null } : { head: null, tail: n };
+  if (n.dir === 'grid') return splitGrid(ctx, n, W, d, al, room, oy, forced, it);
+  if (n.dir === 'row') return splitRow(ctx, n, W, d, al, room, oy, forced, it);
+  return splitCol(ctx, n, W, d, al, room, oy, forced);
+}
+function splitCol(ctx, n, W, d, al, room, oy, forced) {
+  const a = n.align || al,
+    gap = +n.gap || 80,
+    kids = n.children,
+    head = [];
+  let h = 0;
+  for (let i = 0; i < kids.length; i++) {
+    const k = kids[i];
+    let top = head.length ? h + gap : 0;
+    if (snapsRow(k)) top = snapRow(top, oy);
+    const kh = measure(ctx, k, W, d, a, 0, oy + top).h;
+    if (top + kh <= room + 0.5) {
+      head.push(k);
+      h = top + kh;
+      continue;
+    }
+    const r = splitNode(ctx, k, W, d, a, room - top, oy + top, forced && !head.length);
+    if (r.head) head.push(r.head);
+    const tail = [r.tail, ...kids.slice(i + 1)].filter(Boolean);
+    if (!head.length) return { head: null, tail: n };
+    if (!tail.length) return { head: partOf(n, head), tail: null };
+    return { head: partOf(n, head), tail: partOf(n, tail) };
+  }
+  return { head: n, tail: null };
+}
+function splitRow(ctx, n, W, d, al, room, oy, forced, it) {
+  const head = [],
+    tail = [];
+  let goes = false;
+  for (let i = 0; i < n.children.length; i++) {
+    const k = n.children[i],
+      m = it.items[i];
+    if (m.h <= room + 0.5) {
+      head.push(k);
+      tail.push(spacer(m.w));
+      continue;
+    }
+    const r = splitNode(ctx, k, m.w, d, 'left', room, oy, forced);
+    if (!r.head) return forced ? { head: n, tail: null } : { head: null, tail: n };
+    head.push(r.head);
+    if (r.tail) goes = true;
+    tail.push(r.tail || spacer(m.w));
+  }
+  if (!goes) return { head: n, tail: null };
+  return { head: partOf(n, head), tail: partOf(n, tail) };
+}
+function splitGrid(ctx, n, W, d, al, room, oy, forced, it) {
+  const F = FMT[d.fmt],
+    R0 = Math.floor((room + ROW_GAP) / ROW_STEP + 1e-6),
+    /* the Volt logo of a page (right on its grid, in a special place or a cell that fits) is on its automatic pages
+       too, in the same place, as the page logo always was */
+    pageLogo = (k, c) => n.page && k.type === 'logo' && (!c || c.y + c.R <= R0),
+    head = n.children.filter((k) => onSpot(n, k)),
+    tail = head.map((k) => ({ ...k, _part: true }));
+  let real = 0; /* blocks on this page (not the logo) */
+  if (R0 < 1 && !forced) return { head: null, tail: n };
+  for (const c of it.cells) {
+    const k = c.k,
+      g = k.g || {},
+      gh = Math.max(1, Math.round(g.h) || 1);
+    if (pageLogo(k, c)) {
+      head.push(k);
+      tail.push({ ...k, _part: true });
+    } else if (c.y + c.R <= R0) {
+      head.push(k);
+      real++;
+    } else if (c.y >= R0) tail.push({ ...k, g: { ...g, y: c.y - R0 }, _part: true });
+    else {
+      /* it reaches over the end of the page: cut it there, if it is a group */
+      const r =
+        splittable(k) && !fillsGrid(k)
+          ? splitNode(
+              ctx,
+              k,
+              spanW(F, c.w),
+              d,
+              al,
+              spanH(R0 - c.y) + (n.page ? Math.max(0, room - spanH(R0)) : 0),
+              0,
+              forced && !real,
+            )
+          : null;
+      if (r && r.head && r.tail) {
+        real++;
+        head.push({ ...r.head, g: { ...g, h: R0 - c.y }, _part: true });
+        tail.push({ ...r.tail, g: { ...g, y: 0, h: c.y + gh >= R0 ? Math.min(gh, R0) : 1 }, _part: true });
+      } else if ((r && r.head) || (forced && !real)) {
+        head.push(k);
+        real++;
+      } else tail.push({ ...k, g: { ...g, y: 0 }, _part: true });
+    }
+  }
+  if (!tail.some((k) => !pageLogo(k))) return { head: n, tail: null };
+  if (!real && !forced) return { head: null, tail: n };
+  return { head: partOf(n, head), tail: partOf(n, tail) };
+}
+/* the first block of a part (what an automatic page is known by) */
+function firstLeaf(n) {
+  if (!splittable(n)) return n.id;
+  for (const c of n.children) {
+    const f = c.id ? firstLeaf(c) : null;
+    if (f) return f;
+  }
+  return n.id;
+}
 /* the pages as they are shown: every page (from page break to page break), and when a page is full
    and may overflow, automatic pages after it that continue it with the same settings.
-   Result: pages [{blocks, set (index in d.pages), auto, start: {kind: first|break|auto, id}}] */
+   Result: pages [{blocks, set (index in d.pages), auto, start: {kind: first|break|auto, id}}];
+   pageOf: every block and group → the (first) page it is on */
 function paginate(d) {
   normalizeDoc(d);
   const F = FMT[fmtOf(d)],
@@ -71,42 +196,41 @@ function paginate(d) {
     } else segs[segs.length - 1].push(n);
   }
   const sets = [];
+  const v = { fmt: fmtOf(d), bg: 'purple', root: { children: [] } }; /* measuring only needs the format */
   segs.forEach((blocks, k) => {
-    const start = k ? { kind: 'break', id: heads[k] } : { kind: 'first' };
-    const v = pv(d, 0); /* measuring only needs the format */
+    const start = k ? { kind: 'break', id: heads[k] } : { kind: 'first' },
+      S = pageSec(d.pages[k], blocks, 'seg:' + k);
     if (d.pages[k].overflow === false) {
       out.push({ blocks, set: k, auto: false, start });
       sets.push(k);
       return;
     }
-    let cur = [],
-      h = 0,
-      st = start;
-    for (const n of blocks) {
-      /* grid groups and bar charts start on a row line of the page grid */
-      const at = (t) => (snapsRow(n) ? snapRow(t, 0) : t);
-      let top = at(cur.length ? h + 80 : 0),
-        bh = measure(MCTX, n, F.cw, v, 'left', 0, top).h;
-      if (cur.length && top + bh > avail + 0.5) {
-        out.push({ blocks: cur, set: k, auto: st.kind === 'auto', start: st });
-        sets.push(k);
-        cur = [];
-        top = 0;
-        bh = measure(MCTX, n, F.cw, v, 'left').h;
-        st = { kind: 'auto', id: n.id };
-      }
-      h = top + bh;
-      cur.push(n);
+    let rest = S,
+      st = start,
+      guard = 0;
+    while (rest) {
+      const r =
+        guard++ > 300
+          ? { head: rest, tail: null }
+          : splitNode(MCTX, rest, F.cw, v, S.dir === 'column' ? S.align : 'left', avail, 0, true);
+      out.push({ blocks: (r.head || rest).children, set: k, auto: st.kind === 'auto', start: st });
+      sets.push(k);
+      rest = r.head ? r.tail : null;
+      if (rest) st = { kind: 'auto', id: firstLeaf(rest) };
     }
-    out.push({ blocks: cur, set: k, auto: st.kind === 'auto', start: st });
-    sets.push(k);
   });
   SETS.set(d, sets);
   const pageOf = {};
-  out.forEach((p, i) => p.blocks.forEach((b) => (pageOf[b.id] = i)));
+  const mark = (n, i) => {
+    if (n.id && pageOf[n.id] == null) pageOf[n.id] = i;
+    (n.children || []).forEach((c) => mark(c, i));
+  };
+  out.forEach((p, i) => p.blocks.forEach((b) => mark(b, i)));
   return { pages: out, pageOf, content: out.length };
 }
 let LAST = null;
+/* the settings of the page a block of the top level is on */
+const pageOfBlock = (id) => D.pages[setOf(D, (LAST && LAST.pageOf[id]) ?? 0)];
 const topOf = (nid) => {
   const r = find(nid);
   if (!r) return null;
@@ -148,12 +272,11 @@ function renderPage(ctx, d, i, blocks) {
   if (v.photo && !SOLO) {
     const im = img(v.photoSrc) || img(PATHS.examplePhoto);
     if (im) cover(ctx, im, -b, -b, F.w + 2 * b, H + 2 * b);
-    if (blocks.length) {
-      const top = R.parts[R.low && R.parts.length > 1 ? 1 : 0][1],
-        last = R.parts[R.parts.length - 1],
-        bot = last[1] + last[0].h;
-      if (R.low) overlay(ctx, top - F.pad, H, true, F.w);
-      else overlay(ctx, 0, bot + F.pad, false, F.w);
+    /* the overlay is darkest behind the content: below it when the content is low on the page, else above it */
+    const ext = R.it.grid ? R.it.ext : blocks.length ? [0, R.h] : null;
+    if (ext) {
+      if (R.it.grid && R.it.lowTop != null) overlay(ctx, R.it.lowTop, H, true, F.w);
+      else overlay(ctx, 0, F.pad + ext[1] + F.pad, false, F.w);
     }
   }
   for (const [c, y] of R.parts) c.draw(F.m, y);
@@ -169,11 +292,6 @@ function renderPage(ctx, d, i, blocks) {
         e = p[1] + p[0].h;
       REC.gap(F.m, e, F.cw, R.parts[k][1] - e, 'flex');
     }
-  }
-  const lb = SOLO ? null : logoBox(v);
-  if (lb) {
-    fillPaths(ctx, lb.art.paths, lb.x, lb.y, lb.w / lb.art.w, PAL[pageLogoKey(v)]);
-    if (REC) REC.box(lb.x, lb.y, lb.w, lb.h, 'logo', 'page:' + i, 'Volt logo · drag to move');
   }
   return blocks.length ? R.h - avail : 0;
 }

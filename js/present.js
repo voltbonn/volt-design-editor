@@ -259,7 +259,7 @@ function presFind() {
   let i = PS.keys.indexOf(PS.key);
   if (i < 0 && /^auto:/.test(PS.key)) {
     const id = PS.key.slice(5);
-    i = PS.P.pages.findIndex((p) => p.blocks.some((b) => b.id === id));
+    i = PS.P.pageOf[id] ?? -1;
   }
   if (i < 0) i = Math.min(PS.i, PS.n - 1);
   PS.i = Math.max(0, i);

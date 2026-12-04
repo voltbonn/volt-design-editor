@@ -62,10 +62,94 @@ function defaultLogoPos(layout, fmt) {
   return (v === 't' ? 'b' : 't') + h;
 }
 const logoPosName = (p) => (p[0] === 't' ? 'Top' : 'Bottom') + ' ' + { l: 'left', c: 'center', r: 'right' }[p[1]];
-/* settings of one page: layout, background, the logo (on or off, Tiny or One column, where, which script),
+/* ================= group settings =================
+   A page is a group too: both have exactly the same settings, from here. A setting added for groups is there
+   for pages as well (the menus, the layout and the save file all read GROUP).
+   dir: column (blocks flow below each other), row (side by side), grid (on the page grid) or free (to the pixel);
+   gap: between the blocks of a column; align: where the blocks of a column sit (left, center, right);
+   va: where the blocks of a row sit (top, middle, bottom) */
+const GROUP = {
+  keys: ['dir', 'gap', 'align', 'va'],
+  defaults: { dir: 'column', gap: 80, align: 'left', va: 'top' },
+  /* a new page */
+  page: { dir: 'grid', gap: 80, align: 'left', va: 'top' },
+  ok: {
+    dir: (v) => ['column', 'row', 'grid', 'free'].includes(v),
+    gap: (v) => +v > 0,
+    align: (v) => ['left', 'center', 'right'].includes(v),
+    va: (v) => ['top', 'middle', 'bottom'].includes(v),
+  },
+};
+/* the group settings of a group or page, every one valid */
+function groupOf(o, base = GROUP.defaults) {
+  const g = {};
+  for (const k of GROUP.keys) g[k] = o && GROUP.ok[k](o[k]) ? (k === 'gap' ? +o[k] : o[k]) : base[k];
+  return g;
+}
+/* the rows of the page grid that fit on a page of the format */
+const pageRows = (F) => Math.max(1, Math.floor((F.h - 2 * F.pad + ROW_GAP) / ROW_STEP + 1e-6));
+/* special places of a Volt logo on a page that is a grid: the corners and the middle at the top and bottom,
+   where the page logo always sat (on a Reel cover the bottom ones are below the 3:4 crop). x, y from the top
+   left of the page grid, w the width of the logo */
+const LOGO_SPOTS = ['tl', 'tc', 'tr', 'bl', 'bc', 'br'];
+function spotBox(F, spot, w, h) {
+  const x = spot[1] === 'l' ? 0 : spot[1] === 'r' ? F.cw - w : (F.cw - w) / 2,
+    bottom = (F === FMT.reel ? F.h - 125 : F.h - F.pad) - F.pad;
+  return { x, y: spot[0] === 't' ? 0 : bottom - h, w, h };
+}
+const spotName = (F, spot) => logoPosName(spot) + (F === FMT.reel && spot[0] === 'b' ? ' · below the crop' : '');
+/* the cell of the page grid that is the same as a logo place, if there is one (else the logo keeps the place) */
+function logoCell(F, pos, w, script = 'Latn') {
+  if (w !== 200) return null;
+  const a = logoArt(script, F.col),
+    rows = rowsFor((F.col * a.h) / a.w);
+  const C = F.cols,
+    R = pageRows(F),
+    x = pos[1] === 'l' ? 0 : pos[1] === 'r' ? C - 1 : C % 2 ? (C - 1) / 2 : -1;
+  if (x < 0) return null;
+  if (pos[0] === 't') return { x, y: 0, w: 1, h: 1, va: 'top' };
+  if (F === FMT.reel) return null; /* (the last row reaches down to the bottom padding) */
+  return { x, y: R - rows, w: 1, h: rows, va: 'bottom' };
+}
+/* a page from before December 2026 (a layout and a logo of its own) becomes a grid: the logo a block in its
+   place, the content a column flow over the whole page, at the top, in the middle or at the bottom as before */
+function migratePage(d, k) {
+  const F = FMT[d.fmt] || FMT.post,
+    p = d.pages[k],
+    L = layoutOf(p),
+    C = F.cols,
+    R = pageRows(F),
+    br = breaksOf(d),
+    s = k ? d.root.children.indexOf(br[k - 1]) + 1 : 0,
+    e = br[k] ? d.root.children.indexOf(br[k]) : d.root.children.length,
+    blocks = d.root.children.slice(s, e),
+    out = [],
+    lg = p.logo;
+  if (lg && lg.show && +lg.size < 920) {
+    const w = +lg.size <= 80 ? 80 : 200,
+      b = N.logo({ script: lg.script || 'Latn', color: lg.color || 'auto', width: w });
+    b.g = logoCell(F, lg.pos || 'tl', w, b.script) || { x: 0, y: 0, w: 1, h: 1, va: 'top', spot: lg.pos || 'tl' };
+    out.push(b);
+  }
+  if (blocks.length) {
+    const col = (kids, va) =>
+      N.section(kids, { gap: 80, align: L.align, g: { x: 0, y: 0, w: C, h: va === 'top' ? 1 : R, va } });
+    if (L.anchor === 'split' && blocks.length > 1)
+      out.push(col(blocks.slice(0, -1), 'top'), col(blocks.slice(-1), 'bottom'));
+    else out.push(col(blocks, L.anchor === 'split' ? 'top' : L.anchor));
+  }
+  d.root.children.splice(s, e - s, ...out);
+  delete p.layout;
+  delete p.logo;
+  Object.assign(p, groupOf({}, GROUP.page));
+}
+/* settings of one page (before December 2026): layout, background, the logo (on or off, Tiny or One column, where, which script),
    and whether a full page continues on automatic pages (overflow) or cuts off what doesn't fit */
 function page(fmt, o = {}) {
   const { fmt: _f, ...rest } = o;
+  /* a page of today: a group (its type, gap and alignment, see GROUP), its background and overflow */
+  if (rest.dir) return { bg: 'purple', photo: false, photoSrc: null, overflow: true, ...rest, ...groupOf(rest) };
+  /* before December 2026 a page had a layout and a logo of its own; normalizeDoc makes them blocks */
   const def = PAGE_DEFAULTS[fmt] || PAGE_DEFAULTS.post;
   let layout = o.layout,
     pos0 = null;
@@ -103,7 +187,13 @@ function doc(o, children) {
 const copyPage = (p) => JSON.parse(JSON.stringify(p));
 /* a copy of a block (a row or column with everything in it), with new ids */
 function cloneNode(n) {
-  const c = JSON.parse(JSON.stringify(n));
+  /* (without the marks of a block split over pages, and without the room kept where a part was) */
+  const c = JSON.parse(JSON.stringify(n, (k, v) => (k[0] === '_' ? undefined : v)));
+  const strip = (x) => {
+    if (x.children) x.children = x.children.filter((k) => k.type !== 'spacer').map(strip);
+    return x;
+  };
+  strip(c);
   const re = (x) => {
     x.id = id();
     (x.children || []).forEach(re);
@@ -144,6 +234,11 @@ function normalizeDoc(d) {
     delete lg.lang;
   });
   delete d.pageCount;
+  for (let k = d.pages.length - 1; k >= 0; k--) {
+    const p = d.pages[k];
+    if (p.dir == null) migratePage(d, k);
+    else Object.assign(p, groupOf(p, GROUP.page));
+  }
   return d;
 }
 /* the design being edited */
