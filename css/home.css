@@ -440,3 +440,18 @@ body.noscroll {
     animation: none !important;
   }
 }
+
+.hlinks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.hlink {
+  font-weight: 700;
+  font-size: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.hlink:hover {
+  text-decoration: underline;
+}

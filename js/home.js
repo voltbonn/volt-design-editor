@@ -13,7 +13,7 @@ function renderHome() {
       const n = paginate(t.doc).pages.length;
       return `<button class="tile" data-new="${i}"><span class="tth"><canvas data-th="${i}" aria-hidden="true"></canvas>${n > 1 ? `<i class="pcount">${n} pages</i>` : ''}</span><span class="tname">${esc(t.name)}</span><small>${esc(t.description)}</small></button>`;
     }).join('');
-  h.innerHTML = `<header class="hhd"><h1 aria-label="${esc(APP.name)}"><img class="hlogo" src="assets/logos/volt-Latn-200.svg" alt="" />Design Editor</h1><a class="btn soft" href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a></header>
+  h.innerHTML = `<header class="hhd"><h1 aria-label="${esc(APP.name)}"><img class="hlogo" src="assets/logos/volt-Latn-200.svg" alt="" />Design Editor</h1><nav class="hlinks"><a class="hlink" href="https://voltdeutschland.org/datenschutz" target="_blank" rel="noopener">Datenschutz</a><a class="hlink" href="https://voltdeutschland.org/impressum" target="_blank" rel="noopener">Impressum</a><a class="btn soft" href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a></nav></header>
   <section class="gal" id="gal" aria-labelledby="galH">
    <div class="galin">
     <div class="galhd"><h2 id="galH">Start a new design</h2><button class="btn galall" id="galAll" aria-expanded="false" aria-controls="galRow">All templates${unfoldIcon('more')}</button></div>
