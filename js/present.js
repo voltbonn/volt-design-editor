@@ -204,6 +204,28 @@ function startPresenter(eid, key) {
   setView('present');
   document.title = 'Presentation';
   const el = document.getElementById('present');
+  /* a close button at the top left (for phones, which have no Esc): it shows on any touch, move or key and
+     hides again after a moment */
+  const x = document.createElement('button');
+  x.className = 'presx';
+  x.setAttribute('aria-label', 'End the presentation');
+  x.title = 'End the presentation (Esc)';
+  x.innerHTML = ms('close');
+  x.addEventListener('click', (e) => {
+    e.stopPropagation();
+    presClose();
+  });
+  x.addEventListener('pointerdown', (e) => e.stopPropagation());
+  x.addEventListener('pointerup', (e) => e.stopPropagation());
+  el.appendChild(x);
+  let xt = 0;
+  const wake = () => {
+    x.classList.add('on');
+    clearTimeout(xt);
+    xt = setTimeout(() => x.classList.remove('on'), 2500);
+  };
+  ['pointerdown', 'pointermove', 'keydown'].forEach((t) => addEventListener(t, wake, true));
+  wake();
   /* a click goes on; on a touch screen a swipe to the side goes one slide on or back */
   let sw = null,
     swiped = false;
@@ -265,9 +287,15 @@ function presClose() {
 function presStep(dir) {
   /* on past the last page: it stays, with a short note at the bottom */
   if (PS.d && dir > 0 && PS.i >= PS.n - 1)
-    return presNote('This is the last page. Press Esc to end the presentation.', 3500);
+    return presNote(
+      TOUCH()
+        ? 'This is the last page. Tap × to end the presentation.'
+        : 'This is the last page. Press Esc to end the presentation.',
+      3500,
+    );
   presGo(PS.i + dir);
 }
+const TOUCH = () => matchMedia('(hover: none)').matches;
 /* a small note at the bottom edge (ms: how long; 0: until it is hidden) */
 let presNoteT = 0;
 function presNote(text, ms = 0) {
@@ -287,7 +315,7 @@ function presNote(text, ms = 0) {
 function presPause(on) {
   PS.paused = on;
   document.getElementById('present').classList.toggle('paused', on);
-  presNote(on ? 'Presentation paused. Press any key to show it again.' : '');
+  presNote(on ? `Presentation paused. ${TOUCH() ? 'Tap' : 'Press any key'} to show it again.` : '');
 }
 function presGo(i) {
   if (!PS.d) return;
