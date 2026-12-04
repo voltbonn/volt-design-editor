@@ -206,6 +206,50 @@ function drawGuides(rec, P) {
   g.clearRect(0, 0, ov.width, ov.height);
   if (!UI.guides && !(gdrag && gdrag.moved)) return; /* while a block in a grid moves, the grid shows */
   g.setTransform(VIEW.res, 0, 0, VIEW.res, 0, 0);
+  /* moving something in a grid (Grid & Helplines off): as little as possible. The grid, very light and even
+     (no darker crossings), the 3:4 crop lines of a Reel cover, and the places it can go */
+  if (!UI.guides) {
+    const F = FMT[fmtOf(D)];
+    P.pages.forEach((p, i) => {
+      const [x0, y0] = WL.pos[i];
+      g.save();
+      g.translate(x0 + F.m, y0 + F.pad);
+      g.fillStyle = clrA('white', 0.07);
+      const H = F.h - 2 * F.pad,
+        S = F.col + COL_GAP;
+      for (let k = 1; k < F.cols; k++) g.fillRect(k * S - COL_GAP, 0, COL_GAP, H);
+      for (let y = ROW_H; y < H; y += ROW_STEP)
+        for (let k = 0; k < F.cols; k++) g.fillRect(k * S, y, F.col, Math.min(ROW_GAP, H - y));
+      g.restore();
+      if (fmtOf(D) === 'reel') {
+        g.save();
+        g.translate(x0, y0);
+        g.setLineDash([14, 10]);
+        g.strokeStyle = clrA('white', 0.7);
+        g.lineWidth = 3;
+        [240, 1680].forEach((y) => {
+          g.beginPath();
+          g.moveTo(0, y);
+          g.lineTo(F.w, y);
+          g.stroke();
+        });
+        g.restore();
+      }
+    });
+    if (gdrag.cands) {
+      g.fillStyle = clrA('highlight', 0.75);
+      for (const [cx0, cy0] of gdrag.cands) {
+        g.beginPath();
+        g.arc(cx0, cy0, 2.5 / VIEW.z, 0, 7);
+        g.fill();
+      }
+      const [px, py, pw, ph] = gdrag.pick;
+      g.lineWidth = 3 / VIEW.z;
+      g.strokeStyle = clr('highlight');
+      g.strokeRect(px, py, pw, ph);
+    }
+    return;
+  }
   P.pages.forEach((p, i) => {
     const [x0, y0] = WL.pos[i],
       F = FMT[fmtOf(D)],
