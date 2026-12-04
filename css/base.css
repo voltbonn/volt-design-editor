@@ -198,3 +198,41 @@ html[data-view='editor'] body {
 html {
   touch-action: manipulation;
 }
+
+/* the panel's list: a soft fade (the panel's colour, with a light blur below it) at the top and the bottom while
+   there is more to scroll that way; it fades in and out. At the bottom of a phone's sheet it also covers the home
+   bar's room */
+.panel {
+  --fade: 26px;
+  --fade-b: 0px;
+}
+.pfade {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.pfade.top {
+  top: var(--fade-t, 0px);
+  height: var(--fade);
+  background: linear-gradient(var(--pl), rgb(from var(--pl) r g b / 0%));
+  mask-image: linear-gradient(#000, transparent);
+}
+.pfade.bot {
+  bottom: 0;
+  height: calc(var(--fade) + var(--fade-b));
+  background: linear-gradient(rgb(from var(--pl) r g b / 0%), var(--pl) calc(100% - var(--fade-b)));
+  mask-image: linear-gradient(transparent, #000 calc(100% - var(--fade-b)));
+}
+.panel.up .pfade.top,
+.panel.down .pfade.bot {
+  opacity: 1;
+}
+.panel .pfade.bot.keep {
+  opacity: 1; /* (over the home bar's room it always stays) */
+}

@@ -12,10 +12,10 @@
 /* a phone on its side: only the side with the notch is kept free (js/main.js knows which side it is); the other
    side may be used */
 html[data-notch='left'] {
-  --sa-r: 0px;
+  --sa-r: calc(env(safe-area-inset-right, 0px) * 0.35); /* (only the rounded corner) */
 }
 html[data-notch='right'] {
-  --sa-l: 0px;
+  --sa-l: calc(env(safe-area-inset-left, 0px) * 0.35);
 }
 /* start page: the bands are as wide as the screen, their content inside the safe area */
 .hhd,
@@ -81,7 +81,11 @@ html[data-notch='right'] {
     padding: 0;
   }
   .panel {
-    padding: 0 var(--sa-r) var(--sa-b) var(--sa-l);
+    padding: 0 var(--sa-r) 0 var(--sa-l);
+    --fade-b: var(--sa-b);
+  }
+  .pscroll {
+    padding-bottom: calc(80px + var(--sa-b));
   }
 }
 /* presentation */

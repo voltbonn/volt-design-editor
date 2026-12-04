@@ -384,10 +384,14 @@ document.addEventListener(
     right.style.setProperty('--sheet-h', v);
     document.documentElement.style.setProperty('--sheet-h', v);
   };
+  /* the home bar's room (env() read through a probe) */
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;height:env(safe-area-inset-bottom,0px)';
+  document.body.appendChild(probe);
   /* the three heights: the top row (format and export) fully visible above the home bar, half, nearly all */
   const snaps = () => {
     const top = panel.querySelector('.ptop'),
-      sab = parseFloat(getComputedStyle(panel).paddingBottom) || 0,
+      sab = probe.offsetHeight,
       row = top ? top.offsetTop + top.offsetHeight + 6 : 70,
       min = Math.round(grip.offsetHeight + row + sab),
       max = Math.round(innerHeight - 70);
@@ -401,7 +405,8 @@ document.addEventListener(
     anim?.stop();
     if (!window.Motion || !MOTION_OK()) return setH(h);
     try {
-      anim = Motion.animate(H || right.offsetHeight, h, { ...SPRING_SOFT, onUpdate: setH });
+      const a = (anim = Motion.animate(H || right.offsetHeight, h, { ...SPRING_SOFT, onUpdate: setH }));
+      a.then?.(() => anim === a && (anim = null));
     } catch (_) {
       setH(h);
     }
@@ -483,11 +488,38 @@ document.addEventListener(
   };
   sc.addEventListener('touchend', tend);
   sc.addEventListener('touchcancel', tend);
+  /* when the editor opens (the sheet was hidden and could not be measured): at least the smallest height */
+  new ResizeObserver(() => {
+    if (!on() || d || anim || !grip.offsetHeight) return;
+    const min = snaps()[0];
+    if (right.offsetHeight < min - 1) setH(min);
+  }).observe(right);
   /* a new window size (turning the phone): stay at the nearest resting height */
   addEventListener('resize', () => {
-    if (!on() || d) return;
+    if (!on() || d || !grip.offsetHeight) return;
     const s = snaps(),
       h = right.offsetHeight;
     setH(s.reduce((b, x) => (Math.abs(x - h) < Math.abs(b - h) ? x : b), s[0]));
   });
+}
+
+/* the panel's list: soft fades at the top and the bottom while there is more to scroll that way */
+{
+  const panel = document.getElementById('panel'),
+    sc = document.getElementById('pscroll'),
+    top = document.createElement('div'),
+    bot = document.createElement('div');
+  top.className = 'pfade top';
+  bot.className = 'pfade bot';
+  panel.append(top, bot);
+  const upd = () => {
+    panel.style.setProperty('--fade-t', sc.offsetTop + 'px');
+    panel.classList.toggle('up', sc.scrollTop > 2);
+    panel.classList.toggle('down', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2);
+  };
+  sc.addEventListener('scroll', upd, { passive: true });
+  const ro = new ResizeObserver(upd);
+  ro.observe(sc);
+  new MutationObserver(() => requestAnimationFrame(upd)).observe(sc, { childList: true, subtree: true });
+  upd();
 }

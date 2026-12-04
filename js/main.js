@@ -133,7 +133,10 @@ const bootSlow = setTimeout(() => {
    free), and the page back at the top: after turning, iOS can leave the page shifted up, under the notch */
 function safeAreas() {
   const r = document.documentElement,
-    a = screen.orientation ? screen.orientation.angle : +window.orientation || 0,
+    /* window.orientation (iOS): 90 turned to the left, the notch on the left; -90 the other way. The screen's
+       angle counts the other way round (270 for 90) */
+    wo = window.orientation,
+    a = wo != null ? +wo : screen.orientation ? (360 - screen.orientation.angle) % 360 : 0,
     side = innerWidth > innerHeight ? (a === 90 ? 'left' : a === 270 || a === -90 ? 'right' : '') : '';
   if (side) r.dataset.notch = side;
   else delete r.dataset.notch;
