@@ -193,6 +193,8 @@ function docToFile(d, { zip = false } = {}) {
         });
         /* a bar chart, its height in rows of the grid (bars side by side); a bar's value and colour */
         if (n.chart === 'bar') Object.assign(b, { chart: 'bar', rows: +n.rows || CHART.rowsDefault });
+        /* a bar chart in a row: its own width (px, whole columns of the page grid) */
+        if (n.chart === 'bar' && +n.width) b.width = +n.width;
         if (n.value != null) b.value = +n.value || 0;
         if (n.color) b.color = n.color;
         /* hidden in the layers list (only there; the page shows it as always) */
@@ -431,6 +433,7 @@ async function fileToDoc(data, ctx = {}) {
           dir: ['row', 'grid', 'free'].includes(b.direction) ? b.direction : 'column',
           gap: +b.gap || 80,
           ...(b.chart === 'bar' ? { chart: 'bar', rows: Math.max(1, Math.round(+b.rows) || CHART.rowsDefault) } : {}),
+          ...(b.chart === 'bar' && +b.width > 0 ? { width: +b.width } : {}),
           ...(b.value != null && isFinite(+b.value) ? { value: Math.max(0, +b.value) } : {}),
           ...(typeof b.color === 'string' ? { color: b.color } : {}),
           ...(b.collapsed === true ? { collapsed: true } : {}),

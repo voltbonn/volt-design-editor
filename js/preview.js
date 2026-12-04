@@ -23,7 +23,18 @@ function edgesOf(id) {
   if (rec.gkids.some((k) => k.id === id)) return 'lrtb';
   const f = (rec.fkids || []).find((k) => k.id === id);
   if (f) return f.type === 'image' || f.type === 'icon' || f.type === 'chart' ? 'lrtb' : 'lr';
-  return '';
+  return chartEdges(id);
+}
+/* a bar chart in a column, a row or right on a page: on a page and in a column its height changes (in rows of
+   the page grid; not when the bars lie below each other, then their blocks make the height), in a row its width
+   (in columns). Grid and free groups size their blocks themselves */
+function chartEdges(id) {
+  const r = find(id);
+  if (!r || !isChart(r.node)) return '';
+  const p = r.parent;
+  if (p && (p.dir === 'grid' || p.dir === 'free' || isChart(p))) return '';
+  if (p && p.dir === 'row') return 'r';
+  return standing(r.node) ? 'b' : '';
 }
 function select(id) {
   SEL = id && !String(id).startsWith('page:') ? id : null;
@@ -622,7 +633,43 @@ function gridKidAt(sx, sy, touch = false) {
                 : 'move';
     best = { k, edge, free: true };
   }
+  /* bar charts in a column, a row or on a page: only at the edge that can be dragged */
+  if (!best || best.edge === 'move')
+    for (const b of VIEW.rec.boxes) {
+      const ed = isChartId(b[5]) && chartEdges(b[5]);
+      if (!ed) continue;
+      const [bx, by, bw, bh] = b,
+        m = Math.min(t, bw / 4, bh / 4);
+      if (x < bx - t / 2 || y < by - t / 2 || x > bx + bw + t / 2 || y > by + bh + t / 2) continue;
+      if (ed === 'b' && Math.abs(y - (by + bh)) < m) return { k: { id: b[5], box: b }, edge: 'b', chart: true };
+      if (ed === 'r' && Math.abs(x - (bx + bw)) < m) return { k: { id: b[5], box: b }, edge: 'r', chart: true };
+    }
   return best;
+}
+const isChartId = (id) => typeof id === 'string' && isChart(find(id)?.node);
+/* sizing a bar chart in a column, a row or on a page: whole rows (height) or columns (width) of the page grid */
+function moveChartDrag(e) {
+  const n = find(gdrag.k.id)?.node;
+  if (!n) return;
+  const [, , w0, h0] = gdrag.k.box,
+    F = FMT[fmtOf(D)];
+  if (gdrag.edge === 'b') {
+    const rows = Math.max(2, Math.round((h0 + (e.clientY - gdrag.y0) / VIEW.z + ROW_GAP) / ROW_STEP));
+    if (rows === (Math.round(+n.rows) || CHART.rowsDefault)) return;
+    n.rows = rows;
+  } else {
+    const cols = Math.max(
+        1,
+        Math.min(F.cols, Math.round((w0 + (e.clientX - gdrag.x0) / VIEW.z + COL_GAP) / (F.col + COL_GAP))),
+      ),
+      px = spanW(F, cols);
+    if (px === +n.width) return;
+    n.width = px;
+  }
+  gdrag.changed = true;
+  draw();
+  const b = VIEW.rec.boxes.find((q) => q[5] === n.id);
+  if (b) showHover(b, b[6]);
 }
 /* moving or sizing a block of a free group, to the pixel. It snaps to the edges of the group and to the
    columns of the page grid when it comes near them (hold Alt to place it without snapping) */
@@ -700,6 +747,7 @@ function moveFreeDrag(e) {
 const GRID_CURSOR = { l: 'ew-resize', r: 'ew-resize', t: 'ns-resize', b: 'ns-resize', move: 'move' };
 function moveGridDrag(e) {
   if (gdrag.free) return moveFreeDrag(e);
+  if (gdrag.chart) return moveChartDrag(e);
   const k = gdrag.k,
     r = find(k.id);
   if (!r) return;
@@ -921,6 +969,12 @@ viewEl.addEventListener('pointerleave', (e) => {
   if (e.pointerType === 'mouse') hideHover();
 });
 /* hover: outline the block under the mouse; click: show it in the layers list */
+/* the free and grid groups over a bar chart lie over all of it: a click there means the chart (their blocks
+   are still found) */
+function chartLayer(id) {
+  const r = find(id);
+  return !!r && r.node.type === 'section' && isChart(r.parent) && !isBarIn(r.node, r.parent);
+}
 function hitAt(sx, sy) {
   if (!VIEW.rec) return null;
   const x = (sx - VIEW.tx) / VIEW.z,
@@ -929,7 +983,7 @@ function hitAt(sx, sy) {
     ba = 1e18;
   for (const b of VIEW.rec.boxes) {
     const [bx, by, bw, bh, , id] = b;
-    if (!id || x < bx || y < by || x > bx + bw || y > by + bh) continue;
+    if (!id || x < bx || y < by || x > bx + bw || y > by + bh || chartLayer(id)) continue;
     const a = bw * bh;
     if (a < ba) {
       ba = a;

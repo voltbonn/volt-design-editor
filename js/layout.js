@@ -38,7 +38,8 @@ function inBar(nid) {
   }
   return false;
 }
-const isFlex = (n) => n.type === 'text' || n.type === 'claim' || n.type === 'section';
+/* blocks that share the room of a row; a bar chart with a width of its own (dragged in the preview) doesn't */
+const isFlex = (n) => (n.type === 'text' || n.type === 'claim' || n.type === 'section') && !(isChart(n) && +n.width);
 const KIND_NAME = { text: 'Text', icon: 'Icon', image: 'Image', divider: 'Divider', claim: 'Claim', logo: 'Volt logo' };
 const DIR_NAME = { row: 'Row', column: 'Column', grid: 'Grid', free: 'Free' };
 /* oy: how far below a row line of the page grid the block starts (for grid groups, which snap to the rows) */
@@ -180,7 +181,7 @@ function measureRow(ctx, n, W, d, al, oy = 0) {
   const items = kids.map((k) =>
     isFlex(k)
       ? measure(ctx, k, fw, d, 'left', person && k.type === 'section' && k.dir === 'column' ? 14 : 0, oy)
-      : measure(ctx, k, W, d, 'left', 0, oy),
+      : measure(ctx, k, isChart(k) ? Math.min(+k.width, W) : W, d, 'left', 0, oy),
   );
   const rtl = rowRtl(n);
   const solid = items.filter((i) => !i.stretch),
@@ -347,12 +348,14 @@ function measureFree(ctx, n, W, d, al) {
    percent of it, all standing on the bottom. Bars below each other (dir 'column'): 20px apart like the rows of the
    grid, each as many rows high as its blocks need and as wide as its value in percent of the chart. In a bar its blocks
    have 40px padding and 20px between them. Other groups (free, grid) lie over the whole chart */
-/* the value of a bar: percent of the chart, 0 to 100 */
+/* the value of a bar: percent, 0 to 100. The highest bar fills the chart, the others are as big as their value
+   is next to it (so 31 next to 62 is half as high) */
 const barPct = (b) => Math.max(0, Math.min(100, +b.value || 0));
 function measureChart(ctx, n, W, d, al, H0) {
   const bars = n.children.filter((k) => isBarIn(k, n)),
     layers = n.children.filter((k) => !isBarIn(k, n)),
-    vals = bars.map((b) => barPct(b) / 100),
+    vmax = Math.max(0, ...bars.map(barPct)) || 1,
+    vals = bars.map((b) => barPct(b) / vmax),
     P = CHART.pad,
     side = n.dir !== 'column';
   const inner = (bar, w) => {
