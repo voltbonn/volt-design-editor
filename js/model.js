@@ -58,10 +58,13 @@ function defaultLogoPos(layout, fmt) {
   if (layout === 'split') return 'tr';
   const [v, h] = layout;
   if (h === 'c') return v === 't' ? 'bc' : 'tc';
-  if (fmt === 'reel') return 'b' + h; /* below the 3:4 crop */
+  if (fmt === 'reel') return 'd' + h; /* below the 3:4 crop */
   return (v === 't' ? 'b' : 't') + h;
 }
-const logoPosName = (p) => (p[0] === 't' ? 'Top' : 'Bottom') + ' ' + { l: 'left', c: 'center', r: 'right' }[p[1]];
+const logoPosName = (p) =>
+  ({ t: 'Top', b: 'Bottom', u: 'Above the fold', d: 'Below the fold' })[p[0]] +
+  ' ' +
+  { l: 'left', c: 'center', r: 'right' }[p[1]];
 /* ================= group settings =================
    A page is a group too: both have exactly the same settings, from here. A setting added for groups is there
    for pages as well (the menus, the layout and the save file all read GROUP).
@@ -88,16 +91,20 @@ function groupOf(o, base = GROUP.defaults) {
 }
 /* the rows of the page grid that fit on a page of the format */
 const pageRows = (F) => Math.max(1, Math.floor((F.h - 2 * F.pad + ROW_GAP) / ROW_STEP + 1e-6));
-/* special places of a Volt logo on a page that is a grid: the corners and the middle at the top and bottom,
-   where the page logo always sat (on a Reel cover the bottom ones are below the 3:4 crop). x, y from the top
-   left of the page grid, w the width of the logo */
-const LOGO_SPOTS = ['tl', 'tc', 'tr', 'bl', 'bc', 'br'];
+/* special places of a Volt logo on a page that is a grid: the corners and the middle at the top and bottom of
+   the page grid; on a Story or Reel also above and below the fold (u, d: 125px from the edge of the page, on a
+   Reel outside the 3:4 crop). x, y from the top left of the page grid, w the width of the logo */
+const LOGO_SPOTS = ['tl', 'tc', 'tr', 'bl', 'bc', 'br', 'ul', 'uc', 'ur', 'dl', 'dc', 'dr'];
+const FOLD = 125;
+const hasFold = (F) => F === FMT.reel || F === FMT.story;
+const spotsOf = (F) => LOGO_SPOTS.filter((s) => hasFold(F) || 'tb'.includes(s[0]));
 function spotBox(F, spot, w, h) {
   const x = spot[1] === 'l' ? 0 : spot[1] === 'r' ? F.cw - w : (F.cw - w) / 2,
-    bottom = (F === FMT.reel ? F.h - 125 : F.h - F.pad) - F.pad;
-  return { x, y: spot[0] === 't' ? 0 : bottom - h, w, h };
+    v = spot[0],
+    y = v === 't' ? 0 : v === 'u' ? FOLD - F.pad : v === 'd' ? F.h - FOLD - F.pad - h : F.h - 2 * F.pad - h;
+  return { x, y, w, h };
 }
-const spotName = (F, spot) => logoPosName(spot) + (F === FMT.reel && spot[0] === 'b' ? ' · below the crop' : '');
+const spotName = (F, spot) => logoPosName(spot);
 /* the cell of the page grid that is the same as a logo place, if there is one (else the logo keeps the place) */
 function logoCell(F, pos, w, script = 'Latn') {
   if (w !== 200) return null;
@@ -128,7 +135,9 @@ function migratePage(d, k) {
   if (lg && lg.show && +lg.size < 920) {
     const w = +lg.size <= 80 ? 80 : 200,
       b = N.logo({ script: lg.script || 'Latn', color: lg.color || 'auto', width: w });
-    b.g = logoCell(F, lg.pos || 'tl', w, b.script) || { x: 0, y: 0, w: 1, h: 1, va: 'top', spot: lg.pos || 'tl' };
+    const pos = lg.pos || 'tl',
+      spot = F === FMT.reel && pos[0] === 'b' ? 'd' + pos[1] : pos; /* (below the 3:4 crop) */
+    b.g = logoCell(F, pos, w, b.script) || { x: 0, y: 0, w: 1, h: 1, va: 'top', spot };
     out.push(b);
   }
   if (blocks.length) {

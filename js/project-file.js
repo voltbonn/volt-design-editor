@@ -49,6 +49,12 @@ const FILE_NAMES = {
     bl: 'bottom-left',
     bc: 'bottom-center',
     br: 'bottom-right',
+    ul: 'above-fold-left',
+    uc: 'above-fold-center',
+    ur: 'above-fold-right',
+    dl: 'below-fold-left',
+    dc: 'below-fold-center',
+    dr: 'below-fold-right',
   },
   textStyle: {
     title: 'title',
@@ -383,7 +389,7 @@ async function fileToDoc(data, ctx = {}) {
         y: Math.max(0, Math.round(+g.row) || 0),
         w: Math.round(+g.columns),
         h: Math.max(1, Math.round(+g.rows) || 1),
-        va: ['top', 'middle', 'bottom', 'gap'].includes(g.align) ? g.align : 'top',
+        va: ['top', 'middle', 'bottom', 'gap', 'edge'].includes(g.align) ? g.align : 'top',
         ...(['center', 'right', 'gap'].includes(g.alignX) ? { ha: g.alignX } : {}),
       };
     const spot = g && fromFile('logoPos', g.place);

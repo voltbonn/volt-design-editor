@@ -303,7 +303,7 @@ function measureGrid(ctx, n, W, d, al) {
     }
     const ex = extra && y + R === PR ? extra : 0,
       room = spanH(R) + ex - it.h,
-      va = ['middle', 'bottom', 'gap'].includes(g.va) ? g.va : 'top';
+      va = ['middle', 'bottom', 'gap'].includes(g.va) || (g.va === 'edge' && n.page && !y) ? g.va : 'top';
     let dy = fillsGrid(k)
       ? 0
       : va === 'middle'
@@ -312,7 +312,9 @@ function measureGrid(ctx, n, W, d, al) {
           ? room
           : va === 'gap'
             ? spanH(R) + ROW_GAP / 2 - it.h / 2
-            : 0;
+            : va === 'edge'
+              ? -F.pad /* a wide Volt logo right at the top edge of the page */
+              : 0;
     const hx = !it.small ? 0 : smallX(g.ha, sw, it.w);
     /* a group with a grid group in it stays on the row lines */
     if (dy && k.children && hasGrid(k.children))

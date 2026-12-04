@@ -912,27 +912,43 @@ function moveGridDrag(e) {
       RR = rowsFor(ih),
       rows = k.page ? pageRows(F) : Math.max(k.y + k.R + 2, 4),
       cands = [];
-    for (let c = 0; c + w <= k.C; c++)
-      for (let r = 0; r + RR <= rows; r++)
-        for (const ha of ['left', 'center', 'right', ...(c + w < k.C ? ['gap'] : [])])
-          for (const v of ['top', 'middle', 'bottom', ...(r + RR < rows ? ['gap'] : [])]) {
-            const bx = c * S + smallX(ha, sw, iw),
-              by =
-                r * ROW_STEP +
-                (v === 'middle'
-                  ? (spanH(RR) - ih) / 2
-                  : v === 'bottom'
-                    ? spanH(RR) - ih
-                    : v === 'gap'
-                      ? spanH(RR) + ROW_GAP / 2 - ih / 2
-                      : 0);
-            if (!cands.some((q) => Math.abs(q.bx - bx) < 1 && Math.abs(q.by - by) < 1))
-              cands.push({ c, r, ha, v, bx, by });
-          }
-    if (k.logo && k.page && !k.lwide)
-      for (const sp of LOGO_SPOTS) {
-        const lw0 = logoW(F, n),
-          sb = spotBox(F, sp, lw0, ih * (lw0 / iw));
+    /* a Volt logo: 80px only in the special places of the page (in a group: the corners and the middle at the
+       top and bottom of its cells), 200px in the middle of a cell, 920px at the bottom of its rows or right at
+       the top edge of the page */
+    const lk = k.logo ? (k.lwide ? 'wide' : iw <= 80 ? 'small' : 'col') : null,
+      HA = lk === 'wide' ? ['left'] : lk === 'col' ? ['center'] : ['left', 'center', 'right'],
+      VA =
+        lk === 'wide'
+          ? ['bottom']
+          : lk === 'col'
+            ? ['middle']
+            : lk === 'small'
+              ? ['top', 'bottom']
+              : ['top', 'middle', 'bottom'];
+    const add = (c, r, ha, v) => {
+      const bx = c * S + smallX(ha, sw, iw),
+        by =
+          r * ROW_STEP +
+          (v === 'middle'
+            ? (spanH(RR) - ih) / 2
+            : v === 'bottom'
+              ? spanH(RR) - ih
+              : v === 'gap'
+                ? spanH(RR) + ROW_GAP / 2 - ih / 2
+                : v === 'edge'
+                  ? -F.pad
+                  : 0);
+      if (!cands.some((q) => Math.abs(q.bx - bx) < 1 && Math.abs(q.by - by) < 1)) cands.push({ c, r, ha, v, bx, by });
+    };
+    if (!(lk === 'small' && k.page))
+      for (let c = 0; c + w <= k.C; c++)
+        for (let r = 0; r + RR <= rows; r++)
+          for (const ha of [...HA, ...(!lk && c + w < k.C ? ['gap'] : [])])
+            for (const v of [...VA, ...(!lk && r + RR < rows ? ['gap'] : [])]) add(c, r, ha, v);
+    if (lk === 'wide' && k.page) for (let c = 0; c + w <= k.C; c++) add(c, 0, 'left', 'edge');
+    if (lk === 'small' && k.page)
+      for (const sp of spotsOf(F)) {
+        const sb = spotBox(F, sp, iw, ih);
         if (!cands.some((q) => Math.abs(q.bx - sb.x) < 1 && Math.abs(q.by - sb.y) < 1))
           cands.push({ spot: sp, bx: sb.x, by: sb.y, w: sb.w, h: sb.h });
       }
