@@ -16,7 +16,7 @@ function renderHome() {
   h.innerHTML = `<header class="hhd"><h1 aria-label="${esc(APP.name)}"><img class="hlogo" src="assets/logos/volt-Latn-200.svg" alt="" />Design Editor</h1><a class="btn soft" href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a></header>
   <section class="gal" id="gal" aria-labelledby="galH">
    <div class="galin">
-    <div class="galhd"><h2 id="galH">Start a new design</h2><button class="btn galall" id="galAll" aria-expanded="false" aria-controls="gal">All templates${unfoldIcon('more')}</button><button class="btn galx" id="galClose" aria-label="Show fewer templates">All templates${unfoldIcon('less')}</button></div>
+    <div class="galhd"><h2 id="galH">Start a new design</h2><button class="btn galall" id="galAll" aria-expanded="false" aria-controls="galRow">All templates${unfoldIcon('more')}</button></div>
     <div class="galwrap"><div class="galrow" id="galRow">${tiles}</div><div class="galfade" aria-hidden="true"></div></div>
    </div>
   </section>
@@ -93,34 +93,48 @@ async function renderDesignList() {
       })
       .join('');
 }
+/* all templates: the row of templates opens into a grid right there (the header stays); the tiles spring to
+   their places, and the band grows with them. A click while it moves turns it round from where it is */
 function toggleGallery(open) {
   const g = document.getElementById('gal'),
-    b = document.getElementById('galAll');
+    b = document.getElementById('galAll'),
+    row = document.getElementById('galRow');
   if (!g) return;
-  g.classList.toggle('all', open);
+  if (open == null) open = !g.classList.contains('all');
   b.setAttribute('aria-expanded', open);
-  document.body.classList.toggle('noscroll', open);
-  if (open) document.getElementById('galClose').focus();
-  else b.focus();
+  b.innerHTML = `All templates${unfoldIcon(open ? 'less' : 'more')}`;
+  boxSpring(g, () =>
+    layoutSpring(row.querySelectorAll('.tile'), () => {
+      g.classList.toggle('all', open);
+      if (!open) row.scrollLeft = 0;
+    }),
+  );
 }
 
+/* what a design on the start page grows into: the whole editor */
+const editorTarget = () => document.getElementById('editor');
 const homeEl = document.getElementById('home');
 homeEl.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset;
   try {
-    if (b.id === 'galAll') toggleGallery(true);
-    else if (b.id === 'galClose') toggleGallery(false);
+    if (b.id === 'galAll') toggleGallery();
     else if (d.new === 'blank') {
-      document.body.classList.remove('noscroll');
-      createDesign(doc({ layout: 'tl' }, []));
+      viewMorph(b.querySelector('.tth') || b, () => createDesign(doc({ layout: 'tl' }, [])), editorTarget);
     } else if (d.new != null) {
-      document.body.classList.remove('noscroll');
-      createDesign(await templateDoc(+d.new));
+      const t = await templateDoc(+d.new);
+      viewMorph(b.querySelector('.tth') || b, () => createDesign(t), editorTarget);
     } else if (d.open) {
-      history.pushState(null, '', '#/design/' + d.open);
-      openDesign(d.open);
+      /* the row grows into the editor */
+      viewMorph(
+        b.closest('.drow') || b,
+        () => {
+          history.pushState(null, '', '#/design/' + d.open);
+          return openDesign(d.open);
+        },
+        editorTarget,
+      );
     } else if (d.dl) {
       const rec = await getDesignFile(d.dl);
       if (!rec) throw new Error('This design is not in this browser (any more).');

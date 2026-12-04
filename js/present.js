@@ -80,7 +80,7 @@ function renderPresBtn() {
   b.title = on
     ? 'Stop the presentation and close its window'
     : 'Start presentation: your pages one at a time in a new window, it follows your changes live';
-  b.innerHTML = on ? `${presIcon('stop')}<span class="pdot" aria-hidden="true"></span>` : presIcon('start');
+  b.innerHTML = on ? presIcon('stop') : presIcon('start');
 }
 /* start (from the page with that id), or show that page when it already runs */
 function startPresentation(key = 'first') {

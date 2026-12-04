@@ -702,31 +702,100 @@ function addLayer(cid, dir) {
   render();
   document.querySelector(`[data-node="${g.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-/* show or hide the content of a group (its id) or a page (p and its number); kept in the file */
+/* show or hide the content of a group (its id), a page (p and its number) or an automatic page (auto: and the id
+   of its first block); kept in the file. The content springs open and closed */
+function setFoldBtn(btn, shut) {
+  if (!btn) return;
+  btn.setAttribute('aria-expanded', !shut);
+  btn.setAttribute('aria-label', shut ? 'Expand' : 'Collapse');
+  btn.title = shut ? 'Show the content' : 'Hide the content';
+  btn.innerHTML = unfoldIcon(shut ? 'more' : 'less');
+}
+/* the blocks in the list that belong to a page (up to its first automatic page) or an automatic page */
+function foldEls(id) {
+  let start;
+  if (id.startsWith('auto:')) start = document.querySelector(`#tree [data-auto="${id.slice(5)}"]`);
+  else {
+    const list = document.querySelector(`#tree [data-page="${id.slice(1)}"]`);
+    start = list && list.firstElementChild;
+    if (start && !start.classList.contains('pauto')) {
+      const out = [];
+      for (let e = start; e && !e.classList.contains('pauto'); e = e.nextElementSibling) out.push(e);
+      return out;
+    }
+    return [];
+  }
+  const out = [];
+  for (let e = start && start.nextElementSibling; e && !e.classList.contains('pauto'); e = e.nextElementSibling)
+    out.push(e);
+  return out;
+}
 function toggleFold(id) {
-  /* an automatic page (the id of its first block): kept with the page it continues */
+  const btn = document.querySelector(`#tree [data-fold="${CSS.escape(id)}"]`);
+  let shut;
   if (id.startsWith('auto:')) {
     const b = id.slice(5),
       at = LAST.pages.find((p) => p.auto && p.start.id === b);
     if (!at) return;
     const pg = D.pages[at.set],
       f = new Set(pg.foldAuto || []);
-    if (f.has(b)) f.delete(b);
-    else f.add(b);
+    shut = !f.has(b);
+    if (shut) f.add(b);
+    else f.delete(b);
     pg.foldAuto = [...f];
     if (!pg.foldAuto.length) delete pg.foldAuto;
-    renderTree();
-    document.querySelectorAll('#tree textarea').forEach(grow);
+  } else if (/^p\d+$/.test(id)) {
+    const pg = D.pages[+id.slice(1)];
+    if (!pg) return;
+    shut = pg.collapsed = !pg.collapsed;
+  } else {
+    /* a group: only its classes change, no new list */
+    const o = find(id)?.node,
+      node = document.querySelector(`#tree [data-node="${id}"]`);
+    if (!o || !node) return;
+    shut = o.collapsed = !o.collapsed;
+    setFoldBtn(btn, shut);
+    const parts = [...node.querySelectorAll(':scope>.kids,:scope>.cacts')];
+    if (!shut) {
+      node.classList.remove('shut');
+      node.querySelectorAll(':scope>.kids textarea').forEach(grow);
+      parts.forEach((el) => heightSpring(el, true));
+    } else
+      parts.forEach((el, i) => heightSpring(el, false, i ? null : () => o.collapsed && node.classList.add('shut')));
     noteChange();
     return;
   }
-  const m = /^p(\d+)$/.exec(id),
-    o = m ? D.pages[+m[1]] : find(id)?.node;
-  if (!o) return;
-  o.collapsed = !o.collapsed;
-  renderTree();
-  document.querySelectorAll('#tree textarea').forEach(grow);
   noteChange();
+  const redo = () => {
+    renderTree();
+    document.querySelectorAll('#tree textarea').forEach(grow);
+  };
+  if (!shut) {
+    /* still closing: turn round from where the blocks are, without a new list */
+    const mid = foldEls(id).filter((e) => e._folding);
+    if (mid.length) {
+      setFoldBtn(btn, false);
+      mid.forEach((el) => heightSpring(el, true));
+      return;
+    }
+    redo();
+    foldEls(id).forEach((el) => heightSpring(el, true));
+    return;
+  }
+  /* closing: the blocks spring shut, then the list is made again with them folded */
+  setFoldBtn(btn, true);
+  const els = foldEls(id).filter((e) => e.getClientRects().length);
+  if (!els.length) return redo();
+  let left = els.length;
+  const still = () =>
+    id.startsWith('auto:')
+      ? (D.pages.find((p) => (p.foldAuto || []).includes(id.slice(5))) || null) !== null
+      : !!D.pages[+id.slice(1)]?.collapsed;
+  els.forEach((el) =>
+    heightSpring(el, false, () => {
+      if (--left === 0 && still()) redo();
+    }),
+  );
 }
 /* the blocks of page k (everything between its page breaks) */
 function blocksOfPage(k) {

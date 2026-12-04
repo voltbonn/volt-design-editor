@@ -304,7 +304,7 @@
   display: block;
 }
 
-/* Start presentation, next to Grid & Helplines; while it runs: stop, in red, with a live dot */
+/* Start presentation, left of the zoom; while it runs: stop, in red */
 .zbar > .ztog.presbtn {
   position: relative;
   width: var(--pill-in);
@@ -318,27 +318,6 @@
 }
 .zbar > .ztog.presbtn[aria-pressed='true']:hover {
   background: rgb(var(--c-red-rgb) / 12%);
-}
-.presbtn .pdot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--danger);
-  box-shadow: 0 0 0 2px var(--c-white);
-  animation: pdot 1.6s ease-in-out infinite;
-}
-@keyframes pdot {
-  50% {
-    opacity: 0.35;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .presbtn .pdot {
-    animation: none;
-  }
 }
 
 /* the presentation window: the page as big as it fits, on black */

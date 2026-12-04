@@ -131,9 +131,6 @@ body.noscroll {
   font: 700 18px Ubuntu;
   color: var(--p);
 }
-.galx {
-  display: none;
-}
 .galwrap {
   position: relative;
 }
@@ -222,29 +219,14 @@ body.noscroll {
   background: linear-gradient(to right, rgb(var(--c-viewport-rgb) / 0%), var(--c-viewport));
 }
 /* All templates: in the line of the heading, the arrow after the words */
-.galall .unf,
-.galx .unf {
+.galall .unf {
   flex: none;
   margin: 0 -4px 0 -2px;
 }
 .gal.all .galfade {
   display: none;
 }
-/* all templates: the gallery takes the whole window and scrolls inside */
-.gal.all {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-top: 18px;
-}
-.gal.all .galx {
-  display: inline-flex;
-}
-.gal.all .galall {
-  display: none;
-}
+/* all templates: the row wraps in place, the header stays */
 .gal.all .galrow {
   flex-wrap: wrap;
   overflow: visible;
@@ -432,5 +414,29 @@ body.noscroll {
 @media (min-width: 861px) {
   html[data-view='editor'] .toast {
     left: calc((100vw - var(--panel-width) - 12px) / 2);
+  }
+}
+
+/* opening a design: the row grows into the editor */
+::view-transition-group(morph) {
+  animation-duration: 0.5s;
+  animation-timing-function: linear(0, 0.18 6%, 0.56 14%, 0.86 24%, 1.02 34%, 1.05 42%, 1.02 54%, 1 70%, 1);
+}
+::view-transition-old(morph),
+::view-transition-new(morph) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
