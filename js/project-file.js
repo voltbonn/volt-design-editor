@@ -180,6 +180,7 @@ function docToFile(d, { zip = false } = {}) {
         break;
       case 'logo':
         Object.assign(b, { type: 'logo', script: n.script, color: n.color });
+        if (+n.width && +n.width < 920) b.width = widthToFile(n.width);
         break;
       case 'pagebreak':
         b.type = 'page-break';
@@ -424,6 +425,7 @@ async function fileToDoc(data, ctx = {}) {
           ...base,
           id: nodeId(b.id),
           script: SCRIPTS.includes(b.script) ? b.script : 'Latn',
+          width: widthFromFile(b.width, 920),
           color: b.color || 'auto',
         });
       case 'page-break':

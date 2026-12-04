@@ -11,7 +11,7 @@ const N = {
   image: (o = {}) => ({ id: id(), type: 'image', style: 'event', width: 200, src: null, ...o }),
   divider: (o = {}) => ({ id: id(), type: 'divider', width: 920, color: 'auto', ...o }),
   claim: (o = {}) => ({ id: id(), type: 'claim', lang: 'de', color: 'auto', ...o }),
-  logo: (o = {}) => ({ id: id(), type: 'logo', script: 'Latn', color: 'auto', ...o }),
+  logo: (o = {}) => ({ id: id(), type: 'logo', script: 'Latn', width: 920, color: 'auto', ...o }),
   pagebreak: () => ({ id: id(), type: 'pagebreak' }),
   section: (children = [], o = {}) => ({ id: id(), type: 'section', dir: 'column', gap: 80, children, ...o }),
 };

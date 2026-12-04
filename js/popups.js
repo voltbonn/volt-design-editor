@@ -29,9 +29,14 @@ function openPop(anchor) {
   POP = { key, el, sel: selOf(anchor) };
   anchor.setAttribute('aria-expanded', 'true');
   fillPop();
-  (el.querySelector('.on:not(:disabled)') || el.querySelector('button:not(:disabled),label'))?.focus({
-    preventScroll: true,
-  });
+  const search = el.querySelector('.psearch');
+  /* a menu with a search field: type right away (it opens at the top, where your languages are) */
+  if (search && !matchMedia('(pointer: coarse)').matches) {
+    search.focus({ preventScroll: true });
+  } else
+    (el.querySelector('.on:not(:disabled)') || el.querySelector('button:not(:disabled),label'))?.focus({
+      preventScroll: true,
+    });
 }
 function fillPop() {
   const st = POP.el.scrollTop,
@@ -368,8 +373,24 @@ function buildPop(key) {
       return IMG_W.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.width === v })).join('');
     case 'dw':
       return DIV_W.map(([v, l, s]) => opt(v, '', l, { meta: s, on: +n.width === v })).join('');
-    case 'lang':
-      return LANGS.map((l) => opt(l, '', esc(LANG_NAME[l]), { on: n.lang === l })).join('');
+    case 'lang': {
+      /* a search field; the languages of the browser first, and again in the whole list */
+      const mine = browserLangs(),
+        o = (l) => opt(l, '', esc(LANG_NAME[l] || l), { on: n.lang === l, cls: 'lopt' });
+      return (
+        `<input class="psearch" type="search" placeholder="Search languages" aria-label="Search languages" autocomplete="off" spellcheck="false">` +
+        (mine.length ? `<div class="pgrp">${menuHead('Your languages') + mine.map(o).join('')}</div>` : '') +
+        `<div class="pgrp">${menuHead(mine.length ? 'All languages' : 'Languages') + LANGS.map(o).join('')}</div>` +
+        `<p class="pnote pnone" hidden>No language found.</p>`
+      );
+    }
+    case 'lw':
+      return LOGO_W.map(([v, l]) =>
+        opt(v, logoSvg(n.script, 'currentColor', v === 80 ? 8 : v === 200 ? 12 : 16), l, {
+          meta: v === 200 ? `${FMT[fmtOf(D)].col}px` : v === 920 ? 'All columns' : `${v}px`,
+          on: (+n.width || 920) === v,
+        }),
+      ).join('');
     case 'script':
       return SCRIPTS.map((s) => opt(s, logoSvg(s, 'currentColor', 16), SCRIPT_NAME[s], { on: n.script === s })).join(
         '',
@@ -565,6 +586,9 @@ function pick(v) {
     case 'lang':
       n.lang = v;
       break;
+    case 'lw':
+      n.width = +v;
+      break;
     case 'script':
       n.script = v;
       break;
@@ -629,6 +653,44 @@ function addBar(cid) {
   c.collapsed = false;
   render();
   document.querySelector(`[data-node="${b.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* the claim languages the browser says you speak, in its order */
+function browserLangs() {
+  const out = [];
+  for (const b of navigator.languages || [navigator.language || '']) {
+    const c = String(b).toLowerCase(),
+      hit =
+        LANGS.find((l) => l.toLowerCase() === c) ||
+        LANGS.find((l) => l.toLowerCase().split('-')[0] === c.split('-')[0]);
+    if (hit && !out.includes(hit)) out.push(hit);
+  }
+  return out;
+}
+/* typing in the search field of a menu: only the options that match */
+function filterPop(q) {
+  q = q.trim().toLowerCase();
+  let any = false;
+  POP.el.querySelectorAll('.pgrp').forEach((g) => {
+    let n = 0;
+    g.querySelectorAll('.opt').forEach((o) => {
+      const ok = !q || o.textContent.toLowerCase().includes(q) || o.dataset.v.toLowerCase().startsWith(q);
+      o.hidden = !ok;
+      if (ok) n++;
+    });
+    g.hidden = !n;
+    if (n) any = true;
+  });
+  /* while searching, each language once */
+  if (q) {
+    const seen = new Set();
+    POP.el.querySelectorAll('.pgrp .opt:not([hidden])').forEach((o) => {
+      if (seen.has(o.dataset.v)) o.hidden = true;
+      seen.add(o.dataset.v);
+    });
+    POP.el.querySelectorAll('.pgrp').forEach((g) => (g.hidden = !g.querySelector('.opt:not([hidden])')));
+  }
+  const none = POP.el.querySelector('.pnone');
+  if (none) none.hidden = any;
 }
 /* a free or grid group over the whole bar chart */
 function addLayer(cid, dir) {

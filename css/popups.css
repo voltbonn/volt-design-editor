@@ -560,3 +560,30 @@
 .lopts .chips {
   padding: 0 0 6px;
 }
+/* a search field at the top of a long menu (claim languages); it stays in view while the list scrolls */
+.pop .psearch {
+  position: sticky;
+  top: calc(-1 * var(--pad-pop));
+  box-shadow: 0 calc(-1 * var(--pad-pop)) 0 var(--c-white);
+  z-index: 1;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 4px;
+  padding: 9px 12px;
+  border: 2px solid var(--p);
+  border-radius: var(--r-in, 10px);
+  background: var(--c-white);
+  color: var(--p);
+  font: 15px var(--ui-font);
+  outline: 0;
+}
+.pop .psearch::placeholder {
+  color: rgb(var(--c-purple-rgb) / 55%);
+}
+.pop .psearch:focus-visible {
+  box-shadow: 0 0 0 3px rgb(var(--c-purple-rgb) / 20%);
+}
+.pop .pnone {
+  margin: 8px;
+}

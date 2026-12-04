@@ -205,6 +205,10 @@
   border-radius: var(--r-in);
   padding: 3px 8px 3px 12px;
 }
+.fields .fbreak {
+  flex-basis: 100%;
+  height: 0;
+}
 .fields .dd > .ms:last-child {
   font-size: 22px;
 }

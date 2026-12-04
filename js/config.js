@@ -175,6 +175,12 @@ const LOGO_SIZES = [
   [80, 'Tiny'],
   [200, 'One column'] /* one column of the format: 280px on DIN A */,
 ];
+/* widths of the Volt logo block: the three drawings of the logo (one column is 280px on DIN A) */
+const LOGO_W = [
+  [80, 'Tiny'],
+  [200, 'One column'],
+  [920, 'Full width'],
+];
 /* scripts of the Volt logo (ISO 15924 codes) */
 const SCRIPTS = ['Latn', 'Grek', 'Cyrl'];
 const SCRIPT_NAME = { Latn: 'Latin', Grek: 'Greek', Cyrl: 'Cyrillic' };

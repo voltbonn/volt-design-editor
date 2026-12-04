@@ -82,8 +82,10 @@ function measure0(ctx, n, W, d, al, pad, oy) {
       return { w, h, draw: (x, y) => fillPaths(ctx, c.paths, x, y, w / c.w, colorOf(n, d)) };
     }
     case 'logo': {
-      const c = logoArt(n.script, 920),
-        w = W,
+      /* Tiny (80px), one column of the format, or as wide as there is room */
+      const lw = +n.width || 920,
+        c = logoArt(n.script, lw),
+        w = lw >= 920 ? W : Math.min(lw >= 200 ? FMT[d.fmt]?.col || 200 : lw, W),
         h = (w * c.h) / c.w;
       return { w, h, draw: (x, y) => fillPaths(ctx, c.paths, x, y, w / c.w, colorOf(n, d)) };
     }
@@ -225,7 +227,7 @@ const fillsGrid = (k) => k.type === 'image' || standing(k);
 const gridNode = (k) => (k.type === 'icon' ? { ...k, size: 920 } : k.type === 'divider' ? { ...k, width: 920 } : k);
 /* the columns a block takes when it comes into a grid group: from its width (images, icons), else all */
 function gridCols(F, k, C) {
-  const px = k.type === 'icon' ? +k.size : k.type === 'image' ? +k.width : 920;
+  const px = k.type === 'icon' ? +k.size : k.type === 'image' || k.type === 'logo' ? +k.width || 920 : 920;
   if (px >= 920) return C;
   return Math.max(1, Math.min(C, Math.round((px + COL_GAP) / (F.col + COL_GAP))));
 }

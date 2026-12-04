@@ -103,8 +103,16 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     e.preventDefault();
     closePop(true);
-  } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && document.activeElement?.tagName !== 'INPUT') {
-    const items = [...POP.el.querySelectorAll('[data-v]:not(:disabled),label')];
+  } else if (e.key === 'Enter' && document.activeElement?.matches('.psearch')) {
+    e.preventDefault();
+    POP.el.querySelector('.opt:not([hidden])')?.click();
+  } else if (
+    (e.key === 'ArrowDown' || e.key === 'ArrowUp') &&
+    (document.activeElement?.tagName !== 'INPUT' || document.activeElement.matches('.psearch'))
+  ) {
+    const items = [...POP.el.querySelectorAll('.psearch,[data-v]:not(:disabled),label')].filter(
+      (x) => !x.hidden && !x.closest('[hidden]'),
+    );
     const i = items.indexOf(document.activeElement);
     if (items.length) {
       e.preventDefault();
@@ -160,7 +168,8 @@ document.addEventListener('input', (e) => {
       draw();
       noteChange(800);
     }
-  } else if (e.target.id === 'titleIn') sizeTitle(e.target);
+  } else if (e.target.matches('.pop .psearch')) filterPop(e.target.value);
+  else if (e.target.id === 'titleIn') sizeTitle(e.target);
   else if (d.bleed != null) setBleed(e.target);
 });
 /* the design's name: click to edit, saved when you leave the field. Enter keeps it, Escape undoes */

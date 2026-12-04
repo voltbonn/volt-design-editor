@@ -159,9 +159,10 @@ function fields(n, inGrid = false) {
     case 'icon':
       return (
         trig(`icon:${n.id}`, `<span class="ico">${iconThumb(n.icon)}</span>`, esc(iconOf(n.icon).label)) +
-        (inGrid ? '' : trig(`iw:${n.id}`, '', `Width ${n.size}px`)) +
         colorTrig(n) +
-        trig(`rot:${n.id}`, `<span class="ico">${rotIcon(+n.rot || 0)}</span>`, rotName(+n.rot || 0))
+        '<span class="fbreak"></span>' +
+        trig(`rot:${n.id}`, `<span class="ico">${rotIcon(+n.rot || 0)}</span>`, rotName(+n.rot || 0)) +
+        (inGrid ? '' : trig(`iw:${n.id}`, '', `Width ${n.size}px`))
       );
     case 'image':
       return (
@@ -187,7 +188,16 @@ function fields(n, inGrid = false) {
           `script:${n.id}`,
           `<span class="ico">${logoSvg(n.script, 'currentColor', 12)}</span>`,
           SCRIPT_NAME[n.script] || n.script,
-        ) + colorTrig(n)
+        ) +
+        colorTrig(n) +
+        (inGrid
+          ? ''
+          : '<span class="fbreak"></span>' +
+            trig(
+              `lw:${n.id}`,
+              '',
+              `<small class="pre">Width:</small> ${LOGO_W.find(([v]) => v === (+n.width || 920))?.[1] || `${n.width}px`}`,
+            ))
       );
   }
   return '';
