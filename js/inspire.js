@@ -8,66 +8,106 @@
    ===================================================================== */
 const INSP_TEXT =
   'Some examples to inspire you to create great layouts, fitting use of color and to communicate your information well. You can submit your own crafts to this collection by sending them to <a href="mailto:design@voltdeutschland.org">design@voltdeutschland.org</a>.';
-/* [columns, rows, shape]: full means as wide as the grid */
+/* the designs, in their own (manual) order. a: width / height. Until there are real ones: shapes */
 const INSP_ITEMS = (() => {
   const shapes = ['square', 'circle', 'rect', 'circle', 'square', 'rect'],
     colors = ['purple', 'yellow', 'green', 'blue', 'red', 'purple-dark', 'purple-light', 'white'],
-    spans = [
-      [2, 2],
-      [1, 1],
-      [1, 1],
-      [1, 2],
-      [3, 3],
-      [1, 1],
-      [2, 1],
-      [1, 1],
-      ['full', 2],
-      [2, 2],
-      [1, 1],
-      [1, 1],
-      [1, 1],
-      [3, 2],
-      [1, 2],
-      [1, 1],
-      [2, 2],
-      [1, 1],
-      [2, 1],
-      [1, 1],
-      [1, 1],
-    ];
-  return Array.from({ length: 36 }, (_, i) => {
-    const [w, h] = spans[i % spans.length];
-    return { w, h, shape: shapes[(i * 5) % shapes.length], color: colors[(i * 3) % colors.length] };
-  });
+    aspects = [1, 0.8, 1, 1, 1.78, 1, 0.56, 1, 1, 3, 1, 0.8, 2, 1, 1, 1, 1.5, 0.5, 1, 1, 1, 1.78, 1, 1, 0.75, 1];
+  return Array.from({ length: 40 }, (_, i) => ({
+    a: aspects[i % aspects.length],
+    shape: shapes[(i * 5) % shapes.length],
+    color: colors[(i * 3) % colors.length],
+  }));
 })();
+/* blocks of 3 × 3 cells, each a set of places [x, y, w, h]. The blocks flow in a simple grid (one block wide on
+   phones, two or three where there is room); every block takes the next designs, as many as it has places */
+const sq = (x, y) => [x, y, 1, 1];
+const INSP_BLOCKS = [
+  [sq(0, 0), sq(1, 0), sq(2, 0), [0, 1, 2, 2], sq(2, 1), sq(2, 2)],
+  [sq(0, 0), sq(1, 0), sq(2, 0), sq(0, 1), sq(0, 2), [1, 1, 2, 2]],
+  [[0, 0, 2, 2], sq(2, 0), sq(2, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
+  [sq(0, 0), [1, 0, 2, 2], sq(0, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
+  [sq(0, 0), sq(1, 0), sq(2, 0), sq(0, 1), [1, 1, 2, 1], [0, 2, 3, 1]],
+  [[0, 0, 3, 1], sq(0, 1), sq(1, 1), sq(2, 1), [0, 2, 2, 1], sq(2, 2)],
+  [[0, 0, 1, 2], sq(1, 0), sq(2, 0), sq(1, 1), sq(2, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
+  [sq(0, 0), sq(1, 0), [2, 0, 1, 2], sq(0, 1), sq(1, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
+  [[0, 0, 1, 2], [1, 0, 2, 2], sq(0, 2), sq(1, 2), sq(2, 2)],
+  [
+    [0, 0, 2, 2],
+    [2, 0, 1, 2],
+    [0, 2, 3, 1],
+  ],
+  [[0, 0, 2, 1], [2, 0, 1, 2], sq(0, 1), sq(1, 1), sq(0, 2), [1, 2, 2, 1]],
+  [sq(0, 0), sq(1, 0), sq(2, 0), sq(0, 1), sq(1, 1), sq(2, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
+  [
+    [0, 0, 1, 3],
+    [1, 0, 1, 3],
+    [2, 0, 1, 3],
+  ],
+  [
+    [0, 0, 3, 2],
+    [0, 2, 3, 1],
+  ],
+  [
+    [0, 0, 3, 1],
+    [0, 1, 3, 1],
+    [0, 2, 3, 1],
+  ],
+  [[0, 0, 3, 3]],
+];
+/* the block that fits the next designs best (their proportions against those of its places); a block used just
+   before costs a little more, so the grid stays varied */
+function inspLayout(items) {
+  const out = [];
+  let i = 0,
+    last = [];
+  while (i < items.length) {
+    const left = items.length - i;
+    let best = null,
+      bc = 1e9;
+    INSP_BLOCKS.forEach((b, bi) => {
+      if (b.length > left) return;
+      let c = 0;
+      b.forEach(([, , w, h], k) => (c += Math.abs(Math.log(items[i + k].a / (w / h)))));
+      /* more places are a little better; blocks of very few places only for designs that need them (or the end) */
+      c = c / b.length + (last.includes(bi) ? 0.25 : 0) - b.length * 0.004 + (b.length <= 3 && left > 3 ? 0.35 : 0);
+      if (c < bc) [bc, best] = [c, bi];
+    });
+    out.push({ b: best, from: i });
+    last = [best, ...last].slice(0, 3);
+    i += INSP_BLOCKS[best].length;
+  }
+  return out;
+}
 const inspArt = (it) =>
   `<span class="ins-art" style="--ic:var(--c-${it.color})"><i class="ins-shape ${it.shape}"></i></span>`;
 function inspireHtml() {
-  const tiles = INSP_ITEMS.map(
-    (it, i) =>
-      `<button class="ins-tile" data-insp="${i}" style="--w:${it.w === 'full' ? -1 : it.w};--h:${it.h}" aria-label="Design ${i + 1}">${inspArt(it)}</button>`,
-  ).join('');
+  const blocks = inspLayout(INSP_ITEMS)
+    .map(
+      ({ b, from }) =>
+        `<div class="ins-block">${INSP_BLOCKS[b]
+          .map(([x, y, w, h], k) => {
+            const i = from + k;
+            return `<button class="ins-tile" data-insp="${i}" style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="Design ${i + 1}">${inspArt(INSP_ITEMS[i])}</button>`;
+          })
+          .join('')}</div>`,
+    )
+    .join('');
   return `<section class="insp" id="insp" aria-labelledby="inspH">
    <div class="inspin">
     <button class="btn soft inspback" id="inspBack">${ms('arrow_back')}All About Design in Volt</button>
     <div class="insphd"><h2 id="inspH">Design Inspirations</h2><button class="btn inspgo" id="inspGo">Get Inspired</button></div>
     <p class="inspdesc">${INSP_TEXT}</p>
-    <div class="ins-grid" id="igrid">${tiles}</div>
+    <div class="ins-grid" id="igrid">${blocks}</div>
    </div>
   </section>`;
 }
-/* 3 columns on phones, 6 or 9 where there is room (never more than 9; the grid stays in the middle) */
+/* one block (3 columns) on phones, two or three where there is room (never more; the grid stays in the middle) */
 function inspCols() {
   const g = document.getElementById('igrid');
   if (!g) return;
-  const w = g.parentElement.clientWidth,
-    cols = w < 560 ? 3 : w < 900 ? 6 : 9;
-  g.style.setProperty('--cols', cols);
-  /* a tile wider than the grid shrinks to it */
-  g.querySelectorAll('.ins-tile').forEach((t) => {
-    const it = INSP_ITEMS[t.dataset.insp];
-    t.style.setProperty('--w', it.w === 'full' ? cols : Math.min(cols, it.w));
-  });
+  const w = g.parentElement.clientWidth;
+  g.style.setProperty('--blocks', w < 560 ? 1 : w < 900 ? 2 : 3);
 }
 addEventListener('resize', inspCols);
 
@@ -110,13 +150,9 @@ function inspPage(open) {
 /* ---------- the lightbox ---------- */
 let LB = null;
 function lbBox(it) {
-  /* as big as fits, in the tile's proportions */
-  const cols = +getComputedStyle(document.getElementById('igrid')).getPropertyValue('--cols') || 9,
-    w = it.w === 'full' ? cols : it.w,
-    a = w / it.h,
-    mw = innerWidth * 0.86,
-    mh = innerHeight * 0.8;
-  const bw = Math.min(mw, mh * a),
+  /* as big as fits, in the design's own proportions */
+  const a = it.a,
+    bw = Math.min(innerWidth * 0.86, innerHeight * 0.8 * a),
     bh = bw / a;
   return { left: (innerWidth - bw) / 2, top: (innerHeight - bh) / 2, width: bw, height: bh };
 }

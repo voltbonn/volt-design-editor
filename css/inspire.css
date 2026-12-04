@@ -39,27 +39,30 @@
 }
 /* the grid: square cells, tiles packed densely */
 .ins-grid {
-  --cols: 9;
+  --blocks: 3;
   --gap: 10px;
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-auto-rows: calc((min(100cqw, 1080px) - (var(--cols) - 1) * var(--gap)) / var(--cols));
-  grid-auto-flow: row dense;
+  grid-template-columns: repeat(var(--blocks), minmax(0, 1fr));
   gap: var(--gap);
   max-width: 1080px;
   margin: 0 auto;
 }
-/* on the start page: three rows */
+/* on the start page: one row of blocks (three rows of cells) */
 .insp:not(.full) .ins-grid {
-  max-height: calc(3 * (min(100cqw, 1080px) - (var(--cols) - 1) * var(--gap)) / var(--cols) + 2 * var(--gap));
+  max-height: calc((min(100cqw, 1080px) - (var(--blocks) - 1) * var(--gap)) / var(--blocks));
   overflow: hidden;
+}
+.ins-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  aspect-ratio: 1;
 }
 .inspin {
   container-type: inline-size;
 }
 .ins-tile {
-  grid-column: span var(--w);
-  grid-row: span var(--h);
   padding: 0;
   border: 0;
   border-radius: 14px;
