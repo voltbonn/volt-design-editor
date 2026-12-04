@@ -13,7 +13,7 @@ function renderHome() {
       const n = paginate(t.doc).pages.length;
       return `<button class="tile" data-new="${i}"><span class="tth"><canvas data-th="${i}" aria-hidden="true"></canvas>${n > 1 ? `<i class="pcount">${n} pages</i>` : ''}</span><span class="tname">${esc(t.name)}</span><small>${esc(t.description)}</small></button>`;
     }).join('');
-  h.innerHTML = `<header class="hhd"><h1 aria-label="${esc(APP.name)}"><img class="hlogo" src="assets/logos/volt-Latn-200.svg" alt="" />Design Editor</h1><nav class="hlinks"><a class="hlink" href="https://voltdeutschland.org/datenschutz" target="_blank" rel="noopener">Datenschutz</a><a class="hlink" href="https://voltdeutschland.org/impressum" target="_blank" rel="noopener">Impressum</a><a class="btn soft" href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a></nav></header>
+  h.innerHTML = `<header class="hhd"><h1 aria-label="${esc(APP.name)}"><img class="hlogo" src="assets/logos/volt-Latn-200.svg" alt="" />Design Editor</h1><div class="about"><button class="btn soft" id="aboutBtn" aria-expanded="false" aria-controls="aboutPop"><svg class="infoic" viewBox="0 -960 960 960" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M480-280q17 0 28.5-11.5T520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280Zm0-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>About</button><div class="aboutpop" id="aboutPop" hidden><a href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a><a href="https://voltdeutschland.org/datenschutz" target="_blank" rel="noopener">${ms('open_in_new')}Datenschutz</a><a href="https://voltdeutschland.org/impressum" target="_blank" rel="noopener">${ms('open_in_new')}Impressum</a></div></div></header>
   <section class="gal" id="gal" aria-labelledby="galH">
    <div class="galin">
     <div class="galhd"><h2 id="galH">Start a new design</h2><button class="btn galall" id="galAll" aria-expanded="false" aria-controls="galRow">All templates${unfoldIcon('more')}</button></div>
@@ -113,6 +113,21 @@ function toggleGallery(open) {
   );
 }
 
+/* About: Contact, Datenschutz and Impressum in a small menu */
+function aboutMenu(open) {
+  const b = document.getElementById('aboutBtn'),
+    m = document.getElementById('aboutPop');
+  if (!b) return;
+  if (open == null) open = m.hidden;
+  m.hidden = !open;
+  b.setAttribute('aria-expanded', open);
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.about') || e.target.closest('.aboutpop a')) aboutMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !document.getElementById('aboutPop')?.hidden) aboutMenu(false);
+});
 /* what a design on the start page grows into: the whole editor */
 const editorTarget = () => document.getElementById('editor');
 const homeEl = document.getElementById('home');
@@ -121,7 +136,8 @@ homeEl.addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset;
   try {
-    if (b.id === 'galAll') toggleGallery();
+    if (b.id === 'aboutBtn') aboutMenu();
+    else if (b.id === 'galAll') toggleGallery();
     else if (d.new === 'blank') {
       viewMorph(b.querySelector('.tth') || b, () => createDesign(doc({ layout: 'tl' }, [])), editorTarget);
     } else if (d.new != null) {

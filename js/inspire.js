@@ -96,7 +96,7 @@ function inspireHtml() {
   return `<section class="insp" id="insp" aria-labelledby="inspH">
    <div class="inspin">
     <button class="btn soft inspback" id="inspBack">${ms('arrow_back')}All About Design in Volt</button>
-    <div class="insphd"><h2 id="inspH">Design Inspirations</h2><button class="btn inspgo" id="inspGo">Get Inspired</button></div>
+    <div class="insphd"><h2 id="inspH">Design Inspirations</h2><button class="btn inspgo" id="inspGo">Get Inspired${unfoldIcon('more')}</button></div>
     <p class="inspdesc">${INSP_TEXT}</p>
     <div class="ins-grid" id="igrid">${blocks}</div>
    </div>
