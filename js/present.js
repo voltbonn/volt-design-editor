@@ -204,7 +204,24 @@ function startPresenter(eid, key) {
   setView('present');
   document.title = 'Presentation';
   const el = document.getElementById('present');
+  /* a click goes on; on a touch screen a swipe to the side goes one slide on or back */
+  let sw = null,
+    swiped = false;
+  el.style.touchAction = 'pan-y pinch-zoom';
+  el.addEventListener('pointerdown', (e) => (sw = { x: e.clientX, y: e.clientY }));
+  el.addEventListener('pointerup', (e) => {
+    if (!sw) return;
+    const dx = e.clientX - sw.x,
+      dy = e.clientY - sw.y;
+    sw = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      swiped = true;
+      presStep(dx < 0 ? 1 : -1);
+    }
+  });
+  el.addEventListener('pointercancel', () => (sw = null));
   el.addEventListener('click', (e) => {
+    if (swiped) return void (swiped = false);
     if (e.button === 0) presStep(1);
   });
   addEventListener('resize', presDraw);
