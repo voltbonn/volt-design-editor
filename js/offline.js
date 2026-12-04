@@ -100,5 +100,9 @@ async function applyUpdate() {
       setTimeout(ok, 8000);
     });
   }
+  /* the loading screen says that the new version is starting */
+  try {
+    sessionStorage.setItem('voltUpdating', '1');
+  } catch (_) {}
   location.reload();
 }

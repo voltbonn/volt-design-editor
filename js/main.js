@@ -71,17 +71,55 @@ window.__volt = {
 const ALL_SCRIPTS = 'Aaß łşőčΩωЖжابגש';
 const FONTS = ['900 40px Inter', '400 40px Ubuntu', '700 40px Ubuntu', 'italic 400 40px Ubuntu'];
 
+/* the loading screen: what is loading right now, whether a new version starts, and a word when it takes long */
+const bootText = document.getElementById('bootText'),
+  bootNote = document.getElementById('bootNote');
+let BOOT_UPDATE = false;
+try {
+  BOOT_UPDATE = sessionStorage.getItem('voltUpdating') === '1';
+  sessionStorage.removeItem('voltUpdating');
+} catch (_) {}
+const bootSay = (t) => {
+  bootText.textContent = (BOOT_UPDATE ? 'Starting the new version. ' : '') + t;
+};
+bootNote.textContent = BOOT_UPDATE
+  ? 'The update was downloaded before, so this only takes a moment.'
+  : navigator.serviceWorker?.controller
+    ? 'Loaded from this device, so it works offline too.'
+    : '';
+const bootSlow = setTimeout(() => {
+  bootNote.textContent =
+    'This takes longer than usual, probably a slow connection. The editor keeps everything it loads, so next time it starts right away.';
+}, 6000);
 (async () => {
   try {
-    await Promise.all([
-      loadAssets(),
-      ...FONTS.map((f) => document.fonts.load(f, ALL_SCRIPTS)),
-      document.fonts.load("24px 'Material Symbols Rounded'"),
-    ]);
+    const steps = [
+      ['fonts', Promise.all(FONTS.map((f) => document.fonts.load(f, ALL_SCRIPTS)))],
+      ['icons', document.fonts.load("24px 'Material Symbols Rounded'")],
+      ['Volt drawings', loadAssets()],
+    ];
+    const left = new Set(steps.map((s) => s[0])),
+      say = () => left.size && bootSay(`Loading ${[...left].join(', ').replace(/, ([^,]*)$/, ' and $1')} …`);
+    say();
+    await Promise.all(
+      steps.map(([name, p]) =>
+        p.then((v) => {
+          left.delete(name);
+          say();
+          return v;
+        }),
+      ),
+    );
+    bootSay('Loading the templates …');
     await loadTemplates();
+    bootSay('Opening …');
+    clearTimeout(bootSlow);
   } catch (err) {
     console.error(err);
-    document.getElementById('bootText').textContent = `The editor could not load its files: ${err.message || err}`;
+    clearTimeout(bootSlow);
+    document.querySelector('.bspin')?.remove();
+    bootNote.textContent = 'Check your connection and reload the page.';
+    bootText.textContent = `The editor could not load its files: ${err.message || err}`;
     return;
   }
   VIEW.ready = true;
