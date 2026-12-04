@@ -411,7 +411,8 @@ function buildPop(key) {
       return (
         menuHead(`Blocks`) +
         Object.entries(BLOCKS)
-          .map(([k, [ic, l, s]]) => opt('b:' + k, ms(ic), l, { sub: s }))
+          /* the icon font holds only the symbols the editor uses: the bar chart draws its own picture */
+          .map(([k, [ic, l, s]]) => opt('b:' + k, k === 'chart' ? chartIcon(true) : ms(ic), l, { sub: s }))
           .join('') +
         (SNIPPETS.length
           ? menuHead(`Mini templates`) +
