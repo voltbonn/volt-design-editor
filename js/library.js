@@ -73,7 +73,7 @@ const CUR = {
   timer: 0,
   sigTimer: 0,
 };
-let VIEW_NAME = 'boot'; /* boot, home or editor */
+let VIEW_NAME = 'boot'; /* boot, home, editor or present (the presentation window) */
 
 /* everything that ends up in the save file */
 const docSig = (d = D) =>
@@ -287,6 +287,7 @@ function setView(v) {
   document.getElementById('boot').hidden = v !== 'boot';
   document.getElementById('home').hidden = v !== 'home';
   document.getElementById('editor').hidden = v !== 'editor';
+  document.getElementById('present').hidden = v !== 'present';
   if (v === 'home') document.title = APP.name;
   /* the browser bar (phones) and the title bar (installed app) take the colour behind them */
   document
@@ -294,6 +295,9 @@ function setView(v) {
     ?.setAttribute('content', v === 'editor' ? clr('viewport') : clr('white'));
 }
 function route() {
+  const pr = /^#\/present\/(\w+)(?:\/([^/]*))?/.exec(location.hash);
+  if (pr) return startPresenter(pr[1], decodeURIComponent(pr[2] || 'first'));
+  if (VIEW_NAME === 'present') return;
   const m = /^#\/design\/([\w-]+)/.exec(location.hash);
   if (m) openDesign(m[1]);
   else showHome();

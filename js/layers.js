@@ -92,6 +92,7 @@ function layoutThumb(f, p, c, bg, k = 1) {
    Top bar: Home, the name, zoom, Grid & Helplines, Save. Top of the panel: the format of the document, Export */
 function renderBar() {
   document.getElementById('guidesBtn').setAttribute('aria-pressed', UI.guides);
+  renderPresBtn();
   const f = fmtOf(D),
     b = document.getElementById('fmtBtn');
   if (b) b.innerHTML = `${fmtThumb(f, PAL.white)}<span class="lbl">${esc(FMT[f].name)}</span>${ms('expand_more')}`;

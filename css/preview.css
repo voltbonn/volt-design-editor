@@ -302,3 +302,63 @@
 .sel[data-edges*='b'] .hb {
   display: block;
 }
+
+/* Start presentation, next to Grid & Helplines; while it runs: stop, in red, with a live dot */
+.zbar > .ztog.presbtn {
+  position: relative;
+  width: var(--pill-in);
+  padding: 0;
+  justify-content: center;
+  flex: none;
+}
+.zbar > .ztog.presbtn[aria-pressed='true'] {
+  background: none;
+  color: var(--danger);
+}
+.zbar > .ztog.presbtn[aria-pressed='true']:hover {
+  background: rgb(var(--c-red-rgb) / 12%);
+}
+.presbtn .pdot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 2px var(--c-white);
+  animation: pdot 1.6s ease-in-out infinite;
+}
+@keyframes pdot {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presbtn .pdot {
+    animation: none;
+  }
+}
+
+/* the presentation window: the page as big as it fits, on black */
+.present {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.present[hidden] {
+  display: none;
+}
+.present canvas {
+  display: block;
+}
+.present p {
+  color: rgb(255 255 255 / 70%);
+  font: 16px var(--ui-font);
+  margin: 0;
+}

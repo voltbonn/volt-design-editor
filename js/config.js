@@ -53,17 +53,19 @@ const BGS = ['purple', 'white', 'blue', 'green', 'yellow', 'orange', 'red'];
 
 /* formats: h = canvas height, pad = top and bottom padding from the Figma grids */
 const FMT = {
-  post: { h: 1440, pad: 125, name: 'Insta post', ratio: '3:4', sub: '1080 × 1440' },
-  story: { h: 1920, pad: 255, name: 'Insta story', ratio: '9:16', sub: '1080 × 1920' },
+  post: { cat: 'social', h: 1440, pad: 125, name: 'Insta post', ratio: '3:4', sub: '1080 × 1440' },
+  story: { cat: 'social', h: 1920, pad: 255, name: 'Insta story', ratio: '9:16', sub: '1080 × 1920' },
   reel: {
+    cat: 'social',
     h: 1920,
     pad: 365,
     name: 'Reel / TikTok cover',
     ratio: '9:16',
     sub: 'Story size, content inside the 3:4 crop',
   },
-  linkedin: { h: 1350, pad: 80, name: 'LinkedIn post', ratio: '4:5', sub: '1080 × 1350' },
+  linkedin: { cat: 'social', h: 1350, pad: 80, name: 'LinkedIn post', ratio: '4:5', sub: '1080 × 1350' },
   facebook: {
+    cat: 'social',
     w: 1200,
     h: 630,
     pad: 105,
@@ -71,17 +73,19 @@ const FMT = {
     ratio: '1.91:1',
     sub: '1200 × 630, also link previews',
   },
-  slide43: { h: 810, pad: 85, name: 'Slide 4:3', ratio: '4:3', sub: '1080 × 810, presentations' },
+  slide43: { cat: 'slides', h: 810, pad: 85, name: 'Slide 4:3', ratio: '4:3', sub: '1080 × 810' },
   slide169: {
+    cat: 'slides',
     w: 1920,
     h: 1080,
     pad: 85,
     cols: 7,
     name: 'Slide 16:9',
     ratio: '16:9',
-    sub: '1920 × 1080, presentations',
+    sub: '1920 × 1080',
   },
   dina: {
+    cat: 'print',
     h: 1528,
     pad: 114,
     cols: 3,
@@ -92,6 +96,7 @@ const FMT = {
     print: true,
   },
   dinah: {
+    cat: 'print',
     w: 1528,
     h: 1080,
     pad: 110,
@@ -103,6 +108,7 @@ const FMT = {
     print: true,
   },
   dinl: {
+    cat: 'print',
     h: 2291,
     pad: 165,
     name: 'DIN lang',
@@ -111,6 +117,7 @@ const FMT = {
     print: true,
   },
   dinlh: {
+    cat: 'print',
     w: 2291,
     h: 1080,
     pad: 110,
@@ -121,6 +128,12 @@ const FMT = {
     print: true,
   },
 };
+/* the groups of formats in the format menu */
+const FMT_CATS = [
+  ['social', 'Social media'],
+  ['slides', 'Presentations'],
+  ['print', 'Print'],
+];
 /* every format: w = canvas width (default 1080), cols columns of col px (default 4 × 200) with 40px
    gaps, centred. cw = the content width, m = the margin left and right (both worked out here) */
 for (const f of Object.values(FMT)) {

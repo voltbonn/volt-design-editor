@@ -127,6 +127,8 @@ function draw() {
   }
   VIEW.rec = rec;
   placeSel();
+  /* a running presentation follows */
+  presSync();
   /* a page that may overflow only gets too full with one very tall block; a page that may not
      overflow cuts off what doesn't fit (on purpose, so no warning) */
   const bad = over.map((o, i) => [o, i]).filter(([o, i]) => o > 0.5 && D.pages[P.pages[i].set].overflow !== false);
@@ -232,6 +234,7 @@ function drawGuides(rec, P) {
 redraw = () => {
   if (!VIEW.ready) return;
   if (VIEW_NAME === 'editor') draw();
+  else if (VIEW_NAME === 'present') presDraw();
   else drawHomeThumbs();
 };
 

@@ -79,6 +79,9 @@ document.addEventListener('click', (e) => {
     if (v === 'free' && n.dir !== 'free') freeFromLayout(n);
     n.dir = v;
     render();
+  } else if (b.id === 'presentBtn') {
+    if (presRunning()) stopPresentation();
+    else startPresentation('first');
   } else if (b.id === 'guidesBtn') {
     UI.guides = !UI.guides;
     renderBar();

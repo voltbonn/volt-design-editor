@@ -60,6 +60,11 @@ window.__volt = {
   doExport,
   hitAt,
   jumpTo,
+  PRES,
+  PS,
+  startPresentation,
+  stopPresentation,
+  pageKeys,
 };
 
 /* a few letters of every script the editor supports, so all font files load before the first measurement */
@@ -82,5 +87,6 @@ const FONTS = ['900 40px Inter', '400 40px Ubuntu', '700 40px Ubuntu', 'italic 4
   VIEW.ready = true;
   route();
   document.documentElement.dataset.ready = '1';
-  offlineReady();
+  /* the presentation window leaves updates to the editor */
+  if (VIEW_NAME !== 'present') offlineReady();
 })();

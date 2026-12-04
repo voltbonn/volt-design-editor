@@ -213,12 +213,14 @@ function buildPop(key) {
       );
     case 'dfmt': {
       const cur = fmtOf(D);
-      return (
-        menuHead(`Format of all pages`) +
-        Object.entries(FMT)
-          .map(([k, f]) => opt(k, fmtThumb(k, PAL.purple), f.name, { sub: f.sub, meta: f.ratio, on: cur === k }))
-          .join('')
-      );
+      return FMT_CATS.map(
+        ([c, name]) =>
+          menuHead(name) +
+          Object.entries(FMT)
+            .filter(([, f]) => f.cat === c)
+            .map(([k, f]) => opt(k, fmtThumb(k, PAL.purple), f.name, { sub: f.sub, meta: f.ratio, on: cur === k }))
+            .join(''),
+      ).join('');
     }
     case 'page': {
       const k = pIdx(nid),
@@ -232,6 +234,9 @@ function buildPop(key) {
           meta: p.photo ? 'Photo' : cname(p.bg),
         }) +
         opt('go:pexp', ms('download'), 'Download this page') +
+        (presRunning()
+          ? opt('present', presIcon('start'), 'Show this page in the presentation')
+          : opt('present', presIcon('start'), 'Start presentation from here', { sub: 'In a new window' })) +
         opt('duplicate', ms('content_copy'), 'Duplicate page', {
           sub: LAST.pages.some((q, j) => j > firstOut(k) && q.auto && setOf(D, j) === k)
             ? 'Only what is on this page, not the automatic pages after it'
@@ -440,6 +445,11 @@ function pick(v) {
       if (v === 'duplicate') {
         closePop(true);
         duplicatePage(i);
+        return;
+      }
+      if (v === 'present') {
+        closePop(true);
+        startPresentation(fixedKey(D, i));
         return;
       }
       if (v === 'delete') {
