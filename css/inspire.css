@@ -1,0 +1,192 @@
+/* Start page: Design Inspirations (js/inspire.js) */
+.insp {
+  background: var(--c-viewport);
+  padding: 26px 0 40px;
+}
+.inspin {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding-left: clamp(16px, 4vw, 40px);
+  padding-right: clamp(16px, 4vw, 40px);
+}
+.insphd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.insphd h2 {
+  flex: 1;
+  margin: 0;
+  font: 700 18px Ubuntu;
+  color: var(--p);
+}
+.inspdesc {
+  margin: 0 0 16px;
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--p);
+}
+.inspdesc a {
+  color: inherit;
+  font-weight: 700;
+}
+.inspback {
+  display: none;
+  text-decoration: none;
+}
+/* the grid: square cells, tiles packed densely */
+.ins-grid {
+  --cols: 9;
+  --gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc((min(100cqw, 1080px) - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  grid-auto-flow: row dense;
+  gap: var(--gap);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+/* on the start page: three rows */
+.insp:not(.full) .ins-grid {
+  max-height: calc(3 * (min(100cqw, 1080px) - (var(--cols) - 1) * var(--gap)) / var(--cols) + 2 * var(--gap));
+  overflow: hidden;
+}
+.inspin {
+  container-type: inline-size;
+}
+.ins-tile {
+  grid-column: span var(--w);
+  grid-row: span var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.ins-tile:focus-visible {
+  outline: 3px solid var(--c-highlight);
+  outline-offset: 2px;
+}
+.ins-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: rgb(var(--c-purple-rgb) / 12%);
+  container-type: size;
+}
+.ins-shape {
+  display: block;
+  background: var(--ic);
+  box-shadow: 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 8%);
+}
+.ins-shape.square {
+  width: 62cqmin;
+  height: 62cqmin;
+  border-radius: 6%;
+}
+.ins-shape.circle {
+  width: 64cqmin;
+  height: 64cqmin;
+  border-radius: 50%;
+}
+.ins-shape.rect {
+  width: 72%;
+  height: 46%;
+  border-radius: 4%;
+}
+/* the page of its own */
+.insp.full {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: auto;
+  padding: clamp(20px, 5vw, 56px) 0 60px;
+}
+body.inspopen {
+  overflow: hidden;
+}
+.insp.full .inspback {
+  display: inline-flex;
+  margin-bottom: 18px;
+}
+.insp.full .inspgo {
+  display: none;
+}
+.insp.full .insphd h2 {
+  font: 900 clamp(36px, 7vw, 64px) / 1.05 Inter;
+}
+.insp.full .inspdesc {
+  font-size: 16px;
+  margin: 12px 0 28px;
+}
+/* the lightbox */
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  touch-action: none;
+}
+.lbbg {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--c-purple-dark-rgb) / 88%);
+}
+.lbart {
+  position: absolute;
+  border-radius: 18px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.lbart .ins-art {
+  background: var(--c-viewport);
+}
+.lbx,
+.lbnav {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--c-white-rgb) / 16%);
+  color: var(--c-white);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.lbx:hover,
+.lbnav:hover {
+  background: rgb(var(--c-white-rgb) / 28%);
+}
+.lbx {
+  top: 16px;
+  right: 16px;
+}
+.lbnav {
+  top: 50%;
+  margin-top: -22px;
+}
+.lbnav.prev {
+  left: 16px;
+}
+.lbnav.next {
+  right: 16px;
+}
+@media (hover: none) {
+  .lbnav {
+    display: none;
+  }
+}
+.lbnav .flip {
+  display: flex;
+  transform: scaleX(-1);
+}

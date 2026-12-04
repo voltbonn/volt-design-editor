@@ -24,7 +24,9 @@ function renderHome() {
    <div class="minehd"><h2 id="mineH">Your designs</h2><label class="btn soft" title="Open a save file (.voltdesign.zip)">${ms('folder_open')}Open save file<input class="vh" type="file" accept=".zip,.volt,.json,application/zip,application/json" id="openFile"></label></div>
    <div class="dlist" id="dlist" role="list"><p class="dnote">Loading …</p></div>
    <p class="dnote">Your designs are kept in this browser on this device, not online. Export a save file to keep a copy or to move a design to another device.</p>
-  </section>`;
+  </section>
+  ${inspireHtml()}`;
+  inspCols();
   drawHomeThumbs();
   renderDesignList();
 }
