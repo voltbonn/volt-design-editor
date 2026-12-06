@@ -147,6 +147,9 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 - `logo.script`: `Latn`, `Grek` or `Cyrl`
 - Older files may have a full width logo (`"width": "full"`) or `"show": "claim"`: the editor makes it a logo or claim block at the top or bottom of the page.
 - `overflow`: `continue` (a full page continues on automatic pages, the default) or `cut` (what doesn't fit is cut off)
+
+Groups (not free groups or bar charts) and texts can have `"overflow": "continue"` too: when the page is full, a group goes on on the next page between its blocks (a column), in its blocks (a row) or between its rows (a grid), a text between its lines. Without it a block moves to the next page as a whole (or, at the top of a page, runs over its bottom). A repeating group with `overflow` goes on between its repetitions; each repetition stays whole.
+
 - `collapsed` (optional): `true` when the page's blocks are hidden in the editor's list
 - `collapsedAutoPages` (optional): the automatic pages after it that are folded in the editor's list, by the `id` of their first block
 - `blocks`: the content of the page

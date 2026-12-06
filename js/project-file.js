@@ -122,6 +122,7 @@ const KNOWN = [
   'verticalAlign',
   'variables',
   'bind',
+  'overflow',
 ];
 /* the group settings (GROUP) in the file, the same for a group and a page: direction, gap, align (where the
    blocks of a column sit), verticalAlign (where the blocks of a row sit) */
@@ -233,6 +234,8 @@ function docToFile(d, { zip = false } = {}) {
     /* variables (js/variables.js): a group's values and rows; a colour, icon or image from a variable */
     if (n.type === 'section' && varsToFile(n.vars)) b.variables = varsToFile(n.vars);
     if (n.bind && Object.keys(n.bind).length) b.bind = { ...n.bind };
+    /* a group or text that may go on on the next page when the page is full */
+    if (n.overflow === true && (n.type === 'section' || n.type === 'text')) b.overflow = 'continue';
     return { ...n.x, ...b };
   };
   normalizeDoc(d);
@@ -410,6 +413,7 @@ async function fileToDoc(data, ctx = {}) {
       };
     const spot = g && fromFile('logoPos', g.place);
     if (n && n.type === 'logo' && n.g && spot) n.g.spot = spot;
+    if (n && b.overflow === 'continue' && (n.type === 'section' || n.type === 'text')) n.overflow = true;
     if (n && b.bind) {
       const bd = bindFromFile(b.bind);
       if (bd) n.bind = bd;

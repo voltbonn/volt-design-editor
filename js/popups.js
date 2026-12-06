@@ -432,8 +432,20 @@ function buildPop(key) {
       const bar = isBarIn(n, find(nid)?.parent),
         isSec = n.type === 'section',
         what = bar ? 'bar' : isSec ? 'group' : 'block';
+      /* groups (not free ones, not bars) and texts can go on on the next page */
+      const flows = (isSec && !bar && n.dir !== 'free') || n.type === 'text';
       return (
         (isSec ? groupMenu(n, bar) + '<hr>' : '') +
+        (flows
+          ? optToggle(
+              'ovf',
+              'Automatic overflow',
+              isSec
+                ? 'When the page is full, its blocks continue on the next page. Off: it moves on as a whole.'
+                : 'When the page is full, its lines continue on the next page. Off: it moves on as a whole.',
+              n.overflow === true,
+            ) + '<hr>'
+          : '') +
         opt('dup', ms('content_copy'), `Duplicate ${what}`, { sub: isSec ? 'With everything in it' : '' }) +
         opt('del', ms('delete'), `Delete ${what}`, {
           sub: isSec && n.children.length ? 'Its blocks are deleted too' : '',
@@ -605,6 +617,17 @@ function pick(v) {
       n.gap = +v;
       break;
     case 'node':
+      if (v === 'ovf') {
+        if (n.overflow) delete n.overflow;
+        else {
+          n.overflow = true;
+          /* (nothing goes on on the next page while the page itself may not overflow) */
+          D.pages[pageIndexOf(nid)].overflow = true;
+        }
+        render();
+        fillPop();
+        return;
+      }
       closePop(true);
       if (v === 'dup') return duplicateNode(nid);
       if (v === 'del') {

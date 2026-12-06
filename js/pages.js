@@ -53,14 +53,24 @@ function pv(d, i, blocks = []) {
 }
 const MCTX = document.createElement('canvas').getContext('2d');
 /* ================= overflow =================
-   A page that is full goes on on automatic pages with the same settings (unless its overflow is off). Groups
-   are cut where the page ends, at any depth: a column between its blocks, a row in every block that is too
-   high (the others keep their room on the next page, so a text next to a photo goes on in the same place),
-   a grid between its rows. Texts, images, icons, bar charts and free groups are never cut.
-   A part of a group is a copy of it with the blocks of that page ({...group, children, _part}): the same id,
-   so clicking it in the preview finds the group. Every block that is not a group is on exactly one page */
+   A page that is full goes on on automatic pages with the same settings (unless its overflow is off). Only what
+   may overflow is cut where the page ends: the page itself, and groups and texts with their own overflow on
+   (n.overflow), at any depth: a column between its blocks, a row in every block that is too high (the others
+   keep their room on the next page, so a text next to a photo goes on in the same place), a grid between its
+   rows, a text between its lines. Everything else moves to the next page as a whole (or, at the top of a page,
+   runs over its bottom). Images, icons, bar charts and free groups are never cut.
+   A part of a group is a copy of it with the blocks of that page ({...group, children, _part}), a part of a text
+   a copy with the lines of that page ({...text, _lines: [from, to]}): the same id, so clicking it in the preview
+   finds it. Every block that is not a group is on exactly one page, unless it is a text that overflows */
 const splittable = (n) =>
-  !!n && n.type === 'section' && !isChart(n) && n.dir !== 'free' && !!n.children && n.children.length > 0;
+  !!n &&
+  n.overflow === true &&
+  n.type === 'section' &&
+  !isChart(n) &&
+  n.dir !== 'free' &&
+  !!n.children &&
+  n.children.length > 0;
+const textSplits = (n) => !!n && n.overflow === true && n.type === 'text';
 const partOf = (n, children, extra = {}) => ({ ...n, ...extra, children, _part: true });
 const spacer = (w) => ({ id: null, type: 'spacer', width: w });
 /* n split so that its first part is at most room high: {head, tail} (head null: nothing of it fits). With forced,
@@ -68,10 +78,20 @@ const spacer = (w) => ({ id: null, type: 'spacer', width: w });
 function splitNode(ctx, n, W, d, al, room, oy, forced) {
   const it = measure(ctx, n, W, d, al, 0, oy);
   if (it.h <= room + 0.5) return { head: n, tail: null };
+  if (textSplits(n) && it.lines) return splitText(n, it, room, forced);
   if (!splittable(n)) return forced ? { head: n, tail: null } : { head: null, tail: n };
   if (n.dir === 'grid') return splitGrid(ctx, n, W, d, al, room, oy, forced, it);
   if (n.dir === 'row') return splitRow(ctx, n, W, d, al, room, oy, forced, it);
   return splitCol(ctx, n, W, d, al, room, oy, forced);
+}
+/* a text between its lines: the lines that fit stay, the others go on on the next page */
+function splitText(n, it, room, forced) {
+  const [a, b] = it.range;
+  let j = a;
+  while (j < b && it.lines[j].base - it.off <= room + 0.5) j++;
+  if (j === a) return forced ? { head: n, tail: null } : { head: null, tail: n };
+  if (j >= b) return { head: n, tail: null };
+  return { head: { ...n, _lines: [a, j] }, tail: { ...n, _lines: [j, b], _part: true } };
 }
 function splitCol(ctx, n, W, d, al, room, oy, forced) {
   const a = n.align || al,
@@ -201,7 +221,7 @@ function paginate(d) {
   const v = { fmt: fmtOf(d), bg: 'purple', root: { children: [] } }; /* measuring only needs the format */
   segs.forEach((blocks, k) => {
     const start = k ? { kind: 'break', id: heads[k] } : { kind: 'first' },
-      S = pageSec(d.pages[k], blocks, 'seg:' + k);
+      S = { ...pageSec(d.pages[k], blocks, 'seg:' + k), overflow: true }; /* (the page itself may overflow) */
     if (d.pages[k].overflow === false) {
       out.push({ blocks, set: k, auto: false, start });
       sets.push(k);
@@ -361,6 +381,68 @@ function cutOff(d, P, i) {
     F = FMT[v.fmt];
   if (!P.pages[i].blocks.length) return 0;
   return Math.max(0, placeRoot(MCTX, v).h - (F.h - 2 * F.pad));
+}
+/* ---- where overflow would help: a page whose content runs past its bottom gets a hint at the best place to turn
+   overflow on (the page itself when it is a column and may not overflow, else the outermost column group that the
+   blocks running past the bottom are in, else such a text). Result: [{page: set index, key: 'p<k>' or a block id}] */
+function overflowHints(d, P, rec, over) {
+  const out = [],
+    F = FMT[fmtOf(d)],
+    L = worldLayout(d, P.pages.length, PAGE_GAP),
+    seen = new Set();
+  const chain = (id) => {
+    const c = [];
+    let r = find(id);
+    while (r && r.node && r.node !== d.root) {
+      c.unshift(r.node);
+      r = r.parent && r.parent !== d.root ? find(r.parent.id) : null;
+    }
+    return c;
+  };
+  P.pages.forEach((p, i) => {
+    const k = p.set,
+      pg = d.pages[k];
+    if (!(over[i] > 0.5) || seen.has(k)) return;
+    let key = null;
+    if (pg.overflow === false && pg.dir === 'column') key = 'p' + k;
+    else if (rec) {
+      const [ox, oy, PW, H] = L.pos[i],
+        bottom = oy + H - F.pad,
+        ids = [
+          ...new Set(
+            rec.boxes
+              .filter(
+                (b) =>
+                  b[5] &&
+                  b[0] >= ox - 1 &&
+                  b[0] < ox + PW &&
+                  b[1] >= oy - 1 &&
+                  b[1] < bottom &&
+                  b[1] + b[3] > bottom + 0.5,
+              )
+              .map((b) => b[5]),
+          ),
+        ],
+        chains = ids
+          .map(chain)
+          .filter((c) => c.length)
+          .sort((a, b) => a.length - b.length);
+      for (const c of chains) {
+        const g = c.find(
+          (n) => n.type === 'section' && (n.dir === 'column' || isRepeat(n)) && !isChart(n) && n.overflow !== true,
+        );
+        const t = c[c.length - 1];
+        key = g ? g.id : t.type === 'text' && t.overflow !== true ? t.id : null;
+        if (key) break;
+      }
+      if (!key && pg.overflow === false) key = 'p' + k;
+    }
+    if (key) {
+      seen.add(k);
+      out.push({ page: k, key });
+    }
+  });
+  return out;
 }
 /* one page into a canvas (thumbnails, single page export) */
 function renderPost(ctx, d, s = 1, i = 0) {

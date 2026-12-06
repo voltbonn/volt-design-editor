@@ -44,6 +44,7 @@
        "type": "group",
        "direction": "column",
        "gap": 80,
+       "overflow": "continue",
        "grid": {
         "column": 0,
         "row": 0,
@@ -64,6 +65,7 @@
          "type": "group",
          "direction": "row",
          "gap": 40,
+         "overflow": "continue",
          "collapsed": true,
          "variables": {
           "columns": [

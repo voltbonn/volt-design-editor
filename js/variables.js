@@ -299,6 +299,8 @@ function resolveOne(n, scope, d) {
       const c = { ...resolveSec(n, [row || {}, ...base], d), _rep: i };
       delete c.g;
       delete c.fr;
+      /* (the repetitions go on over pages when the group may overflow, each one stays whole) */
+      c.overflow = false;
       if (i) c._part = true;
       return c;
     });
@@ -309,6 +311,7 @@ function resolveOne(n, scope, d) {
       gap: +v.gap || 80,
       align: 'left',
       children: copies,
+      overflow: n.overflow === true,
       _wrap: true,
     };
     if (n.g) w.g = n.g;

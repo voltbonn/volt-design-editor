@@ -8,7 +8,8 @@ const viewEl = document.getElementById('view'),
   hov = document.getElementById('hov');
 const VIEW = { z: 0.5, tx: 0, ty: 0, res: 1, W: 1080, H: 1440, ready: false };
 let TREE_SIG = '';
-const sigOf = (P) => P.pages.map((p) => p.blocks.map((b) => b.id).join(',')).join('|');
+const sigOf = (P) =>
+  P.pages.map((p) => p.blocks.map((b) => b.id).join(',')).join('|') + '#' + (P.hints || []).map((h) => h.key).join(',');
 /* ---- the selected block (clicked or tapped): its outline stays, so you see what you picked also without a mouse.
    Small handles on its sides show where it can be resized (blocks of grid and free groups) ---- */
 let SEL = null;
@@ -186,6 +187,8 @@ function draw() {
     PH = false;
   }
   VIEW.rec = rec;
+  /* where turning overflow on would help (shown in the layers list) */
+  P.hints = overflowHints(D, P, rec, over);
   placeSel();
   /* a running presentation follows */
   presSync();
@@ -196,7 +199,12 @@ function draw() {
   document.getElementById('warnText').textContent =
     bad
       .map(([o, i]) => `${n > 1 ? `Page ${i + 1}: ` : ''}the content is ${Math.round(o)}px taller than the page.`)
-      .join(' ') + (bad.length ? ' Remove a block or use a smaller size.' : '');
+      .join(' ') +
+    (!bad.length
+      ? ''
+      : P.hints.length
+        ? ' Turn on overflow where the layers list suggests it, or remove a block.'
+        : ' Remove a block or use a smaller size.');
   drawGuides(rec, P);
   if (changed && VIEW.ready) (clampView(), applyView());
   const s = sigOf(P);

@@ -218,6 +218,13 @@ const fold = (id, shut) =>
 /* the badge on the right of a group or page head: its type (Column, Row, Grid, Free) */
 const typeBadge = (o) =>
   `<span class="gbadge tbadge" title="${esc(GROUP_TYPES.find((t) => t[0] === o.dir)?.[1] || '')}, change it in the menu">${DIR_NAME[o.dir] || 'Column'}</span>`;
+/* a group or text that goes on on the next page when the page is full */
+const ovfBadge = `<span class="gbadge obadge" title="Automatic overflow: when the page is full, it goes on on the next page">Overflow</span>`;
+/* where turning overflow on would help (see overflowHints): a short note with one button */
+const ovfHint = (key) =>
+  LAST?.hints?.some((h) => h.key === key)
+    ? `<div class="ohint"><span>Some blocks run past the end of the page. This looks like a good place to let them continue on the next page.</span><button class="ohbtn" data-ohint="${key}">Turn on overflow</button></div>`
+    : '';
 /* kidsHtml: the blocks inside a group, when they are given (the part of a group on one page) */
 function layer(n, parent = null, kidsHtml = null) {
   const inFree = parent && parent.dir === 'free',
@@ -244,9 +251,9 @@ function layer(n, parent = null, kidsHtml = null) {
         ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
         : '';
     const vb = isBarIn(n, parent) ? '' : varBoxOf(n);
-    return `<div class="node sec${shut ? ' shut' : ''}${vb ? ' hasv' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span><span class="ginfo">${isRepeat(n) ? `<span class="gbadge" title="Repeats once per row of its table">${n.vars.rows.length}×</span>` : ''}${typeBadge(n)}${gap}${pos}</span>${fold(n.id, shut)}${vb}</div>${kids('Empty. Drag blocks here.')}</div>`;
+    return `<div class="node sec${shut ? ' shut' : ''}${vb ? ' hasv' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span><span class="ginfo">${isRepeat(n) ? `<span class="gbadge" title="Repeats once per row of its table">${n.vars.rows.length}×</span>` : ''}${typeBadge(n)}${gap}${n.overflow ? ovfBadge : ''}${pos}</span>${fold(n.id, shut)}${vb}${ovfHint(n.id)}</div>${kids('Empty. Drag blocks here.')}</div>`;
   }
-  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid && !(parent && parent.dir === 'grid' && smallGrid(n)) && !(n.type === 'logo' && n.g?.spot))}</div></div></div>`;
+  return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${n.type === 'text' && n.overflow ? ovfBadge : ''}${pos}</div><div class="fields">${fields(n, inGrid && !(parent && parent.dir === 'grid' && smallGrid(n)) && !(n.type === 'logo' && n.g?.spot))}</div>${ovfHint(n.id)}</div></div>`;
 }
 /* the number of page k in the preview (automatic pages count too) */
 const firstOut = (k) =>
@@ -333,7 +340,7 @@ function renderTree0() {
             ? ''
             : '<div class="empty pe">Empty page. Add text, icons, images or mini templates.</div>',
         acts = `<div class="pacts"><button class="pact" data-addpage="${k}" title="A new page after this one">${ms('add')}Add page</button><button class="pact" data-pop="add:${heads[k + 1] || ''}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block${ms('expand_more')}</button></div>`;
-      return `<section class="pg${pg.collapsed ? ' shut' : ''}${hide ? ' endshut' : ''}" aria-label="${pageName(k)}">${head}${pageVarBox(k)}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
+      return `<section class="pg${pg.collapsed ? ' shut' : ''}${hide ? ' endshut' : ''}" aria-label="${pageName(k)}">${head}${ovfHint('p' + k)}${pageVarBox(k)}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
     })
     .join('');
 }
@@ -386,3 +393,17 @@ function refreshTree() {
     }
   }
 }
+/* "Turn on overflow" in a hint: the group, text or page may go on on the next page (and so may its page) */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-ohint]');
+  if (!b) return;
+  const key = b.dataset.ohint;
+  if (/^p\d+$/.test(key)) D.pages[+key.slice(1)].overflow = true;
+  else {
+    const n = find(key)?.node;
+    if (!n) return;
+    n.overflow = true;
+    D.pages[pageIndexOf(key)].overflow = true;
+  }
+  render();
+});

@@ -172,11 +172,21 @@ function measureText(ctx, n, W, d, align) {
     b = i ? b + lh + (l.pi !== lines[i - 1].pi ? T.ps : 0) : cap;
     l.base = b;
   });
+  /* a part of a text that goes on over pages: only its lines, the first one at the top */
+  const all = lines.slice(),
+    range = n._lines ? [Math.min(n._lines[0], all.length), Math.min(n._lines[1], all.length)] : [0, all.length],
+    first = all[range[0]],
+    off = n._lines && first ? first.base - Math.round(first.size * CAP[T.fam]) : 0;
+  if (n._lines)
+    lines.splice(0, lines.length, ...all.slice(range[0], range[1]).map((l) => ({ ...l, base: l.base - off })));
   const h = lines.length ? lines[lines.length - 1].base : Math.round(T.size * CAP[T.fam]);
   return {
     w: W,
     h,
     kind: 'text',
+    lines: all,
+    range,
+    off,
     draw(x, y) {
       if (empty && !PH) return;
       ctx.fillStyle = colorOf(n, d);

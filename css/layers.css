@@ -607,3 +607,49 @@ body.sorting * {
   min-height: 26px;
   align-items: center;
 }
+/* where turning overflow on would help: a short note with one button (under a page head, a group head or in a
+   text's card) */
+.ohint {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 0 0;
+  padding: 8px 8px 8px 12px;
+  border-radius: calc(var(--r-card) - 4px);
+  background: var(--c-white);
+  color: var(--p);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.ohint span {
+  flex: 1 1 200px;
+}
+.ohbtn {
+  border: 0;
+  border-radius: 999px;
+  background: var(--p);
+  color: var(--c-white);
+  font: 700 13.5px var(--ui-font);
+  padding: 6px 14px;
+  cursor: pointer;
+  margin-left: auto;
+}
+.ohbtn:hover {
+  background: var(--pd);
+}
+.card .ohint {
+  background: var(--tint);
+  margin-top: 8px;
+}
+.pg > .ohint {
+  margin: -4px 0 10px;
+}
+.shd > .ohint {
+  margin-right: -36px;
+}
+.card .obadge {
+  background: color-mix(in srgb, var(--p) 10%, transparent);
+  color: var(--p);
+}
