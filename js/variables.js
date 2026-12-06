@@ -27,8 +27,8 @@ const cleanVarName = (s) =>
     .slice(0, 40);
 const BIND_KINDS = ['color', 'icon', 'asset'];
 /* the small picture of a variable in buttons and menus */
-const VAR_ICON = '<span class="vbi" aria-hidden="true">{x}</span>';
-const KIND_NAME_V = { text: 'Text', color: 'Colour', icon: 'Icon', asset: 'Image' };
+const VAR_ICON = '<span class="vbi" aria-hidden="true">{{x}}</span>';
+const KIND_NAME_V = { text: 'Text', color: 'Color', icon: 'Icon', asset: 'Image' };
 
 /* the variables of a group or page (made when make is set), with every part there */
 function varsOf(o, make = false) {
@@ -135,11 +135,10 @@ function ensureDefined(nid, name, value = '') {
 /* the owner of variables by its key in the list: a group's id, or p<k> for page k */
 const varOwner = (key) => (/^p\d+$/.test(key) ? D.pages[+key.slice(1)] : find(key)?.node);
 /* the columns of a group's table: its own variables and the ones used below it, in order */
-function varCols(o, below) {
-  const v = varsOf(o, true),
-    s = [...v.cols];
-  for (const k of [...below.keys(), ...varKeys(o)]) if (!s.includes(k)) s.push(k);
-  v.cols = s;
+function varCols(o, below, keep = true) {
+  /* in the order they are used (the first use first), then the ones the group has but nothing uses */
+  const s = [...new Set([...below.keys(), ...varKeys(o)])];
+  if (keep) varsOf(o, true).cols = s;
   return s;
 }
 

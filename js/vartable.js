@@ -36,54 +36,32 @@ function vInput(kind, name, val, where, ph = '') {
   const shown = /^data:/.test(val || '') ? 'Uploaded image (data URL)' : val;
   return `<span class="vin" data-kind="${kind}">${vLead(kind, val)}<input ${where} data-vname="${escA(name)}" value="${escA(shown ?? '')}"${/^data:/.test(val || '') ? ` data-full="1"` : ''} placeholder="${escA(ph)}" autocomplete="off" spellcheck="false" aria-label="${escA(name)}"></span>`;
 }
-/* the box of variables of a group or page (key: the group's id, or p<k> for page k); below: name → kind */
+/* the variables of a group or page, under its head (key: the group's id, or p<k> for page k; below: name →
+   kind). A repeating group has only a button that opens its table; the others a list that opens and closes */
 function varBox(o, key, below) {
   const v = o.vars,
-    own = varKeys(o),
-    /* (in the order of the table's columns, then what is new) */
-    names = [...new Set([...(v?.cols || []), ...below.keys(), ...own])];
-  if (!names.length && !v) return '';
-  const open = v && v.open != null ? v.open : own.length > 0,
-    rep = isRepeat(o),
-    sc = /^p\d+$/.test(key) ? [] : scopesOf(key),
+    names = varCols(o, below, false),
     page = /^p\d+$/.test(key);
+  if (!names.length && !v) return '';
+  if (isRepeat(o)) return `<button class="vedit" data-vtable="${key}">${VAR_ICON}<span>Edit variables</span></button>`;
+  const open = v && v.open != null ? v.open : varKeys(o).length > 0,
+    sc = page ? [] : scopesOf(key);
   let body = '';
-  if (open) {
-    if (rep) {
-      const cols = varCols(o, below).slice(0, 3);
-      body =
-        `<div class="vrep"><button class="vtbl" data-vtable="${key}">${ms('grid_4x4')}<span><b>Edit table</b><small>${v.rows.length} repetition${v.rows.length === 1 ? '' : 's'} · ${names.length} variable${names.length === 1 ? '' : 's'}</small></span></button>` +
-        `<ol class="vprev">${v.rows
-          .slice(0, 4)
-          .map(
-            (r) =>
-              `<li>${
-                cols
-                  .map((c) => escT(String(r[c] ?? '').slice(0, 30)))
-                  .filter(Boolean)
-                  .join(' · ') || '<i>empty</i>'
-              }</li>`,
-          )
-          .join('')}${v.rows.length > 4 ? `<li class="more">and ${v.rows.length - 4} more</li>` : ''}</ol></div>`;
-    } else {
-      body =
-        names
-          .map((k) => {
-            const kind = below.get(k) || 'text',
-              inh = varValueFor(page ? '' : key, k, sc),
-              used = below.has(k);
-            return `<div class="vrow${used ? '' : ' unused'}"><span class="vname" title="${used ? KIND_NAME_V[kind] : 'Not used below this group'}">${escT(k)}</span>${vInput(kind, k, v?.values?.[k] ?? '', `data-vset="${key}"`, inh ? `${inh.slice(0, 40)} (from around)` : 'Empty')}</div>`;
-          })
-          .join('') +
-        (!names.length
-          ? `<p class="vhint">Right click in a text (or tap Variable above the keyboard) to add one.</p>`
-          : '') +
-        (page
-          ? ''
-          : `<div class="vacts"><button class="vbtn" data-vrepeat="${key}" title="The group repeats, once per row of a table: import a CSV file or a calendar, or type">${ms('grid_4x4')}Repeat with a table</button></div>`);
-    }
-  }
-  return `<div class="vbox${open ? ' open' : ''}${page ? ' vpage' : ''}"><button class="vtog" data-vtog="${key}" aria-expanded="${open}">${VAR_ICON}<span class="grow">Variables${rep ? ` · repeats ${v.rows.length}×` : ''}</span><span class="vcount">${names.length}</span>${ms('expand_more')}</button>${body}</div>`;
+  if (open)
+    body =
+      names
+        .map((k) => {
+          const kind = below.get(k) || 'text',
+            inh = varValueFor(page ? '' : key, k, sc),
+            used = below.has(k);
+          return `<label class="vrow${used ? '' : ' unused'}"><span class="vname" title="${used ? KIND_NAME_V[kind] : 'Not used here'}">${escT(k)}</span>${vInput(kind, k, v?.values?.[k] ?? '', `data-vset="${key}"`, inh ? `${inh.slice(0, 40)} (from around)` : 'Empty')}</label>`;
+        })
+        .join('') +
+      (!names.length ? `<p class="vhint">Type {{name}} in a text to add one.</p>` : '') +
+      (page
+        ? ''
+        : `<button class="vbtn" data-vrepeat="${key}" title="The group repeats, once per row of a table: import a CSV file or a calendar, or type">${ms('add')}Repeat with a table</button>`);
+  return `<div class="vbox${open ? ' open' : ''}${page ? ' vpage' : ''}"><button class="vtog" data-vtog="${key}" aria-expanded="${open}">${VAR_ICON}<span class="grow">Variables</span>${ms('expand_more')}</button>${body}</div>`;
 }
 const varBoxOf = (n) => (n.type === 'section' && !isChart(n) ? varBox(n, n.id, usesOf(n, new Map())) : '');
 const pageVarBox = (k) => varBox(D.pages[k], 'p' + k, usesOfAll(blocksOfPage(k)));
@@ -178,10 +156,7 @@ function vpOpen(input) {
     el = document.createElement('div');
   el.className = 'pop vpick';
   if (kind === 'color') {
-    const t = colorToken(cur);
-    el.innerHTML =
-      `<h4>Colour</h4><div class="vpcol">${VOLT_COLORS.map((c) => `<button class="sw${t === c ? ' on' : ''}" data-vp="${c}" title="${cname(c)}" style="background:${PAL[c]}"></button>`).join('')}</div>` +
-      `<p class="pnote">Or type a colour: a name (blue, Blue Light, hellblau) or a hex code. The nearest colour that works on the background is used.</p>`;
+    el.innerHTML = colorChoices(colorToken(cur));
   } else if (kind === 'icon') {
     const k = iconKey(cur);
     el.innerHTML = `<h4>Icon</h4><div class="igrid">${[...ICON_KEYS, ...Object.keys(CUSTOM)]
@@ -208,9 +183,9 @@ function vpOpen(input) {
     if (!e.target.closest('label')) e.preventDefault();
   });
   el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-vp]');
+    const b = e.target.closest('[data-vp],[data-v]');
     if (!b) return;
-    vpSet(b.dataset.vp);
+    vpSet(b.dataset.vp ?? (b.dataset.v === 'auto' ? '' : b.dataset.v));
   });
   el.addEventListener('change', async (e) => {
     const f = e.target.files?.[0];
@@ -288,6 +263,172 @@ document.addEventListener('keydown', (e) => {
 addEventListener('resize', vpPlace);
 document.getElementById('pscroll').addEventListener('scroll', () => VPK.el && !VT.el && vpPlace());
 
+/* ================= colours: a field you can type in =================
+   A colour is a field: a colour name (blue, Blue Light, hellblau), a hex code (the nearest colour that works is
+   used) or {{variable}}. Clicking into it opens the colours (the same as the colour menu) and the variables. */
+
+/* the colours as in the colour menu (white; light, normal and dark of every hue), for a value with no block */
+function colorChoices(cur) {
+  const sw = (c) =>
+    `<button class="sw${cur === c ? ' on' : ''}" data-v="${c}" style="background:${PAL[c]}" title="${cname(c)}" aria-label="${cname(c)}">${cur === c ? `<span class="ms" style="color:${LIGHTISH.includes(c) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</button>`;
+  return (
+    `<div class="cgrid"><button class="chip${cur === 'white' ? ' on' : ''}" data-v="white"><span class="sw0" style="width:18px;height:18px;border-radius:3px;background:${PAL.white};box-shadow:inset 0 0 0 1.5px ${PAL['purple-light']}"></span>White</button>` +
+    `<span class="lbl">Light</span>${HUES.map((h) => sw(h + '-light')).join('')}<span class="lbl">Normal</span>${HUES.map((h) => sw(h)).join('')}<span class="lbl">Dark</span>${HUES.map((h) => sw(h + '-dark')).join('')}` +
+    `<span class="cnote">Or type a color name or a hex code: the nearest color that works on the background is used.</span></div>`
+  );
+}
+const VAR_ONLY = /^\s*\{\{\s*([\p{L}\p{N}_.\-]+)\s*\}\}\s*$/u;
+/* what the field of a block shows: {{variable}}, the colour's name, or nothing for Auto (then the placeholder
+   says which colour Auto is) */
+function colorFieldValue(n) {
+  if (n.bind?.color) return `{{${n.bind.color}}}`;
+  return n.color === 'auto' || !allowed(n, pvOf(n)).has(n.color) ? '' : colorName(n.color, n);
+}
+function colorField(n) {
+  const v = pvOf(n);
+  return `<span class="dd cfield"><span class="sw0" style="background:${colorFieldSwatch(n)}"></span><input data-cfield="${n.id}" value="${escA(colorFieldValue(n))}" placeholder="Auto (${escA(colorName(autoColor(n, v), n))})" aria-label="Color" autocomplete="off" spellcheck="false" enterkeyhint="done">${ms('expand_more')}</span>`;
+}
+function colorFieldSwatch(n) {
+  if (n.bind?.color) {
+    const t = colorToken(varValueFor(n.id, n.bind.color));
+    if (t && t !== 'auto' && PAL[t]) return PAL[t];
+  }
+  return swatchOf(n, pvOf(n));
+}
+/* typed into the field: use it as soon as it means something */
+function colorFieldApply(n, text) {
+  const m = VAR_ONLY.exec(text),
+    v = pvOf(n);
+  if (m) n.bind = { ...n.bind, color: m[1] };
+  else {
+    const t = colorToken(text);
+    if (text.trim() && !t) return false;
+    if (n.bind?.color) {
+      delete n.bind.color;
+      if (!Object.keys(n.bind).length) delete n.bind;
+    }
+    n.color = !t || t === 'auto' || allowed(n, v).has(t) ? t || 'auto' : nearestAllowed({ ...n, color: t }, v);
+  }
+  return true;
+}
+const CF = { input: null, el: null };
+function cfOpen(input) {
+  const n = find(input.dataset.cfield)?.node;
+  if (!n) return;
+  cfClose();
+  closePop();
+  vpClose();
+  const el = document.createElement('div');
+  el.className = 'pop cfpop';
+  document.body.append(el);
+  CF.input = input;
+  CF.el = el;
+  input.closest('.cfield').setAttribute('aria-expanded', 'true');
+  cfFill();
+  el.addEventListener('mousedown', (e) => e.preventDefault());
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]');
+    if (!b || b.disabled) return;
+    const n = find(CF.input?.dataset.cfield)?.node;
+    if (!n) return;
+    const val = b.dataset.v;
+    if (val.startsWith('var:')) colorFieldApply(n, `{{${val.slice(4)}}}`);
+    else colorFieldApply(n, val);
+    const i = CF.input;
+    cfClose();
+    i.blur();
+    render();
+  });
+}
+function cfFill() {
+  const n = find(CF.input?.dataset.cfield)?.node;
+  if (!n) return cfClose();
+  const names = txVarLists(n.id),
+    cur = n.bind?.color;
+  CF.el.innerHTML =
+    colorGrid(cur ? { ...n, color: '' } : n) +
+    (names.length
+      ? '<hr>' +
+        menuHead('Variables') +
+        names
+          .map(
+            (k) =>
+              `<button class="opt txmv${cur === k ? ' on' : ''}" data-v="var:${escA(k)}"><span class="grow">${escT(k)}</span></button>`,
+          )
+          .join('')
+      : '');
+  cfPlace();
+}
+function cfPlace() {
+  if (!CF.el) return;
+  const r = CF.input.closest('.cfield').getBoundingClientRect(),
+    el = CF.el,
+    below = innerHeight - r.bottom - 12,
+    above = r.top - 12,
+    h = el.scrollHeight;
+  if (h <= below || below >= above) {
+    el.style.top = r.bottom + 6 + 'px';
+    el.style.maxHeight = below + 'px';
+  } else {
+    el.style.maxHeight = above + 'px';
+    el.style.top = r.top - 6 - Math.min(h, above) + 'px';
+  }
+  el.style.left = Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, r.left)) + 'px';
+}
+function cfClose() {
+  CF.input?.closest('.cfield')?.setAttribute('aria-expanded', 'false');
+  CF.el?.remove();
+  CF.el = null;
+  CF.input = null;
+}
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches?.('input[data-cfield]')) {
+    cfOpen(e.target);
+    e.target.select();
+  } else if (CF.el && !e.target.closest?.('.cfpop')) cfClose();
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t.matches?.('input[data-cfield]')) return;
+  const n = find(t.dataset.cfield)?.node;
+  if (!n || !colorFieldApply(n, t.value)) return;
+  t.parentElement.querySelector('.sw0').style.background = colorFieldSwatch(n);
+  draw();
+  noteChange(800);
+  if (CF.el) cfFill();
+});
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (!t.matches?.('input[data-cfield]')) return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    t.blur();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    cfClose();
+  }
+});
+/* leaving the field: it shows what it is now (a typed hex code becomes the colour's name) */
+document.addEventListener('focusout', (e) => {
+  const t = e.target;
+  if (!t.matches?.('input[data-cfield]')) return;
+  cfClose();
+  const n = find(t.dataset.cfield)?.node;
+  if (n && t.value !== colorFieldValue(n)) render();
+});
+document.addEventListener('pointerdown', (e) => {
+  if (CF.el && !e.target.closest('.cfpop') && !e.target.closest('.cfield')) cfClose();
+  /* (a click on the field or its arrow: into the text) */
+  const f = e.target.closest?.('.cfield');
+  if (f && e.target.tagName !== 'INPUT') {
+    e.preventDefault();
+    f.querySelector('input').focus();
+  }
+});
+addEventListener('resize', cfPlace);
+document.getElementById('pscroll').addEventListener('scroll', cfPlace);
+
 /* ================= the table of a repeating group ================= */
 const VT = { el: null, owner: null, key: null };
 function openVarTable(key) {
@@ -327,7 +468,7 @@ function fillVarTable(focus) {
     src = v.source,
     name = o.type === 'section' ? `Group${o.dir ? ' · ' + (DIR_NAME[o.dir] || '') : ''}` : 'Page';
   const head =
-    `<div class="vthd"><div><h3>Repetitions</h3><p>${escT(name)} · repeats once per row. Columns are the variables of the texts, colours, icons and images in it.</p></div><button class="ib vtx" data-vt="close" aria-label="Close" title="Close (Esc)">${ms('close')}</button></div>` +
+    `<div class="vthd"><div><h3>Repetitions</h3><p>${escT(name)} · repeats once per row. Columns are the variables of the texts, colors, icons and images in it.</p></div><button class="ib vtx" data-vt="close" aria-label="Close" title="Close (Esc)">${ms('close')}</button></div>` +
     `<div class="vtbar">` +
     `<label class="vtb" title="The first row of the file names the variables">${ms('upload')}Import CSV<input class="vh" type="file" accept=".csv,.tsv,text/csv,text/plain" data-vtfile="csv"></label>` +
     `<button class="vtb" data-vt="ical" aria-expanded="false">${ms('calendar_month')}Import calendar</button>` +
@@ -345,7 +486,7 @@ function fillVarTable(focus) {
   const th = cols
     .map(
       (c) =>
-        `<th><span class="vthn"><span class="vb">${escT(c)}</span><small>${below.has(c) ? KIND_NAME_V[kindOf(c)] : 'not used'}</small><button class="ib vtdel" data-vt="delcol:${escA(c)}" title="Delete this column" aria-label="Delete column ${escA(c)}">${ms('close')}</button></span></th>`,
+        `<th><span class="vthn"><b>${escT(c)}</b><small>${below.has(c) ? KIND_NAME_V[kindOf(c)] : 'not used'}</small><button class="ib vtdel" data-vt="delcol:${escA(c)}" title="Delete this column" aria-label="Delete column ${escA(c)}">${ms('close')}</button></span></th>`,
     )
     .join('');
   const rows = v.rows
@@ -356,7 +497,10 @@ function fillVarTable(focus) {
     .join('');
   VT.el.firstElementChild.innerHTML =
     head +
-    `<div class="vtscroll"><table><thead><tr><th class="vtn">#</th>${th}<th class="vtadd"><input class="vtnew" placeholder="+ Variable" aria-label="New variable (column)" autocomplete="off" spellcheck="false" maxlength="40"></th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<div class="vtscroll"><table><thead><tr><th class="vtn">#</th>${th}<th class="vtadd"><input class="vtnew" placeholder="+ Variable" aria-label="New variable (column)" autocomplete="off" spellcheck="false" maxlength="40" list="vtnames"><datalist id="vtnames">${allVarNames()
+      .filter((k) => !cols.includes(k))
+      .map((k) => `<option value="${escA(k)}"></option>`)
+      .join('')}</datalist></th></tr></thead><tbody>${rows}</tbody></table>` +
     (v.rows.length ? '' : `<p class="vhint">No rows yet. Import a file or add a row.</p>`) +
     `</div><div class="vtfoot"><button class="vtb" data-vt="addrow">${ms('add')}Add repetition</button><span class="vtnote">${src ? escT(srcNote(src)) : ''}</span><span class="grow"></span><button class="mbtn" data-vt="close">Done</button></div>`;
   if (focus) VT.el.querySelector(focus)?.focus();
@@ -553,12 +697,14 @@ document.addEventListener('keydown', (e) => {
    The colour and icon menus of a block, and its photo, can take their value from a variable: n.bind */
 function bindSection(n, kind) {
   const cur = n.bind?.[kind],
-    { near, other } = txVarLists(n.id);
-  const chip = (k, sub) =>
-    `<button class="vchip${cur === k ? ' on' : ''}" data-v="var:${escA(k)}" title="${escA(sub || '')}"><span class="vb">${escT(k)}</span></button>`;
+    names = txVarLists(n.id);
   return (
-    `<div class="vsec"><h4>From a variable</h4><div class="vchips">${near.map((x) => chip(x.name, x.value)).join('')}${other.map((k) => chip(k, '')).join('')}<button class="vchip new" data-v="var:+">${ms('add')}New</button>${cur ? `<button class="vchip" data-v="var:-">${ms('close')}Not from a variable</button>` : ''}</div>` +
-    `<div class="vnew" hidden><input placeholder="Name, e.g. ${kind === 'color' ? 'color' : kind === 'icon' ? 'icon' : 'image'}" aria-label="Name of the new variable" maxlength="40" autocomplete="off" spellcheck="false"><button class="mbtn" data-v="var:ok">Add</button></div></div>`
+    menuHead('From a variable') +
+    names.map((k) => opt('var:' + k, '', escT(k), { on: cur === k, cls: 'txmv' })).join('') +
+    opt('var:+', ms('add'), 'New variable…') +
+    `<div class="vnew" hidden><input placeholder="Name, e.g. ${kind === 'icon' ? 'icon' : 'image'}" aria-label="Name of the new variable" maxlength="40" autocomplete="off" spellcheck="false"><button class="mbtn" data-v="var:ok">Add</button></div>` +
+    (cur ? opt('var:-', ms('close'), 'Not from a variable') : '') +
+    '<hr>'
   );
 }
 /* the value a new variable starts with: what the block has now */
@@ -601,8 +747,8 @@ function bindPick(n, kind, v) {
   buildPop = function (key) {
     const [kind, nid] = key.split(':'),
       n = nid && find(nid)?.node;
-    if (kind === 'vbind' && n) return bindSection(n, 'asset');
-    if ((kind === 'color' || kind === 'icon') && n && n.type !== 'section') return bindSection(n, kind) + build0(key);
+    if (kind === 'vbind' && n) return bindSection(n, 'asset').replace(/<hr>$/, '');
+    if (kind === 'icon' && n && n.type !== 'section') return bindSection(n, kind) + build0(key);
     if (kind === 'node' && n && n.type === 'section' && !isChart(n))
       return build0(key).replace(
         '<hr>',
@@ -614,9 +760,9 @@ function bindPick(n, kind, v) {
     if (POP && typeof v === 'string') {
       const [kind, nid] = POP.key.split(':'),
         n = nid && find(nid)?.node;
-      if (n && v.startsWith('var:') && (kind === 'color' || kind === 'icon' || kind === 'vbind'))
+      if (n && v.startsWith('var:') && (kind === 'icon' || kind === 'vbind'))
         return bindPick(n, kind === 'vbind' ? 'asset' : kind, v);
-      if (n && (kind === 'color' || kind === 'icon') && n.bind?.[kind]) {
+      if (n && kind === 'icon' && n.bind?.[kind]) {
         /* a colour or icon picked by hand: no longer from the variable */
         delete n.bind[kind];
         if (!Object.keys(n.bind).length) delete n.bind;
@@ -633,4 +779,4 @@ function bindPick(n, kind, v) {
 }
 /* the label of a trigger that takes its value from a variable */
 const bindLabel = (name, val) =>
-  `<span class="vb">${escT(name)}</span>${val ? `<small class="pre"> ${escT(String(val).slice(0, 24))}</small>` : ''}`;
+  `{{${escT(name)}}}${val ? `<small class="pre"> ${escT(String(val).slice(0, 24))}</small>` : ''}`;

@@ -1,7 +1,7 @@
 /* =====================================================================
    Text fields. A text field shows what its text does: **bold** looks bold and _italic_ italic, their marks stay
-   visible but faint, and variables ({{name}}) are small badges (struck through where no group around the text
-   has the variable). What is stored is the plain text, as always.
+   visible but faint, and so do the braces of variables ({{name}}; the name is struck through where no group
+   or page around the text has the variable). What is stored is the plain text, as always.
 
    Desktop: select text and a small menu above it makes it bold or italic (also Ctrl/Cmd + B and I); a right click
    inserts a variable (one of the groups around the text, another one, or a new one) or makes the selection one.
@@ -73,8 +73,15 @@ function txHtml(text, nid) {
         .map((t) => {
           const cls = (t.b ? ' b' : '') + (t.i ? ' i' : '');
           if (t.v) {
-            const off = nid && varBroken(nid, t.v);
-            return `<span class="vb${cls}${off ? ' off' : ''}" contenteditable="false" data-raw="${escA(t.raw)}" title="${off ? 'No group around this text has this variable' : 'Variable'}">${escT(t.v)}</span>`;
+            /* plain text, always: the braces faint like the other marks, the name struck through where no group
+               or page around the text has the variable */
+            const off = nid && varBroken(nid, t.v),
+              at = t.raw.indexOf(t.v);
+            return (
+              `<span class="mk">${escT(t.raw.slice(0, at))}</span>` +
+              `<span class="vn${cls}${off ? ' off' : ''}" data-v="${escA(t.v)}"${off ? ' title="No group or page around this text has this variable"' : ''}>${escT(t.v)}</span>` +
+              `<span class="mk">${escT(t.raw.slice(at + t.v.length))}</span>`
+            );
           }
           if (t.mk) return `<span class="mk">${t.mk}</span>`;
           return cls ? `<span class="${cls.trim()}">${escT(t.t)}</span>` : escT(t.t);
@@ -297,12 +304,14 @@ function txState(el) {
   if (e.nodeType === 3) e = e.parentElement;
   return { b: !!e?.closest?.('.b'), i: !!e?.closest?.('.i') };
 }
-/* the variables of the badges: struck through or not (after a group got or lost one) */
+/* the variables in the fields: struck through or not (after a group got or lost one) */
 function txBadges() {
   document.querySelectorAll('#tree .tx').forEach((el) =>
-    el.querySelectorAll('.vb').forEach((b) => {
-      const m = /([\p{L}\p{N}_.\-]+)/u.exec(b.dataset.raw);
-      b.classList.toggle('off', !!m && varBroken(el.dataset.id, m[1]));
+    el.querySelectorAll('.vn').forEach((b) => {
+      const off = varBroken(el.dataset.id, b.dataset.v);
+      b.classList.toggle('off', off);
+      if (off) b.title = 'No group or page around this text has this variable';
+      else b.removeAttribute('title');
     }),
   );
 }
@@ -474,15 +483,10 @@ function txMenuClose() {
 }
 /* the variables a text can use: those of the groups around it (nearest first), then all others */
 function txVarLists(nid) {
-  const sc = scopesOf(nid),
-    near = [];
-  sc.forEach((s, i) => {
-    varKeys(s).forEach((k) => {
-      if (!near.some((x) => x.name === k)) near.push({ name: k, value: varValueFor(nid, k, sc.slice(i)) });
-    });
-  });
-  const other = allVarNames().filter((k) => !near.some((x) => x.name === k));
-  return { near, other };
+  const out = [];
+  for (const sc of scopesOf(nid)) for (const k of varKeys(sc)) if (!out.includes(k)) out.push(k);
+  for (const k of allVarNames()) if (!out.includes(k)) out.push(k);
+  return out;
 }
 function txMenuOpen(el, pos) {
   txMenuClose();
@@ -492,43 +496,21 @@ function txMenuOpen(el, pos) {
   TXM.field = el;
   TXM.sel = txSel(el) || [(n.text || '').length, (n.text || '').length];
   TXM.at = pos.at || null;
-  TXM.mode = null;
-  const [a, b] = TXM.sel,
-    picked = (n.text || '').slice(a, b),
-    { near, other } = txVarLists(n.id),
+  const names = txVarLists(n.id),
     m = document.createElement('div');
   m.className = 'pop txmenu';
-  const o = (v, lead, label, sub = '') =>
-    `<button class="opt" data-txm="${escA(v)}">${lead ? `<span class="lead">${lead}</span>` : ''}<span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
-  let h = '';
-  if (picked.trim())
-    h +=
-      `<div class="txmfmt"><button data-txm="b"><b>B</b> Bold</button><button data-txm="i"><i>I</i> Italic</button></div>` +
-      o('mkvar', VAR_ICON, 'Make it a variable', `“${escT(picked.trim().slice(0, 40))}” becomes its value`) +
-      '<hr>';
-  if (near.length)
-    h +=
-      menuHead('Insert variable') +
-      near
-        .map((x) =>
-          o(
-            'var:' + x.name,
-            '',
-            `<span class="vb">${escT(x.name)}</span>`,
-            x.value ? escT(x.value.slice(0, 50)) : 'No value yet',
-          ),
-        )
-        .join('');
-  if (other.length)
-    h +=
-      `<h4>${near.length ? 'Other variables' : 'Insert variable'}</h4>` +
-      other
-        .map((k) => o('var:' + k, '', `<span class="vb">${escT(k)}</span>`, 'Not in a group around this text yet'))
-        .join('');
-  h +=
-    o('new', ms('add'), 'New variable…', 'For this text, in the group around it') +
-    `<div class="txmnew" hidden><input placeholder="Name, e.g. date" aria-label="Name of the new variable" autocomplete="off" spellcheck="false" maxlength="40"><button class="mbtn" data-txm="ok">Add</button></div>`;
-  m.innerHTML = h;
+  /* the variables, by name (the groups around the text first), then a new one */
+  m.innerHTML =
+    (names.length
+      ? menuHead('Insert variable') +
+        names
+          .map(
+            (k) => `<button class="opt txmv" data-txm="var:${escA(k)}"><span class="grow">${escT(k)}</span></button>`,
+          )
+          .join('') +
+        '<hr>'
+      : '') +
+    `<button class="opt" data-txm="new"><span class="lead">${ms('add')}</span><span class="grow">New variable<small>Write its name between the braces</small></span></button>`;
   document.body.append(m);
   TXM.el = m;
   /* at the click, above the keyboard bar, kept in the window */
@@ -538,88 +520,26 @@ function txMenuOpen(el, pos) {
   const top = pos.up ? pos.y - hh - 8 : pos.y + hh + 8 > innerHeight ? Math.max(8, pos.y - hh) : pos.y;
   m.style.top = Math.max(8, top) + 'px';
   m.style.left = Math.max(8, Math.min(innerWidth - w - 8, pos.up ? pos.x - w : pos.x)) + 'px';
-  m.addEventListener('mousedown', (e) => {
-    if (!e.target.closest('input')) e.preventDefault();
-  });
+  m.addEventListener('mousedown', (e) => e.preventDefault());
   m.addEventListener('click', (e) => {
     const b = e.target.closest('[data-txm]');
     if (b) txMenuPick(b.dataset.txm);
   });
-  m.querySelector('.txmnew input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      txMenuPick('ok');
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      txMenuClose();
-      el.focus();
-    }
-    e.stopPropagation();
-  });
-  if (!TX_COARSE.matches) m.querySelector('.opt')?.focus({ preventScroll: true });
 }
 function txMenuPick(v) {
   const el = document.querySelector(`#tree .tx[data-id="${TXM.field?.dataset.id}"]`) || TXM.field,
     n = el && txNode(el);
-  if (!n) return txMenuClose();
-  const [a, b] = TXM.sel,
-    t = n.text || '';
-  const back = (sel) => {
-    el.focus({ preventScroll: true });
-    txSetSel(el, sel[0], sel[1]);
-  };
-  if (v === 'b' || v === 'i') {
-    txMenuClose();
-    back(TXM.sel);
-    return txWrap(el, v === 'b' ? '**' : '_');
-  }
-  if (v === 'new' || v === 'mkvar') {
-    const box = TXM.el.querySelector('.txmnew'),
-      inp = box.querySelector('input');
-    TXM.mode = v;
-    box.hidden = false;
-    if (v === 'mkvar' && !inp.value) inp.value = suggestVarName(t.slice(a, b));
-    inp.focus();
-    inp.select();
-    return;
-  }
-  let name,
-    value = '';
-  if (v === 'ok') {
-    name = cleanVarName(TXM.el.querySelector('.txmnew input').value);
-    if (!name) return TXM.el.querySelector('.txmnew input').focus();
-    if (TXM.mode === 'mkvar') value = t.slice(a, b).trim();
-  } else if (v.startsWith('var:')) name = v.slice(4);
-  if (!name) return;
   txMenuClose();
-  const ins = `{{${name}}}`,
-    mk = TXM.mode === 'mkvar' && v === 'ok';
-  /* "Make it a variable": the selection becomes the variable; else it goes after the selection */
-  let a2 = mk ? a : b,
-    b2 = b;
-  if (mk) {
-    while (a2 < b2 && /\s/.test(t[a2])) a2++;
-    while (b2 > a2 && /\s/.test(t[b2 - 1])) b2--;
-  }
-  TXM.mode = null;
-  n.text = t.slice(0, a2) + ins + t.slice(b2);
-  ensureDefined(n.id, name, value);
-  const caret = a2 + ins.length;
-  TXH[n.id] && txHistory(n.id, n.text, caret, caret);
-  render();
-  const f = document.querySelector(`#tree .tx[data-id="${n.id}"]`);
-  if (f) {
-    f.focus({ preventScroll: true });
-    txSetSel(f, caret);
-  }
-}
-/* a name for a variable from its value: "21.1. 18 Uhr" → date, a link → link, else the first word */
-function suggestVarName(s) {
-  s = String(s).trim();
-  if (/\d{1,2}\.\d{1,2}\./.test(s) || /\d{1,2}(:\d\d)? ?uhr/i.test(s)) return 'date';
-  if (/^(https?:\/\/|www\.|\w+\.(link|de|eu|org|com)\b)/i.test(s)) return 'link';
-  const w = cleanVarName(s.split(/\s+/)[0] || '').toLowerCase();
-  return w.length > 1 && w.length < 20 ? w : 'text';
+  if (!n) return;
+  el.focus({ preventScroll: true });
+  txSetSel(el, TXM.sel[0], TXM.sel[1]);
+  /* a variable: its name in braces, where the cursor is (instead of what is selected); a new one: just the
+     braces, with the cursor between them */
+  if (v === 'new') {
+    txInsert(el, '{{}}', TXM.sel);
+    const f = document.querySelector(`#tree .tx[data-id="${n.id}"]`) || el;
+    txSetSel(f, TXM.sel[0] + 2);
+  } else if (v.startsWith('var:')) txInsert(el, `{{${v.slice(4)}}}`, TXM.sel);
 }
 /* a right click in a field: the cursor goes where you clicked, unless you clicked into what is selected */
 let TX_PRE = null;

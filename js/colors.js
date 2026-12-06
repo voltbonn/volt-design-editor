@@ -13,7 +13,7 @@ const isBig = (n) =>
   n.type === 'text' ? ['title', 'h1', 'h2', 'h3'].includes(n.size) : n.type === 'icon' ? +n.size > 120 : true;
 const hasMulti = (n) => n.type === 'icon' && !!MULTI_OF[n.icon];
 const multiOnly = (n) => n.type === 'icon' && !!ICONS[n.icon]?.multiOnly;
-const multiName = (n) => MULTI_META[MULTI_OF[n.icon]]?.name || 'Multicolour';
+const multiName = (n) => MULTI_META[MULTI_OF[n.icon]]?.name || 'Multicolor';
 /* the Volt logo exists in white or purple only: white on purple and photos, purple on white, and on every other colour both work */
 const logoKey = (d) => (d.photo || d.bg === 'purple' || d.bg === 'red' ? 'white' : 'purple');
 const logoAllowed = (d) =>

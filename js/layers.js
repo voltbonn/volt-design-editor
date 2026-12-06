@@ -50,19 +50,8 @@ const colorLabel = (n) => {
     ? `Auto <small>(${colorName(autoColor(n, v), n)})</small>`
     : colorName(n.color, n);
 };
-const colorTrig = (n) => {
-  /* a colour from a variable: its name, and the colour of its value here */
-  if (n.bind?.color) {
-    const val = varValueFor(n.id, n.bind.color),
-      t = colorToken(val);
-    return trig(
-      `color:${n.id}`,
-      `<span class="sw0" style="background:${t && t !== 'auto' ? PAL[t] : swatchOf(n, pvOf(n))}"></span>`,
-      bindLabel(n.bind.color, val),
-    );
-  }
-  return trig(`color:${n.id}`, `<span class="sw0" style="background:${swatchOf(n, pvOf(n))}"></span>`, colorLabel(n));
-};
+/* the colour of a block: a field to type in, with the colours and variables below it (js/vartable.js) */
+const colorTrig = (n) => colorField(n);
 function fmtThumb(f, c) {
   const r = FMT[f].h / FMT[f].w,
     w = Math.min(40, Math.round(26 / r)),
@@ -135,7 +124,7 @@ function fields(n, inGrid = false) {
       return (
         trig(`size:${n.id}`, '', TS[n.size].name + fitTag(n)) +
         colorTrig(n) +
-        /* the text field (js/textedit.js): bold and italic as they look, variables as badges */
+        /* the text field (js/textedit.js): bold and italic as they look, the marks faint */
         `<div class="tx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text" data-id="${n.id}" data-k="text" dir="auto" spellcheck="true" data-ph="${esc(phOf(n, inBar(n.id)))}" title="**bold**, _italic_, {{variable}}, an empty line starts a new paragraph. Right click: variables">${txHtml(n.text || '', n.id)}</div>`
       );
     case 'icon':
@@ -255,7 +244,7 @@ function layer(n, parent = null, kidsHtml = null) {
         ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
         : '';
     const vb = isBarIn(n, parent) ? '' : varBoxOf(n);
-    return `<div class="node sec${shut ? ' shut' : ''}${vb ? ' hasv' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span>${isRepeat(n) ? `<span class="gbadge" title="Repeats once per row of its table">${n.vars.rows.length}×</span>` : ''}${typeBadge(n)}${gap}${pos}${fold(n.id, shut)}${vb}</div>${kids('Empty. Drag blocks here.')}</div>`;
+    return `<div class="node sec${shut ? ' shut' : ''}${vb ? ' hasv' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span><span class="ginfo">${isRepeat(n) ? `<span class="gbadge" title="Repeats once per row of its table">${n.vars.rows.length}×</span>` : ''}${typeBadge(n)}${gap}${pos}</span>${fold(n.id, shut)}${vb}</div>${kids('Empty. Drag blocks here.')}</div>`;
   }
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid && !(parent && parent.dir === 'grid' && smallGrid(n)) && !(n.type === 'logo' && n.g?.spot))}</div></div></div>`;
 }

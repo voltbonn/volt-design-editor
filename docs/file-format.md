@@ -192,7 +192,7 @@ A group with `"chart": "bar"` is a bar chart. Its groups with `direction` `colum
 
 ### Variables and repetitions
 
-A text can contain variables: `{{date}}`. Names are letters, digits, `_`, `.` and `-`. Their values are set on a group around the text, or on its page, in `variables`; the nearest one wins (a group inside overrides the group around it, and every group overrides the page). A variable no group or page around it has a value for is drawn as nothing (the editor shows it struck through).
+A text can contain variables: `{{date}}`. Names are letters, digits, `_`, `.` and `-`. Their values are set on a group around the text, or on its page, in `variables`; the nearest one wins (a group inside overrides the group around it, and every group overrides the page). A variable no group or page around it has a value for is drawn as nothing (the editor strikes its name through).
 
 ```json
 { "type": "group", "direction": "row", "variables": {
@@ -202,7 +202,7 @@ A text can contain variables: `{{date}}`. Names are letters, digits, `_`, `.` an
 }, "children": [ … ] }
 ```
 
-- `columns` (optional): the names, in the order the editor shows them
+- `columns` (optional): the variables the group has, also ones nothing uses yet (the editor shows them in the order they are first used)
 - `values` (optional): name → value, always strings
 - `rows` (optional): a list of `values`. Then the group repeats once per row, one below the other (`gap` px between them, default 80), each copy with the values of its row; `values` are not used then
 - `source` (optional): where the rows came from: `{ "kind": "csv", "name": "events.csv" }` or `{ "kind": "ical", "url": "https://…/calendar.ics", "count": 6 }` (or `name` for an uploaded file), plus `at`, when it was imported. The editor uses it to load a calendar again

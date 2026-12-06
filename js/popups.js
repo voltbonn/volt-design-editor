@@ -115,7 +115,7 @@ function colorGrid(n) {
   const am = a === 'multi' ? MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi'] : PAL[a];
   return `<div class="cgrid">${chip('auto', 'Auto', am)}${chip('white', 'White', PAL.white)}${hasMulti(n) ? chip('multi', multiName(n), MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi']) : ''}
  <span class="lbl">Light</span>${HUES.map((h) => sw(h + '-light')).join('')}<span class="lbl">Normal</span>${HUES.map((h) => sw(h)).join('')}<span class="lbl">Dark</span>${HUES.map((h) => sw(h + '-dark')).join('')}
- <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colours don’t work here.` : `Faded colours don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
+ <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colors don’t work here.` : `Faded colors don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
 }
 const pIdx = (nid) => +(nid || 'p0').slice(1);
 /* ---- the settings of a group, the same for a page (a page is a group): its type, and for a column flow the gap
@@ -189,7 +189,7 @@ function printNote() {
   return (
     `${hasPaper(fmtOf(D)) ? UI.din + ', ' : ''}${mm(w)} × ${mm(h)} mm` +
     (b ? ` plus ${mm(b)} mm bleed on every side, which the background and photo run into.` : ', no bleed.') +
-    ` Colours in CMYK for ${esc(PRINT.profileName)} (${esc(PRINT.condition)}). Fonts (Inter Black, Ubuntu) and colour profile embedded.`
+    ` Colors in CMYK for ${esc(PRINT.profileName)} (${esc(PRINT.condition)}). Fonts (Inter Black, Ubuntu) and color profile embedded.`
   );
 }
 /* typing a bleed: update the size and the note, keep the menu open */
@@ -328,7 +328,7 @@ function buildPop(key) {
     case 'bg': {
       const i = pIdx(nid),
         p = D.pages[i];
-      return `<h4>Colour</h4><div class="bgrid">${BGS.map((b) => `<button class="bsw${!p.photo && p.bg === b ? ' on' : ''}" data-v="${b}" title="${cname(b)}"><i style="background:${PAL[b]}">${!p.photo && p.bg === b ? `<span class="ms" style="color:${LIGHTISH.includes(b) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</i>${cname(b)}</button>`).join('')}</div>
+      return `<h4>Color</h4><div class="bgrid">${BGS.map((b) => `<button class="bsw${!p.photo && p.bg === b ? ' on' : ''}" data-v="${b}" title="${cname(b)}"><i style="background:${PAL[b]}">${!p.photo && p.bg === b ? `<span class="ms" style="color:${LIGHTISH.includes(b) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</i>${cname(b)}</button>`).join('')}</div>
   <h4>Photo</h4><div class="bgrid"><button class="bsw${p.photo ? ' on' : ''}" data-v="photo"><i style="${swatchCss({ photo: true, photoSrc: p.photoSrc })}">${p.photo ? `<span class="ms" style="color:${PAL.white}">check</span>` : ''}</i>${p.photoSrc ? 'Your photo' : 'Example'}</button><label class="bsw up"><i>${ms('add_photo_alternate')}</i>Upload<input class="vh" type="file" accept="image/*" data-bgfile="${i}"></label></div>`;
     }
     case 'export':

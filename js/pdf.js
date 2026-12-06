@@ -520,7 +520,7 @@ async function loadICC() {
   const get = async (u) => {
     const r = await fetch(withV(u));
     if (!r.ok)
-      throw new Error('The colour profile for print could not be loaded. Please try again when you are online.');
+      throw new Error('The color profile for print could not be loaded. Please try again when you are online.');
     return new Uint8Array(await r.arrayBuffer());
   };
   return (ICC = { cmyk: await get(PRINT.profile), rgb: await get(PRINT.rgbProfile) });
