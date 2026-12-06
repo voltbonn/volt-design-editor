@@ -205,7 +205,7 @@ A text can contain variables: `{{date}}`. Names are letters, digits, `_`, `.` an
 - `columns` (optional): the variables the group has, also ones nothing uses yet (the editor shows them in the order they are first used)
 - `values` (optional): name → value, always strings
 - `rows` (optional): a list of `values`. Then the group repeats once per row, one below the other (`gap` px between them, default 80), each copy with the values of its row; `values` are not used then
-- `source` (optional): where the rows came from: `{ "kind": "csv", "name": "events.csv" }` or `{ "kind": "ical", "url": "https://…/calendar.ics", "count": 6 }` (or `name` for an uploaded file), plus `at`, when it was imported. The editor uses it to load a calendar again
+- `source` (optional): where the rows came from: `{ "kind": "csv", "name": "events.csv" }` or `{ "kind": "ical", "url": "https://…/calendar.ics", "from": "2026-12-06T00:00", "to": "2027-01-05T00:00" }` (the time span of the events, local time) (or `name` for an uploaded file), plus `at`, when it was imported. The editor uses it to load a calendar again
 - `open` (optional): `true` when the editor shows the variables of the group, `false` when they are folded
 
 Pages take `variables` too (without `rows`).

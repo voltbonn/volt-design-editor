@@ -429,6 +429,9 @@ document.addEventListener('pointerdown', (e) => {
 addEventListener('resize', cfPlace);
 document.getElementById('pscroll').addEventListener('scroll', cfPlace);
 
+/* a time as a datetime-local field wants it: 2026-12-06T08:00 */
+const localDT = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 /* ================= the table of a repeating group ================= */
 const VT = { el: null, owner: null, key: null };
 function openVarTable(key) {
@@ -476,11 +479,11 @@ function fillVarTable(focus) {
       ? `<button class="vtb" data-vt="reload" title="${escA(src.url)}">${ms('restart_alt')}Reload calendar</button>`
       : '') +
     `<button class="vtb" data-vt="csv">${ms('download')}Download CSV</button>` +
-    `<span class="grow"></span><button class="vtb danger" data-vt="stop" title="Keep the first row as the values of the group">Stop repeating</button></div>` +
+    `<span class="grow"></span><button class="vtb" data-vt="clear" title="Empty every cell, keep the columns">${ms('close')}Clear table</button><button class="vtb danger" data-vt="stop" title="Keep the first row as the values of the group">Stop repeating</button></div>` +
     `<div class="vtical" hidden>` +
     `<label class="vtb">${ms('upload')}Upload .ics file<input class="vh" type="file" accept=".ics,text/calendar" data-vtfile="ics"></label>` +
     `<span class="vtor">or</span><input class="vturl" type="url" placeholder="Link to a calendar (https://… .ics)" value="${escA(src?.url || '')}" autocomplete="off" spellcheck="false"><button class="vtb" data-vt="icsurl">Load</button>` +
-    `<label class="vtcnt">Next <input type="number" min="1" max="100" value="${src?.count || v.rows.length || 3}" data-vtcount> events from today</label>` +
+    `<span class="vtcnt"><label>From <input type="datetime-local" value="${escA(src?.from || localDT(new Date(new Date().setHours(0, 0, 0, 0))))}" data-vtfrom></label><label>to <input type="datetime-local" value="${escA(src?.to || localDT(new Date(new Date().setHours(0, 0, 0, 0) + 30 * 864e5)))}" data-vtto></label></span>` +
     `<p class="vtmsg" hidden></p></div>`;
   const kindOf = (c) => below.get(c) || 'text';
   const th = cols
@@ -492,7 +495,7 @@ function fillVarTable(focus) {
   const rows = v.rows
     .map(
       (r, i) =>
-        `<tr><td class="vtn">${i + 1}<button class="ib vtdel" data-vt="delrow:${i}" title="Delete this row" aria-label="Delete row ${i + 1}">${ms('close')}</button></td>${cols.map((c) => `<td>${vInput(kindOf(c), c, r[c] ?? '', `data-vcell="${i}"`)}</td>`).join('')}<td></td></tr>`,
+        `<tr><td class="vtn">${i + 1}</td>${cols.map((c) => `<td>${vInput(kindOf(c), c, r[c] ?? '', `data-vcell="${i}"`)}</td>`).join('')}<td class="vtrdel"><button class="ib" data-vt="delrow:${i}" title="Delete this row" aria-label="Delete row ${i + 1}">${ms('delete')}</button></td></tr>`,
     )
     .join('');
   VT.el.firstElementChild.innerHTML =
@@ -554,17 +557,21 @@ function importCsvText(text, name) {
 /* a calendar: the next events from today; columns named like date, title, location … take their values */
 function importIcsText(text, source) {
   const v = varsOf(VT.owner, true),
-    count = Math.max(1, Math.min(100, +VT.el.querySelector('[data-vtcount]')?.value || 3)),
-    rows = icsRows(text, count);
+    fromS = VT.el.querySelector('[data-vtfrom]')?.value || '',
+    toS = VT.el.querySelector('[data-vtto]')?.value || '',
+    from = fromS ? new Date(fromS) : new Date(new Date().setHours(0, 0, 0, 0)),
+    to = toS ? new Date(toS) : new Date(+from + 30 * 864e5);
+  if (!(to > from)) return vtMsg('The end of the time span has to be after its start.');
+  const rows = icsRows(text, from, to);
   if (!/BEGIN:VCALENDAR/i.test(text)) return vtMsg('This is not a calendar (iCal) file.');
-  if (!rows.length) return vtMsg('The calendar has no events from today on.');
+  if (!rows.length) return vtMsg('The calendar has no events in this time span.');
   const cols = varCols(VT.owner, usesOf(VT.owner, new Map()));
   let fill = cols.filter((c) => icsField(c));
   /* no column fits: date, title and details */
   if (!fill.length) fill = ['date', 'title', 'details'];
   const mapped = rows.map((r) => Object.fromEntries(fill.map((c) => [c, r[icsField(c) || c] ?? ''])));
   vtMsg('');
-  vtReplace(mapped, fill, { ...source, kind: 'ical', count });
+  vtReplace(mapped, fill, { ...source, kind: 'ical', from: fromS, to: toS });
 }
 async function loadIcsUrl(url) {
   url = url.trim().replace(/^webcal:\/\//i, 'https://');
@@ -610,6 +617,24 @@ function vtClick(e) {
     l.click();
     setTimeout(() => URL.revokeObjectURL(l.href), 2000);
     return;
+  }
+  if (a === 'clear') {
+    const go = () => {
+      v.rows = [{}];
+      delete v.source;
+      fillVarTable();
+      draw();
+      noteChange();
+    };
+    if (!hasData(v)) return go();
+    return showModal(
+      'Clear the table?',
+      `<p>All ${v.rows.length} row${v.rows.length === 1 ? '' : 's'} and their values are removed. The columns stay, with one empty row.</p>`,
+      [
+        ['Cancel', 'plain'],
+        ['Clear', 'danger', go],
+      ],
+    );
   }
   if (a === 'addrow') {
     const last = v.rows[v.rows.length - 1];

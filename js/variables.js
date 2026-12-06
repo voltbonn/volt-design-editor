@@ -540,7 +540,7 @@ function icsTime(p) {
 }
 const WD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 /* the starts of a (repeating) event from `from` on, at most max of them */
-function occurrences(ev, from, max) {
+function occurrences(ev, from, max, to = null) {
   const st = icsTime(ev.DTSTART);
   if (!st) return [];
   const en = icsTime(ev.DTEND),
@@ -548,7 +548,7 @@ function occurrences(ev, from, max) {
     ex = new Set(ev.EXDATE.map((x) => icsTime(x)?.t.getTime())),
     out = [],
     add = (t) => {
-      if (t >= from - Math.max(dur, 0) && !ex.has(t.getTime()))
+      if (t >= from - Math.max(dur, 0) && (!to || t < to) && !ex.has(t.getTime()))
         out.push({ start: t, end: new Date(+t + dur), allDay: st.allDay });
     };
   const rr = ev.RRULE && Object.fromEntries(ev.RRULE.value.split(';').map((p) => p.split('=')));
@@ -560,7 +560,7 @@ function occurrences(ev, from, max) {
     iv = Math.max(1, +rr.INTERVAL || 1),
     until = rr.UNTIL ? icsTime({ value: rr.UNTIL, params: {} })?.t : null,
     count = +rr.COUNT || Infinity,
-    horizon = new Date(+from + 3 * 365 * 864e5),
+    horizon = to || new Date(+from + 3 * 365 * 864e5),
     days = rr.BYDAY ? rr.BYDAY.split(',') : null,
     t0 = st.t;
   let n = 0;
@@ -609,11 +609,11 @@ function occurrences(ev, from, max) {
   }
   return out;
 }
-/* the next count events of a calendar from today on, as rows of values */
-function icsRows(text, count = 3, from = new Date(new Date().setHours(0, 0, 0, 0))) {
+/* the events of a calendar from one time to another (at most 200), as rows of values */
+function icsRows(text, from = new Date(new Date().setHours(0, 0, 0, 0)), to = new Date(+from + 30 * 864e5)) {
   const all = [];
   for (const ev of parseIcs(text))
-    for (const o of occurrences(ev, from, count + 5))
+    for (const o of occurrences(ev, from, 205, to))
       all.push({
         ...o,
         title: (ev.SUMMARY?.value || '').trim(),
@@ -622,7 +622,7 @@ function icsRows(text, count = 3, from = new Date(new Date().setHours(0, 0, 0, 0
         url: (ev.URL?.value || '').trim(),
       });
   all.sort((a, b) => a.start - b.start);
-  return all.slice(0, count).map(eventValues);
+  return all.slice(0, 200).map(eventValues);
 }
 const DE_DAY = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
   DE_DAY_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];

@@ -550,11 +550,17 @@
 .vtcnt {
   font-size: 13.5px;
   display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.vtcnt label {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 .vtcnt input {
-  width: 56px;
+  width: auto;
   height: 32px;
   border: 2px solid var(--pl);
   border-radius: 10px;
@@ -771,4 +777,27 @@ th:hover .vtdel,
 }
 .pop.cfpop {
   z-index: 58;
+}
+/* the delete button at the end of every row, and Done in full purple */
+.vtscroll td.vtrdel {
+  padding-left: 8px;
+}
+.vtrdel .ib {
+  width: 32px;
+  height: 32px;
+  color: var(--p);
+  opacity: 0.75;
+}
+.vtrdel .ib:hover {
+  opacity: 1;
+  background: var(--tint);
+}
+.vtrdel .ms {
+  font-size: 20px;
+}
+.vtfoot .mbtn {
+  background: var(--p);
+}
+.vtfoot .mbtn:hover {
+  background: var(--pd);
 }
