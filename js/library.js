@@ -77,7 +77,15 @@ let VIEW_NAME = 'boot'; /* boot, home, editor or present (the presentation windo
 
 /* everything that ends up in the save file */
 const docSig = (d = D) =>
-  JSON.stringify([d.fmt, d.pages, d.root, d.meta?.name, FMT[fmtOf(d)]?.print ? UI.din : 0, UI.bleed]);
+  JSON.stringify([
+    d.fmt,
+    d.pages,
+    d.root,
+    d.meta?.name,
+    FMT[fmtOf(d)]?.print ? UI.din : 0,
+    UI.bleed,
+    Object.keys(d.cache || {}),
+  ]);
 const designName = (d = D) => d.meta?.name || SAVE_FILE.untitled;
 const isDirty = () => !!CUR.id && (!!CUR.error || docSig() !== CUR.savedSig);
 

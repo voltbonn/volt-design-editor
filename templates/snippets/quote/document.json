@@ -8,7 +8,7 @@
   },
   "meta": {
     "name": "Quote",
-    "description": "Quote icon next to a text",
+    "description": "Quote icon next to a text, with a variable",
     "icon": "format_quote"
   },
   "document": {
@@ -54,9 +54,19 @@
           "type": "text",
           "style": "subtitle",
           "color": "auto",
-          "text": "Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos."
+          "text": "{{quote}}"
         }
-      ]
+      ],
+      "collapsed": true,
+      "variables": {
+        "columns": [
+          "quote"
+        ],
+        "values": {
+          "quote": "Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos."
+        },
+        "open": true
+      }
     }
   ],
   "assets": []

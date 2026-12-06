@@ -1,161 +1,149 @@
 {
-  "format": "volt-design",
-  "version": 1,
-  "generator": {
-    "name": "Volt Design Editor",
-    "version": "2026.11.30",
-    "url": "https://design.volt.link"
-  },
-  "meta": {
-    "name": "Event list",
-    "description": "Insta post"
-  },
-  "document": {
-    "canvas": "instagram-post",
-    "pageCount": 1
-  },
-  "pages": [
+ "format": "volt-design",
+ "version": 2,
+ "generator": {
+  "name": "Volt Design Editor",
+  "version": "2026.12.06",
+  "url": "https://design.volt.link"
+ },
+ "meta": {
+  "name": "Event list",
+  "description": "Insta post, the next 3 events from a table (CSV or calendar)"
+ },
+ "documents": [
+  {
+   "canvas": "instagram-post",
+   "pages": [
     {
-      "layout": "text-top",
-      "background": {
-        "color": "purple"
+     "direction": "grid",
+     "gap": 80,
+     "background": {
+      "color": "purple"
+     },
+     "overflow": "continue",
+     "blocks": [
+      {
+       "id": "n1",
+       "type": "logo",
+       "script": "Latn",
+       "color": "auto",
+       "width": {
+        "columns": 1,
+        "of": 4
+       },
+       "grid": {
+        "column": 3,
+        "row": 0,
+        "columns": 1,
+        "rows": 1,
+        "align": "top"
+       }
       },
-      "logo": {
-        "show": "logo",
-        "width": {
-          "columns": 1,
-          "of": 4
+      {
+       "id": "n2",
+       "type": "group",
+       "direction": "column",
+       "gap": 80,
+       "grid": {
+        "column": 0,
+        "row": 0,
+        "columns": 4,
+        "rows": 1,
+        "align": "top"
+       },
+       "children": [
+        {
+         "id": "n3",
+         "type": "text",
+         "style": "title",
+         "color": "auto",
+         "text": "Nächste\nEvents"
         },
-        "script": "Latn",
-        "color": "auto"
+        {
+         "id": "ev",
+         "type": "group",
+         "direction": "row",
+         "gap": 40,
+         "collapsed": true,
+         "variables": {
+          "columns": [
+           "date",
+           "title",
+           "details",
+           "color",
+           "image"
+          ],
+          "open": true,
+          "rows": [
+           {
+            "date": "21.1. 18 Uhr",
+            "title": "Online Meet & Greet BW",
+            "details": "volt.link/meet-voltbw",
+            "color": "blue",
+            "image": ""
+           },
+           {
+            "date": "28.1. 19 Uhr",
+            "title": "Kampagnenauftakt",
+            "details": "Kulturzentrum Merlin, Auguststr. 72, Stuttgart",
+            "color": "yellow",
+            "image": ""
+           },
+           {
+            "date": "21.2. 18 Uhr",
+            "title": "Online Meet & Greet BW",
+            "details": "volt.link/meet-voltbw",
+            "color": "green",
+            "image": ""
+           }
+          ]
+         },
+         "children": [
+          {
+           "id": "evi",
+           "type": "image",
+           "style": "event",
+           "width": {
+            "columns": 1,
+            "of": 4
+           },
+           "bind": {
+            "asset": "image"
+           }
+          },
+          {
+           "id": "evc",
+           "type": "group",
+           "direction": "column",
+           "gap": 40,
+           "children": [
+            {
+             "id": "evd",
+             "type": "text",
+             "style": "headline-1",
+             "color": "blue",
+             "text": "{{date}}",
+             "bind": {
+              "color": "color"
+             }
+            },
+            {
+             "id": "evt",
+             "type": "text",
+             "style": "subtitle",
+             "color": "auto",
+             "text": "**{{title}}**\n_{{details}}_"
+            }
+           ]
+          }
+         ]
+        }
+       ]
       }
+     ]
     }
-  ],
-  "blocks": [
-    {
-      "id": "n6",
-      "type": "text",
-      "style": "title",
-      "color": "auto",
-      "text": "Nächste\nEvents"
-    },
-    {
-      "id": "n11",
-      "type": "group",
-      "direction": "row",
-      "gap": 40,
-      "children": [
-        {
-          "id": "n7",
-          "type": "image",
-          "style": "event",
-          "width": {
-            "columns": 1,
-            "of": 4
-          }
-        },
-        {
-          "id": "n10",
-          "type": "group",
-          "direction": "column",
-          "gap": 40,
-          "children": [
-            {
-              "id": "n8",
-              "type": "text",
-              "style": "headline-1",
-              "color": "blue",
-              "text": "21.1. 18 Uhr"
-            },
-            {
-              "id": "n9",
-              "type": "text",
-              "style": "subtitle",
-              "color": "auto",
-              "text": "**Online Meet & Greet BW**\n_volt.link/meet-voltbw_"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "n16",
-      "type": "group",
-      "direction": "row",
-      "gap": 40,
-      "children": [
-        {
-          "id": "n12",
-          "type": "image",
-          "style": "event",
-          "width": {
-            "columns": 1,
-            "of": 4
-          }
-        },
-        {
-          "id": "n15",
-          "type": "group",
-          "direction": "column",
-          "gap": 40,
-          "children": [
-            {
-              "id": "n13",
-              "type": "text",
-              "style": "headline-1",
-              "color": "yellow",
-              "text": "28.1. 19 Uhr"
-            },
-            {
-              "id": "n14",
-              "type": "text",
-              "style": "subtitle",
-              "color": "auto",
-              "text": "**Kampagnenauftakt**\nKulturzentrum Merlin, Auguststr. 72, Stuttgart"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "n21",
-      "type": "group",
-      "direction": "row",
-      "gap": 40,
-      "children": [
-        {
-          "id": "n17",
-          "type": "image",
-          "style": "event",
-          "width": {
-            "columns": 1,
-            "of": 4
-          }
-        },
-        {
-          "id": "n20",
-          "type": "group",
-          "direction": "column",
-          "gap": 40,
-          "children": [
-            {
-              "id": "n18",
-              "type": "text",
-              "style": "headline-1",
-              "color": "green",
-              "text": "21.2. 18 Uhr"
-            },
-            {
-              "id": "n19",
-              "type": "text",
-              "style": "subtitle",
-              "color": "auto",
-              "text": "**Online Meet & Greet BW**\n_volt.link/meet-voltbw_"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "assets": []
+   ]
+  }
+ ],
+ "assets": []
 }

@@ -152,9 +152,10 @@ const phOf = (n, bar) =>
 let PH = false;
 function measureText(ctx, n, W, d, align) {
   const T = TS[n.size] || TS.sub;
-  const lines = [],
-    empty = !String(n.text ?? '').trim();
-  (empty ? phOf(n, IN_BAR > 0) : String(n.text))
+  const raw = String(n.text ?? '').replace(VAR_RE, '') /* (a variable without a value: nothing) */,
+    lines = [],
+    empty = !raw.trim();
+  (empty ? phOf(n, IN_BAR > 0) : raw)
     .replace(/\r/g, '')
     .split(/\n[ \t]*\n/)
     .forEach((p, pi) => {

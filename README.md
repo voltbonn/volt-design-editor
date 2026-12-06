@@ -49,6 +49,8 @@ Cloudflare keeps every file for up to 4 hours. Without a version in the address,
 | `js/reorder.js`                                              | Moving blocks in the preview: the others make room, animated; Escape cancels                                                           |
 | `js/layers.js`, `js/popups.js`, `js/events.js`               | The layers panel and its menus                                                                                                         |
 | `js/vendor/sortable.min.js`                                  | [SortableJS](https://github.com/SortableJS/Sortable) 1.15.7 (MIT, `js/vendor/sortable.LICENSE.txt`): drag and drop in the layers panel |
+| `js/variables.js`                                            | Variables (`{{name}}`) and repetitions: values, colours, icons and images from them, CSV and iCal import                               |
+| `js/textedit.js`, `js/vartable.js`, `css/variables-ui.css`   | The text fields with bold, italic and variables, the variable boxes of groups and the table of repetitions                             |
 | `js/project-file.js`                                         | Save files: writing and reading them, loading templates                                                                                |
 | `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js`        | Export to images, PDF (also PDF/X-4 for print), SVG and ZIP                                                                            |
 | `js/library.js`                                              | Your designs in the browser (IndexedDB), autosave, the Save button, Home                                                               |

@@ -156,7 +156,7 @@ document.addEventListener('change', async (e) => {
 });
 document.addEventListener('input', (e) => {
   const d = e.target.dataset;
-  if (d.k === 'text') {
+  if (d.k === 'text' && e.target.tagName === 'TEXTAREA') {
     find(d.id).node.text = e.target.value;
     grow(e.target);
     draw();

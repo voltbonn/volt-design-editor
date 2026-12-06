@@ -195,6 +195,8 @@ function paginate(d) {
       heads.push(n.id);
     } else segs[segs.length - 1].push(n);
   }
+  /* the blocks with the values of their variables, repeating groups as their copies (js/variables.js) */
+  if (hasAnyVars(d)) segs.forEach((s, k) => (segs[k] = resolveBlocks(s, pageScope(d, k), d)));
   const sets = [];
   const v = { fmt: fmtOf(d), bg: 'purple', root: { children: [] } }; /* measuring only needs the format */
   segs.forEach((blocks, k) => {

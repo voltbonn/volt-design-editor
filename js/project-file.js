@@ -120,6 +120,8 @@ const KNOWN = [
   'collapsed',
   'align',
   'verticalAlign',
+  'variables',
+  'bind',
 ];
 /* the group settings (GROUP) in the file, the same for a group and a page: direction, gap, align (where the
    blocks of a column sit), verticalAlign (where the blocks of a row sit) */
@@ -228,6 +230,9 @@ function docToFile(d, { zip = false } = {}) {
     if (n.g && n.g.spot) b.grid.place = FILE_NAMES.logoPos[n.g.spot];
     /* the place of a block in a free group: px from its top left, width (and height of images) */
     if (n.fr) b.free = { x: n.fr.x, y: n.fr.y, width: n.fr.w, ...(n.fr.h ? { height: n.fr.h } : {}) };
+    /* variables (js/variables.js): a group's values and rows; a colour, icon or image from a variable */
+    if (n.type === 'section' && varsToFile(n.vars)) b.variables = varsToFile(n.vars);
+    if (n.bind && Object.keys(n.bind).length) b.bind = { ...n.bind };
     return { ...n.x, ...b };
   };
   normalizeDoc(d);
@@ -241,6 +246,7 @@ function docToFile(d, { zip = false } = {}) {
       background,
       overflow: p.overflow === false ? 'cut' : 'continue',
       ...(p.collapsed ? { collapsed: true } : {}),
+      ...(varsToFile(p.vars) ? { variables: varsToFile(p.vars) } : {}),
       /* automatic pages after it that are folded in the list: the ids of their first blocks */
       ...(p.foldAuto && p.foldAuto.length ? { collapsedAutoPages: [...p.foldAuto] } : {}),
       blocks: blocks.map(block),
@@ -272,6 +278,16 @@ function docToFile(d, { zip = false } = {}) {
     });
     return c;
   });
+  const cached = Object.entries(usedCache(d)).map(([key, src]) => {
+    const m = /^data:([^;,]+)/.exec(src),
+      e = { id: key, type: 'image', mimeType: m ? m[1] : undefined, cache: true, src };
+    if (zip && m) {
+      const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }[m[1]] || 'bin';
+      e.src = `assets/cache-${files.length + 1}.${ext}`;
+      files.push({ name: e.src, blob: dataUrlToBlob(src) });
+    }
+    return e;
+  });
   const data = {
     ...d.extra,
     format: FILE_FORMAT,
@@ -279,7 +295,7 @@ function docToFile(d, { zip = false } = {}) {
     generator: { name: APP.name, version: APP.version, url: APP.url },
     meta: { ...d.meta, created: d.meta?.created || now, modified: now },
     documents: [document, ...more],
-    assets: [...assets.values()],
+    assets: [...assets.values(), ...cached],
   };
   return { data, files };
 }
@@ -394,6 +410,14 @@ async function fileToDoc(data, ctx = {}) {
       };
     const spot = g && fromFile('logoPos', g.place);
     if (n && n.type === 'logo' && n.g && spot) n.g.spot = spot;
+    if (n && b.bind) {
+      const bd = bindFromFile(b.bind);
+      if (bd) n.bind = bd;
+    }
+    if (n && n.type === 'section' && b.variables) {
+      const v = varsFromFile(b.variables);
+      if (v) n.vars = v;
+    }
     const f = b && b.free;
     if (n && f && +f.width > 0) {
       n.fr = { x: Math.round(+f.x) || 0, y: Math.round(+f.y) || 0, w: Math.round(+f.width) };
@@ -492,6 +516,10 @@ async function fileToDoc(data, ctx = {}) {
       },
     });
     if (q.collapsed === true) p.collapsed = true;
+    if (q.variables) {
+      const v = varsFromFile(q.variables);
+      if (v) p.vars = v;
+    }
     if (Array.isArray(q.collapsedAutoPages)) {
       const ids = q.collapsedAutoPages.filter((v) => typeof v === 'string');
       if (ids.length) p.foldAuto = ids;
@@ -512,6 +540,7 @@ async function fileToDoc(data, ctx = {}) {
       'overflow',
       'collapsed',
       'collapsedAutoPages',
+      'variables',
       'blocks',
     ]);
     return p;
@@ -525,10 +554,13 @@ async function fileToDoc(data, ctx = {}) {
       children.push(...(q.blocks || []).map(block).filter(Boolean));
     });
   } else children = (data.blocks || []).map(block).filter(Boolean);
+  const cache = {};
+  for (const a of data.assets || []) if (a.cache === true && srcOf[a.id]) cache[a.id] = srcOf[a.id];
   const d = {
     fmt,
     pages: pages.length ? pages : [page0(fmt)],
     root: N.section(children),
+    ...(Object.keys(cache).length ? { cache } : {}),
     view: docIn.view && docIn.view.zoom > 0 ? { ...docIn.view } : undefined,
     meta: data.meta ? { ...data.meta } : undefined,
     extra: extras(data, [

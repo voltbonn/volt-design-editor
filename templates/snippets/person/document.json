@@ -8,7 +8,7 @@
   },
   "meta": {
     "name": "Person",
-    "description": "Round photo, name and role",
+    "description": "Round photo, name and role, with variables",
     "icon": "person"
   },
   "document": {
@@ -46,6 +46,9 @@
           "width": {
             "columns": 1,
             "of": 4
+          },
+          "bind": {
+            "asset": "photo"
           }
         },
         {
@@ -59,18 +62,31 @@
               "type": "text",
               "style": "headline-1",
               "color": "auto",
-              "text": "Damian\nBoeselager"
+              "text": "{{name}}"
             },
             {
               "id": "n125",
               "type": "text",
               "style": "subtitle",
               "color": "purple-light",
-              "text": "MEP & Volt Mitgründer"
+              "text": "{{role}}"
             }
           ]
         }
-      ]
+      ],
+      "collapsed": true,
+      "variables": {
+        "columns": [
+          "name",
+          "role",
+          "photo"
+        ],
+        "values": {
+          "name": "Damian\nBoeselager",
+          "role": "MEP & Volt Mitgründer"
+        },
+        "open": true
+      }
     }
   ],
   "assets": []

@@ -50,8 +50,19 @@ const colorLabel = (n) => {
     ? `Auto <small>(${colorName(autoColor(n, v), n)})</small>`
     : colorName(n.color, n);
 };
-const colorTrig = (n) =>
-  trig(`color:${n.id}`, `<span class="sw0" style="background:${swatchOf(n, pvOf(n))}"></span>`, colorLabel(n));
+const colorTrig = (n) => {
+  /* a colour from a variable: its name, and the colour of its value here */
+  if (n.bind?.color) {
+    const val = varValueFor(n.id, n.bind.color),
+      t = colorToken(val);
+    return trig(
+      `color:${n.id}`,
+      `<span class="sw0" style="background:${t && t !== 'auto' ? PAL[t] : swatchOf(n, pvOf(n))}"></span>`,
+      bindLabel(n.bind.color, val),
+    );
+  }
+  return trig(`color:${n.id}`, `<span class="sw0" style="background:${swatchOf(n, pvOf(n))}"></span>`, colorLabel(n));
+};
 function fmtThumb(f, c) {
   const r = FMT[f].h / FMT[f].w,
     w = Math.min(40, Math.round(26 / r)),
@@ -124,11 +135,18 @@ function fields(n, inGrid = false) {
       return (
         trig(`size:${n.id}`, '', TS[n.size].name + fitTag(n)) +
         colorTrig(n) +
-        `<textarea data-id="${n.id}" data-k="text" aria-label="Text" rows="1" dir="auto" placeholder="${esc(phOf(n, inBar(n.id)))}" title="**bold**, _italic_, an empty line starts a new paragraph">${esc(n.text)}</textarea>`
+        /* the text field (js/textedit.js): bold and italic as they look, variables as badges */
+        `<div class="tx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text" data-id="${n.id}" data-k="text" dir="auto" spellcheck="true" data-ph="${esc(phOf(n, inBar(n.id)))}" title="**bold**, _italic_, {{variable}}, an empty line starts a new paragraph. Right click: variables">${txHtml(n.text || '', n.id)}</div>`
       );
     case 'icon':
       return (
-        trig(`icon:${n.id}`, `<span class="ico">${iconThumb(n.icon)}</span>`, esc(iconOf(n.icon).label)) +
+        (n.bind?.icon
+          ? trig(
+              `icon:${n.id}`,
+              `<span class="ico">${iconThumb(iconKey(varValueFor(n.id, n.bind.icon)) || n.icon)}</span>`,
+              bindLabel(n.bind.icon, varValueFor(n.id, n.bind.icon)),
+            )
+          : trig(`icon:${n.id}`, `<span class="ico">${iconThumb(n.icon)}</span>`, esc(iconOf(n.icon).label))) +
         colorTrig(n) +
         '<span class="fbreak"></span>' +
         trig(`rot:${n.id}`, `<span class="ico">${rotIcon(+n.rot || 0)}</span>`, rotName(+n.rot || 0)) +
@@ -143,7 +161,7 @@ function fields(n, inGrid = false) {
           'wide',
         ) +
         (inGrid ? '' : trig(`imgw:${n.id}`, '', `Width ${n.width}px`)) +
-        `<label class="pick"><span class="th ${esc(n.style)}" style="${n.src ? `background-image:url('${n.src}')` : ''}">${n.src ? '' : ms(n.style === 'person' ? 'person' : 'image')}</span>${n.src ? 'Change photo…' : 'Choose photo…'}<input class="vh" type="file" accept="image/*" data-file="${n.id}"></label>`
+        imagePick(n)
       );
     case 'divider':
       return (
@@ -171,6 +189,16 @@ function fields(n, inGrid = false) {
       );
   }
   return '';
+}
+/* the photo of an image block: choose one, or take it from a variable (then its value here is shown) */
+function imagePick(n) {
+  const b = n.bind?.asset,
+    val = b ? varValueFor(n.id, b) : '',
+    src = (b && imageSrc(val)) || n.src;
+  return (
+    `<div class="pickrow"><label class="pick"><span class="th ${esc(n.style)}" style="${src ? `background-image:url('${src}')` : ''}">${src ? '' : ms(n.style === 'person' ? 'person' : 'image')}</span>${b ? `<span class="grow">${bindLabel(b, /^data:/.test(val) ? 'uploaded' : val.replace(/^asset:/, ''))}</span>` : n.src ? 'Change photo…' : 'Choose photo…'}<input class="vh" type="file" accept="image/*" data-file="${n.id}"></label>` +
+    `<button class="dd vuse" data-pop="vbind:${n.id}" aria-haspopup="true" aria-expanded="false" title="Take the photo from a variable">${b ? ms('expand_more') : VAR_ICON}</button></div>`
+  );
 }
 /* where a block of a grid group sits: column and row (from 1), columns × rows */
 function gridPos(n) {
@@ -226,7 +254,8 @@ function layer(n, parent = null, kidsHtml = null) {
       n.dir === 'column'
         ? `<span class="gbadge" title="Gap between the blocks, change it in the menu">Gap ${n.gap}</span>`
         : '';
-    return `<div class="node sec${shut ? ' shut' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span>${typeBadge(n)}${gap}${pos}${fold(n.id, shut)}</div>${kids('Empty. Drag blocks here.')}</div>`;
+    const vb = isBarIn(n, parent) ? '' : varBoxOf(n);
+    return `<div class="node sec${shut ? ' shut' : ''}${vb ? ' hasv' : ''}" data-node="${n.id}"><div class="shd hd">${hdl}${menu('hmenu', `<span>Group</span>`)}<span class="grow"></span>${isRepeat(n) ? `<span class="gbadge" title="Repeats once per row of its table">${n.vars.rows.length}×</span>` : ''}${typeBadge(n)}${gap}${pos}${fold(n.id, shut)}${vb}</div>${kids('Empty. Drag blocks here.')}</div>`;
   }
   return `<div class="node" data-node="${n.id}"><div class="card"><div class="hd">${hdl}${menu('bmenu', `<b>${BLOCKS[n.type][1]}</b>`)}<span class="grow"></span>${pos}</div><div class="fields">${fields(n, inGrid && !(parent && parent.dir === 'grid' && smallGrid(n)) && !(n.type === 'logo' && n.g?.spot))}</div></div></div>`;
 }
@@ -315,7 +344,7 @@ function renderTree0() {
             ? ''
             : '<div class="empty pe">Empty page. Add text, icons, images or mini templates.</div>',
         acts = `<div class="pacts"><button class="pact" data-addpage="${k}" title="A new page after this one">${ms('add')}Add page</button><button class="pact" data-pop="add:${heads[k + 1] || ''}" aria-haspopup="true" aria-expanded="false">${ms('add')}Add block${ms('expand_more')}</button></div>`;
-      return `<section class="pg${pg.collapsed ? ' shut' : ''}${hide ? ' endshut' : ''}" aria-label="${pageName(k)}">${head}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
+      return `<section class="pg${pg.collapsed ? ' shut' : ''}${hide ? ' endshut' : ''}" aria-label="${pageName(k)}">${head}${pageVarBox(k)}<div class="blist" data-page="${k}">${body}${empty}</div>${acts}</section>`;
     })
     .join('');
 }
@@ -344,6 +373,7 @@ function render() {
 function refreshTree() {
   const a = document.activeElement,
     tid = a && a.dataset && a.dataset.id,
+    tx = a && a.classList && a.classList.contains('tx') ? txSel(a) : null,
     s = a && a.selectionStart,
     e = a && a.selectionEnd,
     sc = document.getElementById('pscroll').scrollTop;
@@ -351,7 +381,13 @@ function refreshTree() {
   renderTree();
   document.querySelectorAll('#tree textarea').forEach(grow);
   document.getElementById('pscroll').scrollTop = sc;
-  if (tid) {
+  if (tid && tx) {
+    const t = document.querySelector(`#tree .tx[data-id="${tid}"]`);
+    if (t) {
+      t.focus({ preventScroll: true });
+      txSetSel(t, tx[0], tx[1]);
+    }
+  } else if (tid) {
     const t = document.querySelector(`#tree textarea[data-id="${tid}"]`);
     if (t) {
       t.focus({ preventScroll: true });

@@ -96,7 +96,14 @@ function allowed(n, d) {
   }
   return s;
 }
-const colorKey = (n, d) => (n.color === 'auto' || !allowed(n, d).has(n.color) ? autoColor(n, d) : n.color);
+const colorKey = (n, d) =>
+  n.color === 'auto'
+    ? autoColor(n, d)
+    : allowed(n, d).has(n.color)
+      ? n.color
+      : n._near /* a colour from a variable: the nearest one that works here */
+        ? nearestAllowed(n, d)
+        : autoColor(n, d);
 const colorOf = (n, d) => PAL[colorKey(n, d)] || PAL.white;
 const MULTI_CSS = {
   multi: `linear-gradient(135deg,${PAL.white} 0 40%,${PAL['purple-light']} 40% 70%,${PAL.purple} 70%)`,
@@ -112,7 +119,7 @@ function fixColors() {
     const v = pv(D, i, p.blocks);
     /* blocks in a bar follow the bar's colour */
     const fx = (n, v, parent) => {
-      if (n.color && n.color !== 'auto' && !allowed(n, v).has(n.color)) n.color = 'auto';
+      if (n.color && n.color !== 'auto' && !n._near && !allowed(n, v).has(n.color)) n.color = 'auto';
       const inner = isBarIn(n, parent) ? barView(n, v) : v;
       (n.children || []).forEach((c) => fx(c, inner, n));
     };

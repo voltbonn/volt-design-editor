@@ -153,16 +153,16 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 
 ## Blocks
 
-| type         | Fields                                                                                                                                                                                                                                                                                                                                                               |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`       | `style` (`title`, `headline-1`, `subtitle`, `headline-2`, `headline-3`, `text`, `text-small`), `color`, `text`, `fit` (optional, `{ "shrink": true, "grow": true }`: every line gets the font size that makes it as wide as the box, smaller when too wide, bigger when narrower). In the text, `**bold**` and `_italic_` work. An empty line starts a new paragraph |
-| `icon`       | `icon` (an id from `assets/assets.json`, or `{ "asset": "icon-1" }` for an uploaded SVG), `width`, `color`, `rotation` (optional, degrees: `7`, `-7`, `45`, `90`, `135`, `180`, `-135`, `-90`, `-45`; only the drawing turns, the icon takes the same room)                                                                                                          |
-| `image`      | `style` (`event`, `person`, `photo`), `width`, `asset` (missing = placeholder)                                                                                                                                                                                                                                                                                       |
-| `divider`    | `width`, `color`                                                                                                                                                                                                                                                                                                                                                     |
-| `claim`      | `lang`, `color`                                                                                                                                                                                                                                                                                                                                                      |
-| `logo`       | `script`, `color`, `width` (optional: Tiny 80 px, one column, or full width when left out)                                                                                                                                                                                                                                                                                                                                |
-| `group`      | `direction` (`column`, `row`, `grid` or `free`), `gap` (px: 80 or 40, only used by columns), `children`. A bar chart also has `chart` (`"bar"`) and `rows`; its bars have `value` and `color`. `collapsed: true` hides its blocks in the editor's list                                                                                                                                                                       |
-| `page-break` | Only in version 1 files: the next block starts a new page                                                                                                                                                                                                                                                                                                            |
+| type         | Fields                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`       | `style` (`title`, `headline-1`, `subtitle`, `headline-2`, `headline-3`, `text`, `text-small`), `color`, `text`, `fit` (optional, `{ "shrink": true, "grow": true }`: every line gets the font size that makes it as wide as the box, smaller when too wide, bigger when narrower). In the text, `**bold**` and `_italic_` work, and `{{name}}` is a variable (see below). An empty line starts a new paragraph |
+| `icon`       | `icon` (an id from `assets/assets.json`, or `{ "asset": "icon-1" }` for an uploaded SVG), `width`, `color`, `rotation` (optional, degrees: `7`, `-7`, `45`, `90`, `135`, `180`, `-135`, `-90`, `-45`; only the drawing turns, the icon takes the same room)                                                                                                                                                    |
+| `image`      | `style` (`event`, `person`, `photo`), `width`, `asset` (missing = placeholder)                                                                                                                                                                                                                                                                                                                                 |
+| `divider`    | `width`, `color`                                                                                                                                                                                                                                                                                                                                                                                               |
+| `claim`      | `lang`, `color`                                                                                                                                                                                                                                                                                                                                                                                                |
+| `logo`       | `script`, `color`, `width` (optional: Tiny 80 px, one column, or full width when left out)                                                                                                                                                                                                                                                                                                                     |
+| `group`      | `direction` (`column`, `row`, `grid` or `free`), `gap` (px: 80 or 40, only used by columns), `children`. A bar chart also has `chart` (`"bar"`) and `rows`; its bars have `value` and `color`. `collapsed: true` hides its blocks in the editor's list                                                                                                                                                         |
+| `page-break` | Only in version 1 files: the next block starts a new page                                                                                                                                                                                                                                                                                                                                                      |
 
 ### Grid groups
 
@@ -190,6 +190,32 @@ A group with `"chart": "bar"` is a bar chart. Its groups with `direction` `colum
 ] }
 ```
 
+### Variables and repetitions
+
+A text can contain variables: `{{date}}`. Names are letters, digits, `_`, `.` and `-`. Their values are set on a group around the text, or on its page, in `variables`; the nearest one wins (a group inside overrides the group around it, and every group overrides the page). A variable no group or page around it has a value for is drawn as nothing (the editor shows it struck through).
+
+```json
+{ "type": "group", "direction": "row", "variables": {
+  "columns": ["date", "title", "color"],
+  "values": { "date": "21.1. 18 Uhr", "title": "Meet & Greet", "color": "blue" },
+  "open": true
+}, "children": [ … ] }
+```
+
+- `columns` (optional): the names, in the order the editor shows them
+- `values` (optional): name → value, always strings
+- `rows` (optional): a list of `values`. Then the group repeats once per row, one below the other (`gap` px between them, default 80), each copy with the values of its row; `values` are not used then
+- `source` (optional): where the rows came from: `{ "kind": "csv", "name": "events.csv" }` or `{ "kind": "ical", "url": "https://…/calendar.ics", "count": 6 }` (or `name` for an uploaded file), plus `at`, when it was imported. The editor uses it to load a calendar again
+- `open` (optional): `true` when the editor shows the variables of the group, `false` when they are folded
+
+Pages take `variables` too (without `rows`).
+
+A block can also take its colour, icon or image from a variable: `"bind": { "color": "color" }`, `{ "icon": "icon" }` or, on images, `{ "asset": "image" }` (the value is the name of the variable). The block's own `color`, `icon` or `asset` is used while the variable has no value.
+
+- colour values: a colour token (`blue`, `blue-light`), its name (`Blue Light`), a German name (`hellblau`, `dunkelgrün`), a hex code (`#82D0F4`) or `rgb(…)`. The nearest colour allowed on the page is used
+- icon values: an icon id from `assets/assets.json` or its label
+- image values: a URL, a `data:` URL, or the `id` of a cached asset (below)
+
 ## Assets
 
 ```json
@@ -197,3 +223,5 @@ A group with `"chart": "bar"` is a bar chart. Its groups with `direction` `colum
 ```
 
 `src` is usually a path inside the ZIP (`assets/image-1.jpg`). It can also be a `data:` URL or a URL. In an unzipped template, paths are relative to its `document.json`. Uploaded SVG icons are assets with `"type": "icon"` and a `label`.
+
+Images that variables use are kept in the file as assets with `"cache": true`, so the design works without the internet. Their `id` is the URL they came from (or `asset:<name>` for an uploaded one), the value the variable has: `{ "id": "https://example.org/photo.jpg", "type": "image", "cache": true, "src": "assets/cache-1.jpg" }`.
