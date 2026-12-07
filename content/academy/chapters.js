@@ -8,7 +8,7 @@ export const PARTS = [
   { id: 'social', title: 'Social media' },
   { id: 'photo', title: 'Photos and video' },
   { id: 'print', title: 'Documents and print' },
-  { id: 'more', title: 'More' },
+  { id: 'more', title: 'More guidelines' },
 ];
 
 export const CHAPTERS = [
@@ -39,4 +39,14 @@ export const CHAPTERS = [
 
   { slug: 'documents', title: 'Documents and slides', part: 'print', file: 'documents.mdx' },
   { slug: 'print', title: 'Print material', part: 'print', file: 'print.mdx' },
+  { slug: 'presentations', title: 'Presentations', part: 'print', file: 'presentations.mdx' },
+
+  { slug: 'design-principles', title: 'Design principles', part: 'more', file: 'design-principles.mdx' },
+  { slug: 'brand-voice', title: 'Brand and voice', part: 'more', file: 'brand-voice.mdx' },
+  { slug: 'accessibility', title: 'Accessibility', part: 'more', file: 'accessibility.mdx' },
+  { slug: 'websites', title: 'Websites', part: 'more', file: 'websites.mdx' },
+  { slug: 'ui-components', title: 'Digital components', part: 'more', file: 'ui-components.mdx', parent: 'websites' },
+  { slug: 'newsletter', title: 'Newsletter', part: 'more', file: 'newsletter.mdx' },
+  { slug: 'files-export', title: 'Files and export', part: 'more', file: 'files-export.mdx' },
+  { slug: 'glossary', title: 'Glossary', part: 'more', file: 'glossary.mdx' },
 ];
