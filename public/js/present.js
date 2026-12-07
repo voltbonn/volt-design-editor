@@ -95,10 +95,8 @@ function startPresentation(key = 'first') {
     return;
   }
   PRES.sig = '';
-  const url = `${location.pathname}${location.search}#/present/${PRES.eid}/${encodeURIComponent(key)}`,
-    w = Math.min(1280, screen.availWidth || 1280),
-    h = Math.min(800, screen.availHeight || 800);
-  const win = window.open(url, 'volt-design-present', `popup,width=${w},height=${h}`);
+  const url = `${location.pathname}${location.search}#/present/${PRES.eid}/${encodeURIComponent(key)}`;
+  const win = window.open(url, 'volt-design-present', presPlace());
   if (!win) {
     showModal(
       'The presentation could not open',
@@ -111,6 +109,35 @@ function startPresentation(key = 'first') {
   PRES.key = key;
   PRES.seen = Date.now();
   setPresLive(true);
+  presOtherScreen(win);
+}
+/* the presentation opens in a window of its own, beside the editor so you can keep editing: on the half of
+   the screen the editor leaves free, or at least over the part of the editor that is farther away */
+function presPlace() {
+  const S = screen,
+    aw = S.availWidth || 1280,
+    ah = S.availHeight || 800,
+    al = S.availLeft || 0,
+    at = S.availTop || 0,
+    w = Math.round(Math.min(1280, aw * 0.6)),
+    h = Math.round(Math.min(ah - 40, w * 0.625)),
+    mid = window.screenX + window.outerWidth / 2,
+    left = mid > al + aw / 2 ? al + 16 : al + aw - w - 16;
+  return `popup,width=${w},height=${h},left=${Math.round(left)},top=${at + 40}`;
+}
+/* with a second screen: the presentation goes there, as big as that screen (the browser asks once whether
+   the site may place windows on all screens) */
+async function presOtherScreen(win) {
+  try {
+    if (!screen.isExtended || !window.getScreenDetails) return;
+    const sd = await window.getScreenDetails(),
+      other = sd.screens.find((x) => x !== sd.currentScreen);
+    if (!other || !win || win.closed) return;
+    win.moveTo(other.availLeft, other.availTop);
+    win.resizeTo(other.availWidth, other.availHeight);
+  } catch (_) {
+    /* not allowed or not supported: it stays beside the editor */
+  }
 }
 function stopPresentation() {
   presSend({ t: 'stop', eid: presEid() });
