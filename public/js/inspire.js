@@ -25,44 +25,39 @@ const INSP_ITEMS = [
   ['story-bottom-center.webp', 1080 / 1920, 'Story: The new Volt Europa board, a group photo'],
 ].map(([f, a, alt, big]) => ({ f, a, alt, big }));
 /* blocks of 3 × 3 cells, each a set of places [x, y, w, h]. The blocks flow in a simple grid (one block wide on
-   phones, two or three where there is room). A design never fills a block alone; 2 × 2 only for one that should
-   stand out (big) */
-const iS = (x, y) => [x, y, 1, 1], // a cell
-  iT = (x, y) => [x, y, 1, 2], // tall
-  iT3 = (x, y) => [x, y, 2, 3], // big tall
-  iB2 = (x, y) => [x, y, 2, 2], // big square
-  iW = (x, y) => [x, y, 2, 1], // wide
-  iRow = (y) => [0, y, 3, 1], // full width
-  iCol = (x) => [x, 0, 1, 3]; // full height
-const INSP_BLOCKS = [
-  /* upright designs (posts, stories, reel covers) */
-  [iT3(0, 0), iT(2, 0), iS(2, 2)],
-  [iT3(0, 0), iS(2, 0), iT(2, 1)],
-  [iT(0, 0), iS(0, 2), iT3(1, 0)],
-  [iS(0, 0), iT(0, 1), iT3(1, 0)],
-  [iT3(0, 0), iS(2, 0), iS(2, 1), iS(2, 2)],
-  [iS(0, 0), iS(0, 1), iS(0, 2), iT3(1, 0)],
-  [iT(0, 0), iT(1, 0), iT(2, 0), iS(0, 2), iS(1, 2), iS(2, 2)],
-  [iS(0, 0), iS(1, 0), iS(2, 0), iT(0, 1), iT(1, 1), iT(2, 1)],
-  [iT(0, 0), iS(1, 0), iS(2, 0), iT(1, 1), iT(2, 1), iS(0, 2)],
-  [iS(0, 0), iT(1, 0), iT(2, 0), iT(0, 1), iS(1, 2), iS(2, 2)],
-  [iT(0, 0), iS(1, 0), iT(2, 0), iT(1, 1), iS(0, 2), iS(2, 2)],
-  [iS(0, 0), iT(1, 0), iS(2, 0), iT(0, 1), iS(1, 2), iT(2, 1)],
-  [iT3(0, 0), iCol(2)],
-  [iCol(0), iT3(1, 0)],
-  [iCol(0), iCol(1), iCol(2)],
-  /* one that stands out */
-  [iB2(0, 0), iT(2, 0), iS(0, 2), iS(1, 2), iS(2, 2)],
-  [iT(0, 0), iB2(1, 0), iS(0, 2), iS(1, 2), iS(2, 2)],
-  [iS(0, 0), iS(1, 0), iS(2, 0), iB2(0, 1), iS(2, 1), iS(2, 2)],
-  /* squares */
-  [iS(0, 0), iS(1, 0), iS(2, 0), iS(0, 1), iS(1, 1), iS(2, 1), iS(0, 2), iS(1, 2), iS(2, 2)],
-  /* landscape designs */
-  [iW(0, 0), iS(2, 0), iS(0, 1), iW(1, 1), iRow(2)],
-  [iRow(0), iS(0, 1), iS(1, 1), iS(2, 1), iW(0, 2), iS(2, 2)],
-  [[0, 0, 3, 2], iRow(2)],
-  [iRow(0), iRow(1), iRow(2)],
-];
+   phones, two or three where there is room). Every way to cut a block into rectangles is one, except the whole
+   block: a design never fills a block alone (2 × 2 only for one that should stand out, see inspFit) */
+const INSP_BLOCKS = (() => {
+  const out = [],
+    take = (grid, places) => {
+      const k = grid.indexOf(0);
+      if (k < 0) return void out.push(places);
+      const x = k % 3,
+        y = (k / 3) | 0;
+      for (let w = 1; x + w <= 3; w++)
+        for (let h = 1; y + h <= 3; h++) {
+          if (w === 3 && h === 3) continue;
+          let free = true;
+          for (let i = 0; i < w && free; i++) for (let j = 0; j < h; j++) if (grid[(y + j) * 3 + x + i]) free = false;
+          if (!free) continue;
+          const g = grid.slice();
+          for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) g[(y + j) * 3 + x + i] = 1;
+          take(g, [...places, [x, y, w, h]]);
+        }
+    };
+  take(new Array(9).fill(0), []);
+  return out;
+})();
+/* a block with a straight cut right through it shows the grid more; each a small cost. And every block a small
+   cost of its own, fixed but different for each, so the choice varies a little like by chance */
+const INSP_BCOST = INSP_BLOCKS.map((b, bi) => {
+  let cuts = 0;
+  for (const v of [1, 2]) {
+    if (b.every(([x, , w]) => x >= v || x + w <= v)) cuts++;
+    if (b.every(([, y, , h]) => y >= v || y + h <= v)) cuts++;
+  }
+  return cuts * 0.08 + ((Math.sin(bi * 12.9898 + 4.1) * 43758.5453) % 1 + 1) % 1 * 0.15;
+});
 /* how well design it sits in a place of w × h cells. It fits whole (contain), and the free space may only be along
    the longer side of the design: an upright design never goes into a place that is wider than it is */
 const INSP_G = 0.09; // the gap, against a cell
@@ -115,7 +110,7 @@ function inspLayout(items) {
       INSP_BLOCKS.forEach((b, bi) => {
         const f = inspFill(b, st.rest),
           n = {
-            cost: st.cost + f.c + (st.last.includes(bi) ? 0.3 : 0) + 0.15,
+            cost: st.cost + f.c + (st.last.includes(bi) ? 0.3 : 0) + 0.15 + INSP_BCOST[bi],
             rest: st.rest.filter((it) => !f.pick.includes(it)),
             seq: [...st.seq, { b: bi, pick: f.pick }],
             last: [bi, ...st.last].slice(0, 3),
@@ -123,7 +118,7 @@ function inspLayout(items) {
         if (n.rest.length) next.push(n);
         else if (!done || n.cost < done.cost) done = n;
       });
-    beam = next.filter((n) => !done || est(n) < done.cost).sort((p, q) => est(p) - est(q)).slice(0, 150);
+    beam = next.filter((n) => !done || est(n) < done.cost).sort((p, q) => est(p) - est(q)).slice(0, 40);
   }
   return done.seq;
 }
