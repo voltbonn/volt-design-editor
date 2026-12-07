@@ -51,6 +51,7 @@ const COLORS = {
   'saved-text': { rgb: '#12A35C' } /* "Saved": a darker green, easier to read */,
   unsaved: { rgb: '#F2B400' } /* "Unsaved changes": a darker yellow */,
   'warning-bg': { rgb: '#FFF3CC' } /* the warning at the bottom of the preview */,
+  checker: { rgb: '#E2E2E2' } /* the checkerboard of a transparent page (with white) */,
   black: { rgb: '#000000', cmyk: [0, 0, 0, 100] },
 };
 /* the colours of the designs, in the order of the colour pickers */

@@ -22,6 +22,7 @@ const FILE_NAMES = {
     reel: 'reel-cover',
     dina: 'din-a',
     dinl: 'din-long',
+    square: 'square',
     linkedin: 'linkedin-post',
     facebook: 'facebook-post',
     slide43: 'slide-4-3',
@@ -123,6 +124,8 @@ const KNOWN = [
   'variables',
   'bind',
   'overflow',
+  'quality',
+  'logo',
 ];
 /* the group settings (GROUP) in the file, the same for a group and a page: direction, gap, align (where the
    blocks of a column sit), verticalAlign (where the blocks of a row sit) */
@@ -204,6 +207,18 @@ function docToFile(d, { zip = false } = {}) {
       case 'logo':
         Object.assign(b, { type: 'logo', script: n.script, color: n.color });
         if (+n.width && +n.width < 920) b.width = widthToFile(n.width);
+        break;
+      case 'qr':
+        /* a QR code: what it says, its quality (error correction L, M, Q, H), the Volt logo in its middle */
+        Object.assign(b, {
+          type: 'qr',
+          text: String(n.text ?? ''),
+          quality: qrEcc(n),
+          logo: qrHasLogo(n),
+          script: n.script || 'Latn',
+          width: widthToFile(n.width),
+          color: n.color,
+        });
         break;
       case 'pagebreak':
         b.type = 'page-break';
@@ -470,6 +485,17 @@ async function fileToDoc(data, ctx = {}) {
         return N.logo({
           ...base,
           id: nodeId(b.id),
+          script: SCRIPTS.includes(b.script) ? b.script : 'Latn',
+          width: widthFromFile(b.width, 920),
+          color: b.color || 'auto',
+        });
+      case 'qr':
+        return N.qr({
+          ...base,
+          id: nodeId(b.id),
+          text: String(b.text ?? ''),
+          ecc: QR_LEVEL[b.quality] ? b.quality : 'H',
+          logo: b.logo !== false,
           script: SCRIPTS.includes(b.script) ? b.script : 'Latn',
           width: widthFromFile(b.width, 920),
           color: b.color || 'auto',

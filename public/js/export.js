@@ -43,12 +43,15 @@ const toBlob = (c, type) =>
     c.toBlob((b) => (b ? ok(b) : no(new Error('The image is too big for this browser.'))), type, EXPORT.jpgQuality),
   );
 /* one page at 1x, 2x or 3x */
-function pageCanvas(i, scale = 1) {
+/* (a JPG has no see-through: a transparent page gets white there) */
+function pageCanvas(i, scale = 1, opaque = false) {
   const H = FMT[fmtOf(D, i)].h,
     c = document.createElement('canvas');
   c.width = FMT[fmtOf(D, i)].w * scale;
   c.height = H * scale;
   const g = c.getContext('2d');
+  g.export = true;
+  g.opaque = opaque;
   g.setTransform(scale, 0, 0, scale, 0, 0);
   renderPage(g, D, i, LAST.pages[i].blocks);
   return c;
@@ -66,22 +69,25 @@ async function doExport(kind) {
   try {
     if (k === 'png' || k === 'jpg') {
       const j = i ?? 0;
-      return save(await toBlob(pageCanvas(j, sc), mime(k)), `${nm(j)}${at}.${k}`);
+      return save(await toBlob(pageCanvas(j, sc, k === 'jpg'), mime(k)), `${nm(j)}${at}.${k}`);
     }
     if (k === 'all-png' || k === 'all-jpg') {
       const [W, H] = worldSize(D, n, 0),
         c = document.createElement('canvas');
       c.width = W * sc;
       c.height = H * sc;
-      renderWorld(c.getContext('2d'), D, P, sc, 0);
-      const t = k.slice(4);
+      const t = k.slice(4),
+        g = c.getContext('2d');
+      g.export = true;
+      g.opaque = t === 'jpg';
+      renderWorld(g, D, P, sc, 0);
       return save(await toBlob(c, mime(t)), `${base}-all-pages${at}.${t}`);
     }
     if (k === 'zip-png' || k === 'zip-jpg') {
       const t = k.slice(4),
         files = [];
       for (let j = 0; j < n; j++)
-        files.push({ name: `${nm(j)}${at}.${t}`, blob: await toBlob(pageCanvas(j, sc), mime(t)) });
+        files.push({ name: `${nm(j)}${at}.${t}`, blob: await toBlob(pageCanvas(j, sc, t === 'jpg'), mime(t)) });
       return save(await zip(files), `${base}-pages${at}.zip`);
     }
     if (k === 'svg') {

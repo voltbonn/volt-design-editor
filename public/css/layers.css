@@ -243,6 +243,11 @@ textarea {
   opacity: 0.75;
   margin-top: -2px;
 }
+.tip.qrerr {
+  opacity: 1;
+  color: var(--c-red);
+  font-weight: 700;
+}
 .tip code {
   font: inherit;
   background: var(--tint);

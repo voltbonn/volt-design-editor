@@ -157,8 +157,12 @@ document.addEventListener('change', async (e) => {
 document.addEventListener('input', (e) => {
   const d = e.target.dataset;
   if (d.k === 'text' && e.target.tagName === 'TEXTAREA') {
-    find(d.id).node.text = e.target.value;
+    const n = find(d.id).node;
+    n.text = e.target.value;
     grow(e.target);
+    /* a QR code: the warning that the text is too long follows while you type */
+    const tip = n.type === 'qr' && e.target.nextElementSibling;
+    if (tip && tip.classList.contains('qrerr')) tip.hidden = !qrCode(n).error;
     draw();
     noteChange(800);
   } else if (d.value != null && e.target.matches('input[data-value]')) {

@@ -1,0 +1,57 @@
+{
+  "format": "volt-design",
+  "version": 2,
+  "generator": {
+    "name": "Volt Design Editor",
+    "version": "2026.12.07",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "QR code",
+    "description": "Square, QR code with the Volt logo in the middle"
+  },
+  "documents": [
+    {
+      "canvas": "square",
+      "pages": [
+        {
+          "direction": "grid",
+          "gap": 80,
+          "background": {
+            "color": "purple"
+          },
+          "overflow": "continue",
+          "blocks": [
+            {
+              "id": "n1",
+              "type": "group",
+              "direction": "column",
+              "gap": 80,
+              "align": "center",
+              "grid": {
+                "column": 0,
+                "row": 0,
+                "columns": 4,
+                "rows": 8,
+                "align": "middle"
+              },
+              "children": [
+                {
+                  "id": "n2",
+                  "type": "qr",
+                  "text": "https://volt.link",
+                  "quality": "H",
+                  "logo": true,
+                  "script": "Latn",
+                  "width": "full",
+                  "color": "auto"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assets": []
+}
