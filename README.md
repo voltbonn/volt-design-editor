@@ -13,16 +13,21 @@ A visual editor for Volt social media posts, stories, reel covers and print (DIN
 
 ## Run it locally
 
-The editor is plain HTML, CSS and JavaScript without a build step. Because it loads its files with `fetch`, it needs a small web server instead of opening `index.html` directly:
+The editor and the start page are plain HTML, CSS and JavaScript in `public/`, without a build step. The Design Academy (`/academy/`) is a small React app built with [Vite](https://vite.dev); its chapters are MDX files in `content/academy/`.
 
 ```sh
-python3 -m http.server 8000
-# then open http://localhost:8000
+npm install
+npm run dev      # http://localhost:5173: the editor at /, the academy at /academy/
+npm run build    # everything into dist/: public/ as it is, plus the academy
 ```
 
-Every push to `main` is published by GitHub Pages.
+Without Node, the editor alone still runs from `public/` with any small web server (`cd public && python3 -m http.server 8000`). Because it loads its files with `fetch`, it needs one instead of opening `index.html` directly.
 
-On `localhost` the offline mode is off, so you always see your latest files. Add `?sw` to the address to test it (`http://localhost:8000/?sw`).
+On `localhost` the offline mode is off, so you always see your latest files. Add `?sw` to the address to test it.
+
+Before and after a change that might touch the editor, compare screenshots: `node tests/visual/shots.cjs <address> <folder>` takes the start page and every template on desktop and phone, `python3 tests/visual/compare.py <before> <after>` lists what differs.
+
+`sh tools/deploy-beta.sh` builds the current branch and publishes it on https://beta.design.volt.link (repository voltbonn/volt-design-beta).
 
 ### Offline and updates
 
@@ -34,7 +39,7 @@ Cloudflare keeps every file for up to 4 hours. Without a version in the address,
 
 ## Where things are
 
-| Path                                                         | What's inside                                                                                                                          |
+| Path (editor files in `public/`)                             | What's inside                                                                                                                          |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `index.html`                                                 | The page. Loads the CSS and the scripts in order                                                                                       |
 | `js/palette.js`                                              | **Every colour** (screen and CMYK for print), also copied into CSS as `--c-<name>`                                                     |

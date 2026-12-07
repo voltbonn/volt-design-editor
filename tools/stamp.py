@@ -7,7 +7,7 @@ Cloudflare never mix old and new files. Run it before every commit:
 The build is a hash of all files, so it only changes when a file changes."""
 import hashlib, pathlib, re
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent / 'public'  # the editor's files, served as they are
 V = re.compile(r'\?v=[0-9a-f]{10}')
 
 
