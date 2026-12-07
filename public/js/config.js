@@ -47,9 +47,12 @@ const LIGHTISH = [
   'yellow',
   'orange-light',
   'red-light',
+  'transparent',
 ];
 /* page backgrounds you can choose */
-const BGS = ['purple', 'white', 'blue', 'green', 'yellow', 'orange', 'red'];
+/* page backgrounds you can choose. Transparent: no background at all (PNG, SVG and PDF stay see-through, a JPG
+   gets white); the editor shows a checkerboard there */
+const BGS = ['purple', 'white', 'blue', 'green', 'yellow', 'orange', 'red', 'transparent'];
 
 /* formats: h = canvas height, pad = top and bottom padding from the Figma grids */
 const FMT = {
@@ -63,6 +66,7 @@ const FMT = {
     ratio: '9:16',
     sub: 'Story size, content inside the 3:4 crop',
   },
+  square: { cat: 'social', h: 1080, pad: 80, name: 'Square post', ratio: '1:1', sub: '1080 × 1080' },
   linkedin: { cat: 'social', h: 1350, pad: 80, name: 'LinkedIn post', ratio: '4:5', sub: '1080 × 1350' },
   facebook: {
     cat: 'social',
@@ -163,6 +167,7 @@ const PAGE_DEFAULTS = {
   dinl: { layout: 'bl', logo: 200 },
   dinah: { layout: 'bl', logo: 200 },
   dinlh: { layout: 'bl', logo: 200 },
+  square: { layout: 'bl', logo: 200 },
   linkedin: { layout: 'bl', logo: 200 },
   facebook: { layout: 'ml', logo: 200 },
   slide43: { layout: 'tl', logo: 200 },
@@ -223,6 +228,29 @@ const IMG_W = [
   [440, '440px', 'Two columns'],
   [920, '920px', 'Full width'],
 ];
+/* QR codes: their widths, their quality (how much of the code may be covered or damaged and it still works:
+   the error correction of the QR standard) and the Volt logo in their middle */
+const QR_W = [
+  [200, '200px', 'One column'],
+  [440, '440px', 'Two columns'],
+  [680, '680px', 'Three columns'],
+  [920, '920px', 'Full width'],
+];
+const QR_ECC = [
+  ['L', 'Low', 'Smallest code, 7 % may be damaged'],
+  ['M', 'Medium', '15 % may be damaged'],
+  ['Q', 'High', '25 % may be damaged'],
+  ['H', 'Highest', '30 % may be damaged, best with the logo'],
+];
+const QR = {
+  text: 'https://volt.link' /* what a new QR code says */,
+  /* the round cutout for the logo: its diameter in parts of the code's width, per quality (the logo needs High
+     or Highest: the cutout covers modules, which the error correction has to make up for) */
+  cut: { Q: 0.28, H: 0.36 },
+  logoWidth: 0.74 /* the logo, in parts of the cutout's diameter */,
+  minVersionLogo: 3 /* with a logo at least 29 × 29 modules, so the cutout doesn't reach the corner squares */,
+  contrast: 4 /* the colours a QR code may have: at least this contrast ratio to the background (WCAG) */,
+};
 const DIV_W = [
   [920, 'Full width', '920px'],
   [440, 'Half width', '440px'],
@@ -261,6 +289,7 @@ const BLOCKS = {
   divider: ['horizontal_rule', 'Divider', 'Full or half width line'],
   claim: ['campaign', 'Claim', 'The Future, Made in Europe, every language'],
   logo: ['flag', 'Volt logo', 'Full width logo, white or purple'],
+  qr: ['qr_code', 'QR code', 'A link to scan, with the Volt logo in the middle'],
   chart: ['bar_chart', 'Bar chart', 'Bars from your numbers, on the page grid'],
   section: ['view_agenda', 'Group', 'Blocks side by side, stacked, on the grid or anywhere'],
 };

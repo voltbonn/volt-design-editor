@@ -119,7 +119,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 
 ## Values
 
-**canvas**: `instagram-post` (1080 × 1440), `instagram-story` (1080 × 1920), `reel-cover`, `linkedin-post` (1080 × 1350), `facebook-post` (1200 × 630), `slide-4-3` (1080 × 810), `slide-16-9` (1920 × 1080), `din-a`, `din-a-landscape`, `din-long`, `din-long-landscape`. Each canvas has its own grid (columns of 200 px, or 280 px for DIN A, with 40 px gaps); a width of `full` always means the whole content width of the canvas.
+**canvas**: `instagram-post` (1080 × 1440), `instagram-story` (1080 × 1920), `reel-cover`, `square-post` (1080 × 1080), `linkedin-post` (1080 × 1350), `facebook-post` (1200 × 630), `slide-4-3` (1080 × 810), `slide-16-9` (1920 × 1080), `din-a`, `din-a-landscape`, `din-long`, `din-long-landscape`. Each canvas has its own grid (columns of 200 px, or 280 px for DIN A, with 40 px gaps); a width of `full` always means the whole content width of the canvas.
 
 **layout**: where the content sits, a 3 × 3 grid: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`, or `top-and-bottom` (the last block sits at the bottom). Every format has every layout. Older files may say `text-top`: that is `top-left` with the logo `top-right`.
 
@@ -139,7 +139,7 @@ Files of version 1 (before December 2026) have one `document` (`canvas`, `paper`
 }
 ```
 
-- `background.color`: `purple`, `white`, `blue`, `green`, `yellow`, `orange`, `red`
+- `background.color`: `purple`, `white`, `blue`, `green`, `yellow`, `orange`, `red`, or `transparent` (no background: PNG, SVG and PDF are see-through, a JPG gets white; the editor shows a checkerboard)
 - `background.photo` (optional): an asset id, or `builtin:example-photo`
 - `logo.show`: `logo` or `none` (`width`, `position` and `script` are kept, so it comes back the same when switched on)
 - `logo.width`: `{ "columns": 1, "of": 8 }` (tiny, 80px) or `{ "columns": 1, "of": 4 }` (one column, 200px)
@@ -164,6 +164,7 @@ Groups (not free groups or bar charts) and texts can have `"overflow": "continue
 | `divider`    | `width`, `color`                                                                                                                                                                                                                                                                                                                                                                                               |
 | `claim`      | `lang`, `color`                                                                                                                                                                                                                                                                                                                                                                                                |
 | `logo`       | `script`, `color`, `width` (optional: Tiny 80 px, one column, or full width when left out)                                                                                                                                                                                                                                                                                                                     |
+| `qr`         | `text` (what the code says, usually a link), `quality` (`L`, `M`, `Q`, `H`: the error correction, 7 to 30 % may be damaged), `logo` (`true`: the Volt logo in the middle, in a round cutout; needs `Q` or `H`), `script` (of the logo), `width`, `color` (only colours with a contrast of at least 4:1 to the background)                                                                                      |
 | `group`      | `direction` (`column`, `row`, `grid` or `free`), `gap` (px: 80 or 40, only used by columns), `children`. A bar chart also has `chart` (`"bar"`) and `rows`; its bars have `value` and `color`. `collapsed: true` hides its blocks in the editor's list                                                                                                                                                         |
 | `page-break` | Only in version 1 files: the next block starts a new page                                                                                                                                                                                                                                                                                                                                                      |
 

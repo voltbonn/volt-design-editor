@@ -24,7 +24,7 @@ function edgesOf(id) {
   const gk = rec.gkids.find((k) => k.id === id);
   if (gk) return gk.b ? '' : gk.head ? 'lr' : 'lrtb';
   const f = (rec.fkids || []).find((k) => k.id === id);
-  if (f) return f.type === 'image' || f.type === 'icon' || f.type === 'chart' ? 'lrtb' : 'lr';
+  if (f) return f.type === 'image' || f.type === 'icon' || f.type === 'qr' || f.type === 'chart' ? 'lrtb' : 'lr';
   return chartEdges(id);
 }
 /* a bar chart in a column, a row or right on a page: on a page and in a column its height changes (in rows of
@@ -766,7 +766,7 @@ function gridKidAt(sx, sy, touch = false) {
     if (bw * bh >= ba) continue;
     ba = bw * bh;
     const m = Math.min(t, bw / 4, bh / 4),
-      tall = k.type === 'image' || k.type === 'icon' || k.type === 'chart',
+      tall = k.type === 'image' || k.type === 'icon' || k.type === 'qr' || k.type === 'chart',
       edge =
         Math.abs(x - (bx + bw)) < m
           ? 'r'
@@ -827,7 +827,7 @@ function moveFreeDrag(e) {
     dx = (e.clientX - gdrag.x0) / VIEW.z,
     dy = (e.clientY - gdrag.y0) / VIEW.z,
     img = k.type === 'image' || k.type === 'chart',
-    ic = k.type === 'icon',
+    ic = k.type === 'icon' || k.type === 'qr' /* (keeps its proportions) */,
     ratio = k.h / Math.max(1, k.w),
     E = gdrag.edge,
     F = FMT[fmtOf(D)],

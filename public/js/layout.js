@@ -40,7 +40,15 @@ function inBar(nid) {
 }
 /* blocks that share the room of a row; a bar chart with a width of its own (dragged in the preview) doesn't */
 const isFlex = (n) => (n.type === 'text' || n.type === 'claim' || n.type === 'section') && !(isChart(n) && +n.width);
-const KIND_NAME = { text: 'Text', icon: 'Icon', image: 'Image', divider: 'Divider', claim: 'Claim', logo: 'Volt logo' };
+const KIND_NAME = {
+  text: 'Text',
+  icon: 'Icon',
+  image: 'Image',
+  divider: 'Divider',
+  claim: 'Claim',
+  logo: 'Volt logo',
+  qr: 'QR code',
+};
 /* the short names of the group types (badges in the layers list, hover in the preview) */
 const DIR_NAME = Object.fromEntries(GROUP_TYPES.map((t) => [t[0], t[3]]));
 /* oy: how far below a row line of the page grid the block starts (for grid groups, which snap to the rows) */
@@ -89,6 +97,11 @@ function measure0(ctx, n, W, d, al, pad, oy) {
         w = lw >= 920 ? W : Math.min(lw >= 200 ? FMT[d.fmt]?.col || 200 : lw, W),
         h = (w * c.h) / c.w;
       return { w, h, draw: (x, y) => fillPaths(ctx, c.paths, x, y, w / c.w, colorOf(n, d)) };
+    }
+    case 'qr': {
+      /* square, its width or as wide as there is room */
+      const w = +n.width >= 920 ? W : Math.min(+n.width || 440, W);
+      return { w, h: w, draw: (x, y) => drawQr(ctx, n, x, y, w, d) };
     }
     case 'section':
       if (isChart(n)) return measureChart(ctx, n, W, d, al);
@@ -230,11 +243,13 @@ const colsOf = (F, W) => Math.max(1, Math.floor((W + COL_GAP + 0.5) / (F.col + C
 const standing = (k) =>
   isChart(k) && k.dir !== 'column'; /* a bar chart with bars side by side: as high as you make it */
 const fillsGrid = (k) => k.type === 'image' || standing(k);
-/* a block in a grid: icons, images and dividers are as wide as their columns */
-const gridNode = (k) => (k.type === 'icon' ? { ...k, size: 920 } : k.type === 'divider' ? { ...k, width: 920 } : k);
+/* a block in a grid: icons, images, dividers and QR codes are as wide as their columns */
+const gridNode = (k) =>
+  k.type === 'icon' ? { ...k, size: 920 } : k.type === 'divider' || k.type === 'qr' ? { ...k, width: 920 } : k;
 /* the columns a block takes when it comes into a grid group: from its width (images, icons), else all */
 function gridCols(F, k, C) {
-  const px = k.type === 'icon' ? +k.size : k.type === 'image' || k.type === 'logo' ? +k.width || 920 : 920;
+  const px =
+    k.type === 'icon' ? +k.size : k.type === 'image' || k.type === 'logo' || k.type === 'qr' ? +k.width || 920 : 920;
   if (px >= 920) return C;
   return Math.max(1, Math.min(C, Math.round((px + COL_GAP) / (F.col + COL_GAP))));
 }
@@ -381,7 +396,12 @@ function measureGrid(ctx, n, W, d, al) {
 const FINFO = {}; /* id → the box of a block in its free group, as last laid out (for the layers list) */
 const placesKids = (n) => !!n && n.type === 'section' && (n.dir === 'grid' || n.dir === 'free' || isChart(n));
 function freeStart(k, W, y) {
-  const w = k.type === 'icon' ? iconW(k, W) : k.type === 'image' ? Math.min(+k.width >= 920 ? W : +k.width, W) : W,
+  const w =
+      k.type === 'icon'
+        ? iconW(k, W)
+        : k.type === 'image' || k.type === 'qr'
+          ? Math.min(+k.width >= 920 ? W : +k.width, W)
+          : W,
     fr = { x: 0, y: Math.round(y), w: Math.round(w) };
   if (k.type === 'image') fr.h = Math.round(k.style === 'normal' ? (w * 4) / 3 : w);
   if (standing(k)) fr.h = spanH(+k.rows || CHART.rowsDefault);

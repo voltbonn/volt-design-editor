@@ -39,8 +39,13 @@ const logoSvg = (script, fill, h = 14) => {
   const a = logoArt(script, 920);
   return `<svg viewBox="0 0 ${a.w} ${a.h}" fill="${fill}" style="height:${h}px;width:auto;flex:none" aria-hidden="true">${a.ds.map((p) => `<path d="${p}"/>`).join('')}</svg>`;
 };
+/* a page background as CSS: a transparent page is a checkerboard */
+const bgCss = (bg) =>
+  bg === 'transparent'
+    ? `repeating-conic-gradient(var(--c-checker) 0 25%, var(--c-white) 0 50%) 0 0 / 12px 12px`
+    : PAL[bg];
 const swatchCss = (p) =>
-  `background:${p.photo ? `url('${esc(p.photoSrc || PATHS.examplePhoto)}') center/cover` : PAL[p.bg]}`;
+  `background:${p.photo ? `url('${esc(p.photoSrc || PATHS.examplePhoto)}') center/cover` : bgCss(p.bg)}`;
 const trig = (pop, lead, label, cls = '') =>
   `<button class="dd ${cls}" data-pop="${pop}" aria-haspopup="true" aria-expanded="false">${lead}<span class="lbl">${label}</span>${ms('expand_more')}</button>`;
 const colorName = (k, n) => (k === 'multi' ? multiName(n) : cname(k));
@@ -159,6 +164,27 @@ function fields(n, inGrid = false) {
       );
     case 'claim':
       return trig(`lang:${n.id}`, '', esc(LANG_NAME[n.lang] || n.lang)) + colorTrig(n);
+    case 'qr': {
+      /* what it says, its quality, the logo in its middle (and its script), colour and width */
+      const q = qrCode(n),
+        logo = qrHasLogo(n),
+        e = QR_ECC.find(([v]) => v === qrEcc(n));
+      return (
+        `<textarea rows="1" data-k="text" data-id="${n.id}" aria-label="What the QR code says" placeholder="Link or text" spellcheck="false" autocomplete="off">${esc(n.text || '')}</textarea>` +
+        (q.error
+          ? `<p class="tip qrerr">Too long for a QR code. Use a shorter link.</p>`
+          : `<p class="tip">${q.size} × ${q.size} modules. Scan it with your phone to check it.</p>`) +
+        trig(`qecc:${n.id}`, '', `<small class="pre">Quality:</small> ${e[1]}`) +
+        trig(
+          `qlogo:${n.id}`,
+          logo ? `<span class="ico">${logoSvg(n.script, 'currentColor', 10)}</span>` : '',
+          logo ? `Logo <small>(${SCRIPT_NAME[n.script] || 'Latin'})</small>` : 'No logo',
+        ) +
+        '<span class="fbreak"></span>' +
+        colorTrig(n) +
+        (inGrid ? '' : trig(`qw:${n.id}`, '', `Width ${n.width}px`))
+      );
+    }
     case 'logo':
       return (
         trig(

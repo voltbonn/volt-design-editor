@@ -279,6 +279,31 @@ const pvOf = (n) => {
   }
   return bars.reduce((w, b) => barView(b, w), v);
 };
+/* the background of a page: its colour. A transparent page has none: PNG, SVG and PDF stay see-through, a JPG
+   (ctx.opaque) gets white, and the editor shows a checkerboard (on its own canvases, not in an export: ctx.export) */
+let CHECKER = null;
+function fillBg(ctx, bg, x, y, w, h) {
+  if (bg !== 'transparent' || ctx.opaque) {
+    ctx.fillStyle = PAL[bg] || PAL.white;
+    ctx.fillRect(x, y, w, h);
+    return;
+  }
+  if (ctx.export || ctx.isPdf || typeof ctx.createPattern !== 'function' || !(ctx instanceof CanvasRenderingContext2D))
+    return;
+  if (!CHECKER) {
+    /* squares of 30px of the design */
+    CHECKER = document.createElement('canvas');
+    CHECKER.width = CHECKER.height = 60;
+    const g = CHECKER.getContext('2d');
+    g.fillStyle = PAL.white;
+    g.fillRect(0, 0, 60, 60);
+    g.fillStyle = clr('checker');
+    g.fillRect(0, 0, 30, 30);
+    g.fillRect(30, 30, 30, 30);
+  }
+  ctx.fillStyle = ctx.createPattern(CHECKER, 'repeat');
+  ctx.fillRect(x, y, w, h);
+}
 function renderPage(ctx, d, i, blocks) {
   const v = pv(d, i, blocks),
     F = FMT[v.fmt],
@@ -286,10 +311,7 @@ function renderPage(ctx, d, i, blocks) {
     avail = H - 2 * F.pad;
   /* the print PDF has a bleed: the background and the photo run into it */
   const b = ctx.bleed || 0;
-  if (!SOLO) {
-    ctx.fillStyle = PAL[v.bg];
-    ctx.fillRect(-b, -b, F.w + 2 * b, H + 2 * b);
-  }
+  if (!SOLO) fillBg(ctx, v.bg, -b, -b, F.w + 2 * b, H + 2 * b);
   const R = placeRoot(ctx, v);
   if (v.photo && !SOLO) {
     const im = img(v.photoSrc) || img(PATHS.examplePhoto);
@@ -473,10 +495,7 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null, off = [0, 0]) {
     ctx.beginPath();
     ctx.rect(x0, y0, x1 - x0, y1 - y0);
     ctx.clip();
-    if (!SOLO) {
-      ctx.fillStyle = PAL[pv(d, i).bg];
-      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    }
+    if (!SOLO) fillBg(ctx, pv(d, i).bg, x0, y0, x1 - x0, y1 - y0);
     if (rec) {
       rec.ox = ox;
       rec.oy = oy;
@@ -498,8 +517,8 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null, off = [0, 0]) {
       ctx.rect(-0.75, H + 0.75, PW + 1.5, o + FMT[fmtOf(d)].pad);
       ctx.clip();
       ctx.globalAlpha = 0.4;
-      ctx.fillStyle = PAL[pv(d, i).bg]; /* the page colour, faded, so white text shows too */
-      ctx.fillRect(-0.75, H, PW + 1.5, o + FMT[fmtOf(d)].pad);
+      /* the page colour, faded, so white text shows too */
+      fillBg(ctx, pv(d, i).bg, -0.75, H, PW + 1.5, o + FMT[fmtOf(d)].pad);
       renderPage(ctx, d, i, p.blocks);
       ctx.restore();
     }

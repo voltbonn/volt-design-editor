@@ -52,6 +52,11 @@
   background: var(--tint);
   outline: 0;
 }
+.opt:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: none;
+}
 .opt.on {
   background: rgb(var(--c-purple-dark-rgb) / 8%);
 }

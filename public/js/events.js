@@ -157,8 +157,18 @@ document.addEventListener('change', async (e) => {
 document.addEventListener('input', (e) => {
   const d = e.target.dataset;
   if (d.k === 'text' && e.target.tagName === 'TEXTAREA') {
-    find(d.id).node.text = e.target.value;
+    const n = find(d.id).node;
+    n.text = e.target.value;
     grow(e.target);
+    /* a QR code: its size, or that the text is too long, follows while you type */
+    const tip = n.type === 'qr' && e.target.nextElementSibling;
+    if (tip && tip.classList.contains('tip')) {
+      const q = qrCode(n);
+      tip.classList.toggle('qrerr', !!q.error);
+      tip.textContent = q.error
+        ? 'Too long for a QR code. Use a shorter link.'
+        : `${q.size} × ${q.size} modules. Scan it with your phone to check it.`;
+    }
     draw();
     noteChange(800);
   } else if (d.value != null && e.target.matches('input[data-value]')) {

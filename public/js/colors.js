@@ -28,14 +28,43 @@ const barView = (bar, d) => {
   const c = colorKey(bar, d);
   return { ...d, bg: barKind(c), fill: PAL[c], photo: false };
 };
+/* QR codes: every colour with a strong contrast to what is behind them (at least QR.contrast : 1), so phones can
+   read them. On a photo only white; on a transparent page every colour (it isn't known yet what comes behind) */
+const luminance = (hex) => {
+  const v = parseInt(hex.slice(1), 16),
+    c = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map((x) => {
+      x /= 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (a, b) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => p - q);
+  return (y + 0.05) / (x + 0.05);
+};
+const qrBehind = (d) => d.fill || (d.photo || d.bg === 'transparent' ? null : PAL[d.bg]);
+function qrAllowed(d) {
+  if (d.photo && !d.fill) return new Set(['white']);
+  const b = qrBehind(d);
+  return new Set(VOLT_COLORS.filter((c) => !b || contrast(PAL[c], b) >= QR.contrast));
+}
+/* purple on white (and on a transparent page), else the colour with the most contrast (white on purple) */
+function qrAuto(d) {
+  const b = qrBehind(d);
+  if (!b || b === PAL.white) return d.photo && !d.fill ? 'white' : 'purple';
+  return VOLT_COLORS.reduce((best, c) => (contrast(PAL[c], b) > contrast(PAL[best], b) ? c : best), 'white');
+}
 function autoColor(n, d) {
-  const b = bgKind(d),
+  /* a transparent page: Auto as on white */
+  const b0 = bgKind(d),
+    b = b0 === 'transparent' ? 'white' : b0,
     big = isBig(n);
+  if (n.type === 'qr') return qrAuto(d);
   /* bars: darker than the page (lighter than a white page) */
   if (n.type === 'section')
     return b === 'white' ? 'purple' : b === 'photo' || b === 'purple' ? 'purple-dark' : b + '-dark';
   if (n.type === 'logo') return logoKey(d);
-  if (multiOnly(n) && (b === 'purple' || b === 'white')) return 'multi';
+  if (multiOnly(n) && (b0 === 'purple' || b0 === 'white')) return 'multi';
   if (b === 'photo') return 'white';
   if (b === 'purple') return (n.type === 'icon' && big) || n.type === 'divider' ? 'purple-light' : 'white';
   if (b === 'white') {
@@ -54,6 +83,12 @@ function allowed(n, d) {
     big = isBig(n),
     s = new Set();
   if (n.type === 'logo') return logoAllowed(d);
+  if (n.type === 'qr') return qrAllowed(d);
+  /* a transparent page: every colour (it isn't known yet what comes behind it) */
+  if (b === 'transparent') {
+    VOLT_COLORS.forEach((c) => s.add(c));
+    return s;
+  }
   /* bars: every colour but the page's own */
   if (n.type === 'section') {
     ['white', ...HUES.flatMap((h) => [h + '-light', h, h + '-dark'])].forEach((c) => c !== d.bg && s.add(c));

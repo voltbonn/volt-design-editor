@@ -57,7 +57,7 @@ const isRepeat = (o) => !!(o && o.vars && Array.isArray(o.vars.rows) && o.vars.r
    image wins over text, its table cell gets the matching picker; what a group inside defines is left out) */
 function usesOf(n, out = new Map()) {
   if (!n) return out;
-  if (n.type === 'text') for (const k of varNames(n.text)) if (!out.has(k)) out.set(k, 'text');
+  if (n.type === 'text' || n.type === 'qr') for (const k of varNames(n.text)) if (!out.has(k)) out.set(k, 'text');
   if (n.bind) for (const kind of BIND_KINDS) if (n.bind[kind]) out.set(n.bind[kind], kind);
   (n.children || []).forEach((c) => {
     /* what a group inside defines itself is its own business, not one more empty field out here */
@@ -319,7 +319,8 @@ function resolveOne(n, scope, d) {
     return w;
   }
   let o = n;
-  if (n.type === 'text' && typeof n.text === 'string' && n.text.includes('{{'))
+  /* (a QR code may say a variable too, e.g. a different link in every repetition) */
+  if ((n.type === 'text' || n.type === 'qr') && typeof n.text === 'string' && n.text.includes('{{'))
     o = { ...o, text: substVars(n.text, scope) };
   const b = n.bind;
   if (b) {
@@ -345,7 +346,7 @@ function hasAnyVars(d) {
   const walk = (n) =>
     !!n.vars ||
     !!n.bind ||
-    (n.type === 'text' && typeof n.text === 'string' && n.text.includes('{{')) ||
+    ((n.type === 'text' || n.type === 'qr') && typeof n.text === 'string' && n.text.includes('{{')) ||
     (n.children || []).some(walk);
   return d.root.children.some(walk);
 }

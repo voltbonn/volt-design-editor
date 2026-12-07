@@ -2,8 +2,10 @@
 
 A visual editor for Volt social media posts, stories, reel covers and print (DIN A, DIN lang), following the Volt design. Live at **https://design.volt.link**.
 
-- Pages with their own blocks, layout, background and logo; one format for all pages (Instagram post, story, reel cover, LinkedIn, Facebook, slides 4:3 and 16:9, DIN A and DIN lang upright or landscape), each with its own grid. A full page continues on automatic pages, or cuts off what doesn't fit
+- Pages with their own blocks, layout, background and logo; one format for all pages (Instagram post, story, reel cover, square post, LinkedIn, Facebook, slides 4:3 and 16:9, DIN A and DIN lang upright or landscape), each with its own grid. A full page continues on automatic pages, or cuts off what doesn't fit
 - Groups stack blocks, put them side by side, place them on the page grid or anywhere to the pixel; bar charts from your numbers fit the grid
+- QR codes in every colour with a strong contrast to the background, with a quality to choose (error correction) and the Volt logo in the middle, in a round cutout
+- A page can be transparent (no background): PNG, SVG and PDF stay see-through, the editor shows a checkerboard
 - Present: the pages one at a time, as big as they fit, in a window of their own that follows your changes live (Space, click or → for the next page, ← back, Esc ends it)
 - The colour rules of the Volt design are built in: only colours that work on the background can be picked
 - Start page with templates and your designs. Designs are kept in the browser (IndexedDB), never on a server, and saved automatically
@@ -45,35 +47,36 @@ Cloudflare keeps every file for up to 4 hours. Without a version in the address,
 
 ## Where things are
 
-| Path (editor files in `public/`)                             | What's inside                                                                                                                          |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html`                                                 | The page. Loads the CSS and the scripts in order                                                                                       |
-| `js/palette.js`                                              | **Every colour** (screen and CMYK for print), also copied into CSS as `--c-<name>`                                                     |
-| `css/variables.css`                                          | Sizes and corners of the editor itself                                                                                                 |
-| `css/*.css`                                                  | Styles, one file per part: base, toolbar, preview, layers, popups, modal, fonts                                                        |
-| `js/config.js`                                               | **Everything you can configure**: formats, layouts, text styles, sizes, grid, paths, print PDF                                         |
-| `js/assets.js`                                               | Loads the icons, logos and claims listed in `assets/assets.json`                                                                       |
-| `js/model.js`                                                | The design: blocks and pages                                                                                                           |
-| `js/colors.js`                                               | Which colours are allowed where, and what "Auto" means                                                                                 |
-| `js/text.js`, `js/layout.js`, `js/pages.js`, `js/drawing.js` | Drawing a design on a canvas                                                                                                           |
-| `js/preview.js`                                              | The preview: zoom, pan, guides, hover                                                                                                  |
-| `js/reorder.js`                                              | Moving blocks in the preview: the others make room, animated; Escape cancels                                                           |
-| `js/layers.js`, `js/popups.js`, `js/events.js`               | The layers panel and its menus                                                                                                         |
-| `js/vendor/sortable.min.js`                                  | [SortableJS](https://github.com/SortableJS/Sortable) 1.15.7 (MIT, `js/vendor/sortable.LICENSE.txt`): drag and drop in the layers panel |
-| `js/variables.js`                                            | Variables (`{{name}}`) and repetitions: values, colours, icons and images from them, CSV and iCal import                               |
-| `js/textedit.js`, `js/vartable.js`, `css/variables-ui.css`   | The text fields with bold, italic and variables, the variable boxes of groups and the table of repetitions                             |
-| `js/project-file.js`                                         | Save files: writing and reading them, loading templates                                                                                |
-| `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js`        | Export to images, PDF (also PDF/X-4 for print), SVG and ZIP                                                                            |
-| `js/library.js`                                              | Your designs in the browser (IndexedDB), autosave, the Save button, Home                                                               |
-| `js/home.js`                                                 | The start page                                                                                                                         |
-| `js/offline.js`, `sw.js`, `manifest.webmanifest`             | Offline mode (the whole site, from `offline-files.json`), updates, installing as an app                                                |
-| `tools/stamp.py`                                             | Writes the version into `index.html` and `css/fonts.css` (run before every commit)                                                     |
-| `js/main.js`                                                 | Start-up                                                                                                                               |
-| `assets/`                                                    | Fonts, icons, multicolour icons, logos, claims, example photo                                                                          |
-| `templates/`                                                 | Templates and mini templates (unzipped save files), listed in `templates/index.json`                                                   |
-| `assets/app/`                                                | App icons                                                                                                                              |
-| `assets/icc/`                                                | Colour profiles embedded in the print PDF, with their licences                                                                         |
-| `docs/file-format.md`                                        | The save file format                                                                                                                   |
+| Path (editor files in `public/`)                             | What's inside                                                                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                                                 | The page. Loads the CSS and the scripts in order                                                                                                              |
+| `js/palette.js`                                              | **Every colour** (screen and CMYK for print), also copied into CSS as `--c-<name>`                                                                            |
+| `css/variables.css`                                          | Sizes and corners of the editor itself                                                                                                                        |
+| `css/*.css`                                                  | Styles, one file per part: base, toolbar, preview, layers, popups, modal, fonts                                                                               |
+| `js/config.js`                                               | **Everything you can configure**: formats, layouts, text styles, sizes, grid, paths, print PDF                                                                |
+| `js/assets.js`                                               | Loads the icons, logos and claims listed in `assets/assets.json`                                                                                              |
+| `js/model.js`                                                | The design: blocks and pages                                                                                                                                  |
+| `js/colors.js`                                               | Which colours are allowed where, and what "Auto" means                                                                                                        |
+| `js/text.js`, `js/layout.js`, `js/pages.js`, `js/drawing.js` | Drawing a design on a canvas                                                                                                                                  |
+| `js/preview.js`                                              | The preview: zoom, pan, guides, hover                                                                                                                         |
+| `js/reorder.js`                                              | Moving blocks in the preview: the others make room, animated; Escape cancels                                                                                  |
+| `js/layers.js`, `js/popups.js`, `js/events.js`               | The layers panel and its menus                                                                                                                                |
+| `js/vendor/sortable.min.js`                                  | [SortableJS](https://github.com/SortableJS/Sortable) 1.15.7 (MIT, `js/vendor/sortable.LICENSE.txt`): drag and drop in the layers panel                        |
+| `js/qr.js`, `js/vendor/qrcodegen.js`                         | QR codes: the block and its drawing; [QR Code generator](https://github.com/nayuki/QR-Code-generator) (MIT, `js/vendor/qrcodegen.LICENSE.txt`) makes the code |
+| `js/variables.js`                                            | Variables (`{{name}}`) and repetitions: values, colours, icons and images from them, CSV and iCal import                                                      |
+| `js/textedit.js`, `js/vartable.js`, `css/variables-ui.css`   | The text fields with bold, italic and variables, the variable boxes of groups and the table of repetitions                                                    |
+| `js/project-file.js`                                         | Save files: writing and reading them, loading templates                                                                                                       |
+| `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js`        | Export to images, PDF (also PDF/X-4 for print), SVG and ZIP                                                                                                   |
+| `js/library.js`                                              | Your designs in the browser (IndexedDB), autosave, the Save button, Home                                                                                      |
+| `js/home.js`                                                 | The start page                                                                                                                                                |
+| `js/offline.js`, `sw.js`, `manifest.webmanifest`             | Offline mode (the whole site, from `offline-files.json`), updates, installing as an app                                                                       |
+| `tools/stamp.py`                                             | Writes the version into `index.html` and `css/fonts.css` (run before every commit)                                                                            |
+| `js/main.js`                                                 | Start-up                                                                                                                                                      |
+| `assets/`                                                    | Fonts, icons, multicolour icons, logos, claims, example photo                                                                                                 |
+| `templates/`                                                 | Templates and mini templates (unzipped save files), listed in `templates/index.json`                                                                          |
+| `assets/app/`                                                | App icons                                                                                                                                                     |
+| `assets/icc/`                                                | Colour profiles embedded in the print PDF, with their licences                                                                                                |
+| `docs/file-format.md`                                        | The save file format                                                                                                                                          |
 
 The scripts are classic scripts that share one global scope, loaded in the order of `index.html`. There are no dependencies.
 

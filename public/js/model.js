@@ -12,6 +12,18 @@ const N = {
   divider: (o = {}) => ({ id: id(), type: 'divider', width: 920, color: 'auto', ...o }),
   claim: (o = {}) => ({ id: id(), type: 'claim', lang: 'de', color: 'auto', ...o }),
   logo: (o = {}) => ({ id: id(), type: 'logo', script: 'Latn', width: 920, color: 'auto', ...o }),
+  /* a QR code: what it says (text), its quality (ecc, see QR_ECC), the Volt logo in its middle (logo, script) */
+  qr: (o = {}) => ({
+    id: id(),
+    type: 'qr',
+    text: QR.text,
+    ecc: 'H',
+    logo: true,
+    script: 'Latn',
+    width: 440,
+    color: 'auto',
+    ...o,
+  }),
   pagebreak: () => ({ id: id(), type: 'pagebreak' }),
   section: (children = [], o = {}) => ({ id: id(), type: 'section', dir: 'column', gap: 80, children, ...o }),
 };

@@ -94,8 +94,8 @@ function groupIcon(t) {
    a value on the right, a check mark when chosen; danger: red, for deleting). optToggle: an option with
    a switch. All styles are in css/popups.css (.pop h4, .opt, .opt.otog) */
 const menuHead = (t) => `<h4>${t}</h4>`;
-const opt = (v, lead, label, { sub = '', meta = '', on = false, danger = false, cls = '' } = {}) =>
-  `<button class="opt${on ? ' on' : ''}${danger ? ' danger' : ''}${cls ? ' ' + cls : ''}" data-v="${esc(v)}" role="option" aria-selected="${on}">${lead ? `<span class="lead">${lead}</span>` : ''}<span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${ms('check').replace('class="ms"', 'class="ms chk"')}</button>`;
+const opt = (v, lead, label, { sub = '', meta = '', on = false, danger = false, cls = '', disabled = false } = {}) =>
+  `<button class="opt${on ? ' on' : ''}${danger ? ' danger' : ''}${cls ? ' ' + cls : ''}" data-v="${esc(v)}" role="option" aria-selected="${on}"${disabled ? ' disabled' : ''}>${lead ? `<span class="lead">${lead}</span>` : ''}<span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${ms('check').replace('class="ms"', 'class="ms chk"')}</button>`;
 const optToggle = (v, label, sub, on) =>
   `<button class="opt otog" data-v="${esc(v)}" role="switch" aria-checked="${!!on}"><span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="sw-t${on ? ' on' : ''}" aria-hidden="true"><i></i></span></button>`;
 function colorGrid(n) {
@@ -115,7 +115,7 @@ function colorGrid(n) {
   const am = a === 'multi' ? MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi'] : PAL[a];
   return `<div class="cgrid">${chip('auto', 'Auto', am)}${chip('white', 'White', PAL.white)}${hasMulti(n) ? chip('multi', multiName(n), MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi']) : ''}
  <span class="lbl">Light</span>${HUES.map((h) => sw(h + '-light')).join('')}<span class="lbl">Normal</span>${HUES.map((h) => sw(h)).join('')}<span class="lbl">Dark</span>${HUES.map((h) => sw(h + '-dark')).join('')}
- <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colors don’t work here.` : `Faded colors don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
+ <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : n.type === 'qr' ? (pvOf(n).photo ? 'On a photo a QR code is white.' : 'Only colors with a strong contrast to the background, so phones can read the code.') : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colors don’t work here.` : `Faded colors don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
 }
 const pIdx = (nid) => +(nid || 'p0').slice(1);
 /* ---- the settings of a group, the same for a page (a page is a group): its type, and for a column flow the gap
@@ -328,7 +328,7 @@ function buildPop(key) {
     case 'bg': {
       const i = pIdx(nid),
         p = D.pages[i];
-      return `<h4>Color</h4><div class="bgrid">${BGS.map((b) => `<button class="bsw${!p.photo && p.bg === b ? ' on' : ''}" data-v="${b}" title="${cname(b)}"><i style="background:${PAL[b]}">${!p.photo && p.bg === b ? `<span class="ms" style="color:${LIGHTISH.includes(b) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</i>${cname(b)}</button>`).join('')}</div>
+      return `<h4>Color</h4><div class="bgrid">${BGS.map((b) => `<button class="bsw${!p.photo && p.bg === b ? ' on' : ''}" data-v="${b}" title="${b === 'transparent' ? 'No background: PNG, SVG and PDF are see-through (JPG gets white)' : cname(b)}"><i style="background:${bgCss(b)}">${!p.photo && p.bg === b ? `<span class="ms" style="color:${LIGHTISH.includes(b) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</i>${cname(b)}</button>`).join('')}</div>
   <h4>Photo</h4><div class="bgrid"><button class="bsw${p.photo ? ' on' : ''}" data-v="photo"><i style="${swatchCss({ photo: true, photoSrc: p.photoSrc })}">${p.photo ? `<span class="ms" style="color:${PAL.white}">check</span>` : ''}</i>${p.photoSrc ? 'Your photo' : 'Example'}</button><label class="bsw up"><i>${ms('add_photo_alternate')}</i>Upload<input class="vh" type="file" accept="image/*" data-bgfile="${i}"></label></div>`;
     }
     case 'export':
@@ -388,6 +388,32 @@ function buildPop(key) {
       return (
         menuHead('Corner radius') +
         IMG_STYLE.map(([v, l, s]) => opt(v, shapeIcon(v), l, { sub: s, on: n.style === v })).join('')
+      );
+    case 'qw':
+      return QR_W.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.width === v })).join('');
+    case 'qecc': {
+      /* with the logo in the middle only High and Highest: the cutout covers part of the code */
+      const logo = qrHasLogo(n),
+        cur = qrEcc(n);
+      return (
+        menuHead('Quality') +
+        QR_ECC.map(([v, l, s]) => {
+          const dis = logo && (v === 'L' || v === 'M');
+          return opt(v, '', l, { sub: dis ? 'Not with the logo in the middle' : s, on: cur === v, disabled: dis });
+        }).join('') +
+        `<p class="pnote">The higher the quality, the more of the code may be covered or damaged and it still works. A lower quality makes the code simpler, with fewer and bigger squares.</p>`
+      );
+    }
+    case 'qlogo':
+      return (
+        menuHead('In the middle') +
+        opt('none', '', 'No logo', { on: !qrHasLogo(n) }) +
+        SCRIPTS.map((sc) =>
+          opt(sc, logoSvg(sc, 'currentColor', 14), `Volt logo <small>(${SCRIPT_NAME[sc]})</small>`, {
+            sub: 'In a round cutout',
+            on: qrHasLogo(n) && n.script === sc,
+          }),
+        ).join('')
       );
     case 'imgw':
       return IMG_W.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.width === v })).join('');
@@ -458,7 +484,9 @@ function buildPop(key) {
         menuHead(`Blocks`) +
         Object.entries(BLOCKS)
           /* the icon font holds only the symbols the editor uses: the bar chart draws its own picture */
-          .map(([k, [ic, l, s]]) => opt('b:' + k, k === 'chart' ? chartIcon(true) : ms(ic), l, { sub: s }))
+          .map(([k, [ic, l, s]]) =>
+            opt('b:' + k, k === 'chart' ? chartIcon(true) : k === 'qr' ? qrIcon() : ms(ic), l, { sub: s }),
+          )
           .join('') +
         (SNIPPETS.length
           ? menuHead(`Mini templates`) +
@@ -599,6 +627,22 @@ function pick(v) {
       break;
     case 'imgw':
       n.width = +v;
+      break;
+    case 'qw':
+      n.width = +v;
+      if (n.g) n.g.w = gridCols(FMT[fmtOf(D)], n, FMT[fmtOf(D)].cols);
+      break;
+    case 'qecc':
+      n.ecc = v;
+      break;
+    case 'qlogo':
+      if (v === 'none') n.logo = false;
+      else {
+        n.logo = true;
+        n.script = v;
+        /* the logo needs High or Highest */
+        if (n.ecc === 'L' || n.ecc === 'M') n.ecc = 'H';
+      }
       break;
     case 'dw':
       n.width = +v;
