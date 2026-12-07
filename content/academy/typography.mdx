@@ -1,0 +1,98 @@
+---
+title: Typography
+source: Social Media Design Guide 2027, Font Families and Font Sizes; Brand Manual 2026, pages 18, 19 and 22
+---
+
+# Typography
+
+## Font Families
+
+<Specimen font="Ubuntu" weight={300} size={64} sample="Ubuntu" />
+
+**We use “Ubuntu” for our Volt logo and in a regular body of text.**\
+Only use “Ubuntu” in headlines if it is the only font used.
+
+Download at [https://design.ubuntu.com/font](https://design.ubuntu.com/font)
+
+<Specimen font="Inter" weight={900} size={64} sample="Inter Black" />
+
+**We use “Inter” for our headlines and only in the weight “Black”.**\
+Never use “Inter Black” for a regular text body.
+
+Download: [https://rsms.me/inter/](https://rsms.me/inter/)
+
+<Specimen font="Ubuntu Mono" size={64} sample="Ubuntu Mono" />
+
+**We use “Ubuntu Mono” for code and if numbers need to be aligned tabular.**\
+You probably rarely need this.
+
+Download: [https://design.ubuntu.com/font](https://design.ubuntu.com/font)
+
+If you write in Arabic, Georgian, Armenian or any other language that uses a script unsupported by Ubuntu, use the **Noto Sans** font.
+
+## Font Sizes
+
+The examples show the sizes at a third.
+
+<div className="typescale">
+  {[
+    ['Title', 'Inter', 900, 140, '140', 1.15],
+    ['Headline 1', 'Inter', 900, 86.52, '86.52 = 140*(0.6180339887/1)', 1.25],
+    ['Subtitle Size', 'Ubuntu', 400, 43.3, '43.3 = 140*(0.6180339887/2)', 1.45, 47, 'Use for normal text on SocialMedia.'],
+    ['Headline 2', 'Inter', 900, 43.3, '43.3 = 140*(0.6180339887/2)', 1.3],
+    ['Headline 3', 'Inter', 900, 28.8, '28.8 = 140*(0.6180339887/3)', 1.1],
+    ['Text', 'Ubuntu', 400, 28.8, '28.8 = 140*(0.6180339887/3)', 1.4, 40, 'Rarely used on SocialMedia!'],
+    ['Text Small', 'Ubuntu', 400, 21.6, '21.6 = 140*(0.6180339887/4)', 1.4, 30, 'Rarely used on SocialMedia!'],
+  ].map(([name, font, w, px, size, lh, ps, note]) => (
+    <div className="ts" key={name}>
+      <p className="tsx" style={{ fontFamily: font, fontWeight: w, fontSize: px / 3 + 'px', lineHeight: lh }}>{name}</p>
+      <div className="tsv">
+        <span>Font Family: {font === 'Inter' ? 'Inter Black' : 'Ubuntu Regular'}</span>
+        <span>Font Size: {size}</span>
+        <span>Line Height: {Math.round(lh * 100)}%</span>
+        {ps && <span>Paragraph Spacing: {ps}</span>}
+        {note && <b>{note}</b>}
+      </div>
+    </div>
+  ))}
+</div>
+
+## How to use the fonts
+
+Subtitles should be smaller and can be *in italic.*
+
+Use large and small text to create visual distinction.
+
+Keep it horizontal, avoid tilting it unless you have a clear artistic purpose.
+
+Avoid using any other text colours, it should be either purple or white (more on exceptions for highlighted text in [Colors](/academy/colors/#text-on-color)).
+
+Play with different text styles – light, regular, medium, bold – to transmit clarity through visual hierarchy.
+
+Inter Black is <u>only</u> used for headlines.
+
+For subtitles and body, we only use Ubuntu. Inter Black headlines can be CAPITALISED.
+
+## How to use Inter Black
+
+In this example, capitalised Inter Black is used in a title.
+
+The subtitle is in Ubuntu Regular.
+
+This makes the title stand out thanks to the Inter Black’s thickness and presence, without losing the Volt aesthetics.
+
+<Download href="https://drive.google.com/file/d/1mXsuk8aM6cHP2ZG62qtErNdynLtRmJX7/view?usp=drive_link">Download Inter Black</Download>
+
+<Figure caption="An Instagram post with a capitalised Inter Black title and an Ubuntu Regular subtitle.">
+
+![A phone showing an Instagram post: LOREM DOLOR SITAMET in Inter Black, a subtitle in Ubuntu, flowers around it](./img/bm-inter-black-example.webp)
+
+</Figure>
+
+## Boxed text
+
+For a pixel-perfect result: set your text height to 52px and apply vertical margins of 20px and horizontal margins of 40px to the container. Scale the final group accordingly.
+
+<div className="boxdemo">
+  <span>#votevolt</span>
+</div>

@@ -1,0 +1,798 @@
+/* =====================================================================
+   Design Academy: the same colours, fonts, corners and buttons as the
+   editor and its start page (public/css/variables.css, palette.js).
+   ===================================================================== */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-padding-top: 88px;
+}
+body {
+  margin: 0;
+  background: var(--c-white);
+  color: var(--p);
+  font: 16px/1.55 var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body.menuopen {
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+.ic {
+  display: block;
+  flex: none;
+}
+
+/* ---------- the frame: top bar, chapters on the left, the chapter on the right ---------- */
+.acad {
+  --side: 300px;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  /* the sidebar's colour runs down the whole page */
+  background: linear-gradient(to right, var(--c-viewport) var(--side), var(--c-white) var(--side));
+}
+.ahd {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px clamp(16px, 4vw, 40px);
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgb(var(--c-purple-dark-rgb) / 8%);
+}
+.abrand {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 22px Ubuntu;
+  color: var(--p);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.abrand img {
+  height: 21px;
+  width: auto;
+  display: block;
+}
+.abtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--p);
+  color: var(--c-white);
+  min-height: 40px;
+  padding: 4px 18px 4px 14px;
+  cursor: pointer;
+  font-size: 16px;
+  text-decoration: none;
+}
+.abtn:hover {
+  background: var(--pd);
+}
+
+/* the chapters, like a Material 3 navigation drawer that is always open */
+.aside {
+  position: sticky;
+  top: 77px;
+  height: calc(100vh - 77px);
+  align-self: start;
+  overflow-y: auto;
+  padding: 16px 12px 40px 12px;
+  background: var(--c-viewport);
+  scrollbar-width: thin;
+}
+.tocpart + .tocpart {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.tocpart h2 {
+  margin: 0;
+  padding: 12px 16px 8px;
+  font: 700 13px/1.2 Ubuntu;
+  letter-spacing: 0.02em;
+  color: rgb(var(--c-purple-rgb) / 70%);
+}
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 22px;
+  color: var(--p);
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.toc li.sub a {
+  padding-left: 32px;
+}
+.toc a:hover {
+  background: rgb(var(--c-purple-light-rgb) / 22%);
+}
+.toc a.active {
+  background: var(--p);
+  color: var(--c-white);
+  font-weight: 700;
+}
+.toc a:focus-visible,
+.pg:focus-visible,
+.abtn:focus-visible,
+.chapbtn:focus-visible {
+  outline: 3px solid var(--pl);
+  outline-offset: 2px;
+}
+
+/* ---------- a chapter ---------- */
+.amain {
+  padding: 40px clamp(16px, 5vw, 72px) 96px;
+}
+.chapter {
+  max-width: 760px;
+}
+.kicker {
+  margin: 0 0 6px;
+  font: 700 14px Ubuntu;
+  color: rgb(var(--c-purple-rgb) / 70%);
+}
+.chapter h1 {
+  margin: 0 0 20px;
+  font: 900 clamp(36px, 5vw, 56px) / 1.05 Inter;
+  hyphens: auto;
+}
+.chapter h2 {
+  margin: 48px 0 12px;
+  font: 700 26px/1.2 Ubuntu;
+}
+.chapter h3 {
+  margin: 32px 0 8px;
+  font: 700 19px/1.25 Ubuntu;
+}
+.chapter p,
+.chapter li {
+  max-width: 68ch;
+}
+.chapter p {
+  margin: 0 0 14px;
+}
+.chapter ul,
+.chapter ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+.chapter li {
+  margin: 4px 0;
+}
+.chapter a {
+  color: var(--p);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--pl);
+}
+.chapter a:hover {
+  text-decoration-color: var(--p);
+}
+.chapter strong {
+  font-weight: 700;
+}
+.chapter code {
+  font-family: 'Ubuntu Mono', ui-monospace, monospace;
+  background: var(--c-viewport);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.chapter hr {
+  border: 0;
+  border-top: 1px solid rgb(var(--c-purple-dark-rgb) / 12%);
+  margin: 40px 0;
+}
+.chapter blockquote {
+  margin: 0 0 16px;
+  padding: 4px 0 4px 18px;
+  border-left: 4px solid var(--pl);
+}
+.tablewrap {
+  overflow-x: auto;
+  margin: 0 0 20px;
+}
+.chapter table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 15px;
+}
+.chapter th,
+.chapter td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 14px 9px 0;
+  border-bottom: 1px solid rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.chapter th {
+  font-weight: 700;
+}
+.loading {
+  height: 60vh;
+}
+.source {
+  margin-top: 48px !important;
+  font-size: 14px;
+  color: rgb(var(--c-purple-rgb) / 70%);
+}
+
+/* previous and next chapter */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.pg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: var(--r-card);
+  background: var(--c-viewport);
+  color: var(--p);
+  text-decoration: none;
+  font: 700 17px/1.25 Ubuntu;
+}
+.pg:hover {
+  background: rgb(var(--c-purple-light-rgb) / 35%);
+}
+.pg small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 14px Ubuntu;
+}
+.pg.next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+/* ---------- building blocks of the chapters ---------- */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 8px 0 24px;
+}
+.swatch {
+  margin: 0;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.chip {
+  height: 110px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-end;
+  font: 700 16px Ubuntu;
+  box-shadow: inset 0 -1px 0 rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.cvals {
+  padding: 6px;
+}
+.cval {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: none;
+  border-radius: var(--r-in);
+  padding: 5px 8px;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+}
+.cval:hover {
+  background: var(--c-viewport);
+}
+.cval span {
+  width: 42px;
+  color: rgb(var(--c-purple-rgb) / 70%);
+}
+.cval b {
+  flex: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cval .ic {
+  opacity: 0;
+}
+.cval:hover .ic,
+.cval:focus-visible .ic {
+  opacity: 0.7;
+}
+.swatch figcaption {
+  padding: 0 14px 12px;
+  font-size: 14px;
+}
+
+.fig {
+  margin: 8px 0 24px;
+}
+.figin {
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--c-viewport);
+  display: grid;
+  place-items: center;
+}
+.figin img,
+.figin svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.fig figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: rgb(var(--c-purple-rgb) / 80%);
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 16px;
+  margin: 8px 0 24px;
+  align-items: start;
+}
+.gallery .fig {
+  margin: 0;
+}
+
+.dodont {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 8px 0 24px;
+}
+.dd {
+  border-radius: var(--r-card);
+  padding: 14px 16px 4px;
+  background: var(--c-viewport);
+}
+.dd .ddh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.dd.do .ddh .ic {
+  color: var(--c-saved-text);
+}
+.dd.dont .ddh .ic {
+  color: var(--danger);
+}
+.dd ul {
+  padding-left: 18px;
+}
+
+.specimen {
+  margin: 8px 0 24px;
+  padding: 20px 22px;
+  border-radius: var(--r-card);
+  background: var(--c-viewport);
+}
+.specimen p {
+  margin: 0 !important;
+  max-width: none !important;
+  overflow-wrap: anywhere;
+}
+.specimen figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: rgb(var(--c-purple-rgb) / 80%);
+}
+
+.note {
+  margin: 8px 0 24px;
+  padding: 16px 20px 6px;
+  border-radius: var(--r-card);
+  background: var(--c-yellow);
+  color: var(--c-purple);
+}
+.noteh {
+  margin: 0 0 6px !important;
+  font: 900 20px Inter;
+}
+
+/* ---------- phones: no sidebar; the chapters open from the button at the bottom ---------- */
+.chapbtn,
+.chapmenu {
+  display: none;
+}
+@media (max-width: 900px) {
+  .acad {
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--c-white);
+  }
+  .aside {
+    display: none;
+  }
+  .ahd {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .abtn span {
+    display: none;
+  }
+  .abtn {
+    padding: 4px 10px;
+  }
+  .amain {
+    padding-top: 28px;
+    padding-bottom: 120px;
+  }
+  .chapbtn {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 28px;
+    min-height: 52px;
+    padding: 6px 24px 6px 18px;
+    background: var(--p);
+    color: var(--c-white);
+    font: 700 16px Ubuntu;
+    box-shadow: var(--pill-shadow);
+    cursor: pointer;
+  }
+  .chapmenu {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    background: var(--c-white);
+    overflow-y: auto;
+    padding: 0 12px calc(40px + env(safe-area-inset-bottom));
+  }
+  .chaphd {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 4px 10px 16px;
+    background: var(--c-white);
+    font: 700 22px Ubuntu;
+  }
+  .iconbtn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--c-viewport);
+    cursor: pointer;
+  }
+  .gallery {
+    grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .dodont,
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .abrand {
+    font-size: 19px;
+  }
+}
+
+/* ---------- chapter: Colors ---------- */
+.figin > p {
+  margin: 0 !important;
+  max-width: none !important;
+}
+.tints {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  width: 100%;
+}
+.tints span {
+  padding: 26px 0 10px;
+  text-align: center;
+  font: 700 13px Ubuntu;
+  color: #fff;
+}
+.palette {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 24px;
+}
+.prow {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 12px;
+}
+.prow .chip {
+  height: 84px;
+  font-size: 15px;
+}
+.gradients {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 8px 0 16px;
+}
+.gradients figure {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.grad {
+  height: 200px;
+  border-radius: var(--r-card);
+  padding: 16px;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: inset 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.grad b {
+  display: block;
+  font: 900 22px Inter;
+}
+.grad.bottom {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.gradients table {
+  min-width: 0 !important;
+  width: 100%;
+}
+.rainbows {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 12px;
+  margin: 8px 0 24px;
+}
+.rainbows figure {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.rainbows figure div {
+  height: 120px;
+  border-radius: var(--r-card);
+}
+.rainbows figcaption {
+  font-size: 14px;
+  text-transform: capitalize;
+}
+@media (max-width: 560px) {
+  .tints span {
+    font-size: 10px;
+  }
+  .prow .chip {
+    height: 70px;
+    font-size: 13px;
+    padding: 8px;
+  }
+  .gradients {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- chapter: Typography ---------- */
+.typescale {
+  margin: 8px 0 24px;
+  border-top: 1px solid rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.ts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.ts .tsx {
+  margin: 0 !important;
+}
+.tsv {
+  display: grid;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.boxdemo {
+  margin: 8px 0 24px;
+  padding: 40px;
+  border-radius: var(--r-card);
+  background: var(--p);
+}
+.boxdemo span {
+  display: inline-block;
+  padding: 20px 40px;
+  background: #fff;
+  color: var(--p);
+  font: 700 52px/52px Ubuntu;
+}
+@media (max-width: 560px) {
+  .ts {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .boxdemo span {
+    font-size: 30px;
+    line-height: 30px;
+    padding: 12px 24px;
+  }
+}
+
+/* ---------- chapters: Logo, Tagline ---------- */
+.logopair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 8px 0 24px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 10%);
+}
+.logopair div {
+  display: grid;
+  place-items: center;
+  padding: 48px 32px;
+}
+.logopair img {
+  width: 100%;
+  max-width: 260px;
+}
+.onpurple {
+  background: var(--p);
+}
+.onpurple img,
+.claims img {
+  filter: brightness(0) invert(1);
+}
+.claims {
+  display: grid;
+  gap: 18px;
+  margin: 8px 0 24px;
+  padding: 28px;
+  border-radius: var(--r-card);
+  background: var(--p);
+}
+.claims img {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* ---------- chapter: Columns, rows and sizes ---------- */
+.pgrid {
+  margin: 0;
+}
+.pgrid svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-in);
+}
+.pgrid figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgb(var(--c-purple-rgb) / 80%);
+}
+
+/* ---------- chapter: Icons ---------- */
+.iconset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  margin: 8px 0 24px;
+}
+.iconset figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 6px 10px;
+  border-radius: var(--r-card);
+  background: var(--c-viewport);
+}
+.iconset img {
+  width: 48px;
+  height: 48px;
+}
+.iconset figcaption {
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.2;
+}
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 18px;
+  margin: 8px 0 24px;
+}
+.highlights figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  text-align: center;
+}
+.highlights img {
+  width: 96px;
+  height: 96px;
+}
+.highlights figcaption {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+/* a download link: a soft pill */
+.chapter a.dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 18px 4px 14px;
+  margin: 0 8px 16px 0;
+  border-radius: 20px;
+  background: var(--c-viewport);
+  color: var(--p);
+  text-decoration: none;
+  font-weight: 700;
+}
+.chapter a.dl:hover {
+  background: rgb(var(--c-purple-light-rgb) / 35%);
+}
+.cgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 8px 0 24px;
+}
+.cgrid section {
+  padding: 4px 18px 10px;
+  border-radius: var(--r-card);
+  background: var(--c-viewport);
+}
+.cgrid h3 {
+  margin: 14px 0 6px !important;
+  font-size: 16px !important;
+}
+.cgrid ul {
+  list-style: none;
+  padding: 0 !important;
+}

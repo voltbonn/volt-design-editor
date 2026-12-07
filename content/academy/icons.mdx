@@ -1,0 +1,91 @@
+---
+title: Icons
+source: Social Media Design Guide 2027, Icons and Instagram Highlight Icons; Brand Manual 2026, pages 70–71
+---
+
+# Icons
+
+**We use “Material Symbols” from Google for our icons.**\
+Fill = true (not just lines but filled)\
+Grade = 0\
+Optical Size = 24\
+Style = “Rounded”
+
+Download at [https://fonts.google.com/icons?icon.style=Rounded](https://fonts.google.com/icons?icon.style=Rounded)
+
+<div className="iconset">
+  {['event', 'location', 'people', 'speech', 'quote', 'love', 'success', 'nature', 'education', 'health', 'train', 'bike', 'food', 'summer', 'power', 'circle-economy', 'elections', 'vote-for', 'vote-against', 'accessibility-walking', 'accessibility-sitting', 'next-page'].map((n) => (
+    <figure key={n}>
+      <img src={`/assets/icons/${n}.svg`} alt="" />
+      <figcaption>{n.replace(/-/g, ' ')}</figcaption>
+    </figure>
+  ))}
+</div>
+
+## Sizes
+
+**The sizes are usually the width of an icon. This will result in different icons heights.** If the icon is centered in a square, the size is the bigger side.
+
+| Size | Use |
+| --- | --- |
+| 30px | Tiny! Only for bullet points. |
+| 120px | Small inside one columns. |
+| 200px | One full column. |
+| 440px | Two columns. |
+| 920px | Four columns. |
+
+If you use your own or other icons, keep using these sizes, to fit them into the general style.
+
+## Instagram Highlight Icons
+
+Here are some icons for highlights on Instagram. You can of course create more icons.
+
+<div className="highlights">
+  {[
+    ['next-events', 'Next Events'],
+    ['elections', 'Elections'],
+    ['people', 'Presentation of people in Volt'],
+    ['news', 'News, Press-Information, …'],
+    ['good-news', 'Good News that are about topics and actions not directly associated with Volt'],
+    ['success', 'Success Stories about Volt'],
+    ['europe', 'Stories regarding the European Level'],
+    ['quotes', 'Quotes'],
+    ['nature', 'Nature related'],
+  ].map(([f, t]) => (
+    <figure key={f}>
+      <img src={HL[f]} alt="" />
+      <figcaption>{t}</figcaption>
+    </figure>
+  ))}
+</div>
+
+export const HL = Object.fromEntries(
+  Object.entries(import.meta.glob('./img/sm-highlight-*.webp', { eager: true, import: 'default' })).map(([k, v]) => [
+    k.replace('./img/sm-highlight-', '').replace('.webp', ''),
+    v,
+  ]),
+);
+
+## Icons for the 5+1 challenges
+
+Volt has developed icons for our 5+1 main challenges and policies. Consider using them when introducing topics on social media to provide an immediate visual cue.
+
+<Download href="https://drive.google.com/drive/folders/1vjr-TOE3KGV6HCv1pyzwhOW5VoeNxEnG?usp=drive_link">Download the icons</Download>
+
+<Figure bg="var(--p)" caption="The icons of the 5+1 challenges.">
+
+![Seven round icons with colourful line drawings: gears with stars, a house, a cloud, a plant on a globe and scales](./img/bm-icons-challenges.webp)
+
+</Figure>
+
+## Icons for teams
+
+Icons are symbols developed and approved by our **EUR Design team.** They help identify teams, as well as different levels of operation within Volt.
+
+If you create your own icon, it should have a 640 px diameter, with a 12 pt thick line, with rounded corners and ends.
+
+<Figure bg="var(--p)" caption="Team icons for the local, national and European level. Top: icons that are drawn too differently (don’t). Bottom: one style for all levels (do).">
+
+![Icons for the teams Design, Nuclear Gang and Announcements on three levels, once in mixed styles and once in one consistent style](./img/bm-icons-levels.webp)
+
+</Figure>

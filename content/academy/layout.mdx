@@ -1,0 +1,93 @@
+---
+title: Columns, rows and sizes
+source: Social Media Design Guide 2027, Columns and Rows, Other Sizes
+---
+
+# Columns, rows and sizes
+
+## Columns and Rows
+
+This grid is mainly created for posts on Instagram. It may need changes for other format-ratios.
+
+4 columns: One column is 200px wide.\
+3 columns: One column is 280px wide.\
+One row is 90px height.
+
+<Gallery cols={3}>
+  <PostGrid w={1080} h={1440} pad={125} cols={4} label="3/4 insta post" />
+  <PostGrid w={1080} h={1440} pad={125} cols={3} label="3/4 insta post" />
+  <PostGrid w={1080} h={1920} pad={255} cols={4} label="9:16 insta story" />
+</Gallery>
+
+### Padding Right/Left + Gaps X/Y
+
+There is a 40px gap between columns and a 20px gap between rows.
+
+**Only full rows and columns are allowed.** This draws a grid, that is centered in a post/story as seen in the example.
+
+### Padding Top/Bottom
+
+For 1080px-wide posts (Instagram), this results in a 80px border on the left and right side.
+
+The border on the top and bottom changes depending on the format.
+
+| Format | Top/bottom |
+| --- | --- |
+| 3/4 insta post | 125px |
+| 9:16 insta story | 255px |
+| DIN-A? | 114px |
+| Flyers in 1/3-DIN-A? | 165px |
+
+The top/bottom-padding for stories is bigger to accommodate for safe areas in Instagram and TikTok.
+
+### A note about columns
+
+For digital: Always use the 4-columns grid. You can change the column amount for diagrams or graphics. But if possible keep to a four-column grid.
+
+For print designs, the Volt Europa design-guide already defines the layout to use three-column. So we have this defined here. To quickly adapt a socialmedia post for a print design, we also provide a four-columns layout.
+
+The only change between three- and four-columns is, the column width.
+
+### About print-formats
+
+The print grid for DIN-A? and the Flyer-dimensions are scaled, so that their widest side is 1080px (same as the Insta-posts). This makes it easier to apply the grid.
+
+But print formats are of course in different scales. So the grid, the font and the component sizes may need to be adjusted for unknown formats.
+
+All other examples in this file (besides these grids) are currently only for Social-Media.
+
+## Other Sizes
+
+When in doubt, use these sizes to scale elements.
+
+### Width / Height
+
+- 90px (one row)
+- 200px (one columns)
+- 440px (two columns / two rows)
+- 920px (four columns)
+
+### Paddings / Margins
+
+- 20px (space between rows)
+- 40px (space between columns)
+- 80px (outer edge of the frame)
+- 160px (additional space for gradients)
+- 215px (top/bottom space in insta-stories)
+
+### Icons
+
+- 30px (only for bullet points)
+- 120px (only inside a columns)
+- 200px (one full columns)
+- 440px (two columns)
+- 920px (four columns)
+
+### Volt Logo
+
+| Size | Width × height |
+| --- | --- |
+| Tiny / 8-columns | 80px × 35px |
+| One-column in 4-cols | 200px × 90px |
+| One-column in 3-cols | 280px × 126px |
+| Full width | 920px × 375px |

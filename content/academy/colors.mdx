@@ -1,6 +1,170 @@
 ---
 title: Colors
-source: Social Media Design Guide 2027, page 1
+source: Social Media Design Guide 2027, Colors; Brand Manual 2026, pages 15–17 and 20–21
 ---
 
 # Colors
+
+**For backgrounds: Use purple or white.**\
+To grab the users attention, you can seldomly use the full-saturation colors as a background.
+
+**For text: Use white or purple.**\
+You can seldomly use purple in light or dark. To focus the attention, you can use the full-saturation colors (only use these seldomly).
+
+Use the dark and light variants to contrast and highlight. Create your design in mono-color (pure purple + pure white). And only add contrast colors afterwards.
+
+## The primary colours
+
+The primary colours of Volt are purple and white.
+
+<Swatches>
+  <Swatch name="Purple" hex="#502379" rgb="80 35 121" cmyk="82 98 0 12" />
+  <Swatch name="White" hex="#FFFFFF" rgb="255 255 255" cmyk="0 0 0 0" />
+</Swatches>
+
+**We never ever use black.** If you need a dark color, use **“Purple Dark”**.
+
+You can use tints and shades of Volt’s purple in **functional design:** post elements, maps or illustrations.
+
+<Figure caption="Tints and shades of Volt’s purple, from 50% lighter to 50% darker.">
+  <div className="tints">
+    {[50, 40, 30, 20, 10].map((t) => (
+      <span key={'t' + t} style={{ background: `color-mix(in srgb, #502379 ${100 - t}%, white)` }}>{t}%</span>
+    ))}
+    <span style={{ background: '#502379' }}>0%</span>
+    {[10, 20, 30, 40, 50].map((t) => (
+      <span key={'s' + t} style={{ background: `color-mix(in srgb, #502379 ${100 - t}%, black)` }}>{t}%</span>
+    ))}
+  </div>
+</Figure>
+
+## All colors
+
+<div className="palette">
+  {[
+    ['Purple', '#9F83B9', '#502379', '#29123D'],
+    ['Blue', '#C1E2F1', '#82D0F4', '#0B587C'],
+    ['Green', '#72D7A6', '#1BBE6F', '#0E6038'],
+    ['Yellow', '#FDD568', '#FDC220', '#8E6801'],
+    ['Orange', '#EFBF8F', '#FF8000', '#804000'],
+    ['Red', '#E7A290', '#E63E12', '#741F09'],
+  ].map(([n, l, c, d]) => (
+    <div className="prow" key={n}>
+      <Swatch name={n + ' Light'} hex={l} />
+      <Swatch name={n} hex={c} />
+      <Swatch name={n + ' Dark'} hex={d} />
+    </div>
+  ))}
+</div>
+
+To get the **lighter version** from the normal color: Use the HSL-colorspace. The multiply the lightness value by 1.5 and the saturation value by 0.75. Lightness should be around 60–80% with a maximum of 85% (needed for blue). Saturation around 30%.
+
+You get the **darker color** by multiplying the lightness-level of the normal color by 0.5.
+
+Again: **Only use the light- and dark-variants if really necessary!** This could be accessibility-contrast or graphics with many different shades.
+
+**About Orange:** Our first design was purple and orange. The orange went away, but was reintroduced as we needed it on pride-flags.
+
+This makes this an official color. As with all colors: Use them sparingly. Prefer purple and white.
+
+## Supporting colours
+
+Brights: for backgrounds and illustrations.
+
+<Swatches>
+  <Swatch name="Green" hex="#1BBE6F" rgb="27 190 111" cmyk="80 0 70 0">
+    Stands for sustainability, ecology, environment and nature.
+  </Swatch>
+  <Swatch name="Yellow" hex="#FDC220" rgb="253 194 32" cmyk="0 26 90 0">
+    Stands for liberalism, individual freedom, open-mindedness, accountability and tolerance.
+  </Swatch>
+  <Swatch name="Blue" hex="#82D0F4" rgb="130 208 244" cmyk="50 0 0 0">
+    Stands for economy, digitalisation, technology, smart solutions and entrepreneurship.
+  </Swatch>
+  <Swatch name="Red" hex="#E63E12" rgb="230 62 18" cmyk="0 86 100 0">
+    Stands for social welfare, care and solidarity.
+  </Swatch>
+</Swatches>
+
+## Text on color
+
+You can use our secondary colours against the **purple** background when the text is **large enough.**
+
+<Figure caption="Large text in the secondary colours on purple.">
+
+![ECONOMY, LIBERTY, ECOLOGY and SOCIAL JUSTICE in blue, yellow, green and red on purple](./img/bm-text-on-color-large.webp)
+
+</Figure>
+
+However, Volt’s **blue** and **yellow** are very light and have low contrast with **white**. Volt’s **red** and **green** are intense, and have low contrast with the equally intense **purple**. To avoid causing visual strain, we add a box behind the text to allow for readability.
+
+<Figure caption="Left: white text works on green and red, not on blue and yellow. Right: purple text works on blue and yellow, not on green and red.">
+
+![Boxed words in the four secondary colours, with white and with purple text, marked as right or wrong](./img/bm-text-on-color-boxes.webp)
+
+</Figure>
+
+<Note title="Safe choice">
+When in doubt, use purple and white boxes!
+</Note>
+
+<Figure caption="Purple and white boxes with a coloured edge, and how they look in an Instagram post.">
+
+![Purple and white text boxes with coloured edges, next to a phone showing an Instagram post with boxed text](./img/bm-safe-choice.webp)
+
+</Figure>
+
+## Overlay Gradients
+
+There are two overlay gradients based on “Volt Purple Dark”. Never use them as decoration. Only use them if needed to make text on images more readable.
+
+<div className="gradients">
+  <figure>
+    <div className="grad" style={{ background: 'linear-gradient(rgb(41 18 61 / 100%) 0%, rgb(41 18 61 / 60%) 50%, rgb(41 18 61 / 10%) 90%, rgb(41 18 61 / 0%) 100%)' }}>
+      <b>Gradient</b> only for overlays on images
+    </div>
+    <table>
+      <thead><tr><th>pos.</th><th>alpha</th></tr></thead>
+      <tbody>
+        <tr><td>0%</td><td>100%</td></tr>
+        <tr><td>50%</td><td>60%</td></tr>
+        <tr><td>90%</td><td>10%</td></tr>
+        <tr><td>100%</td><td>0%</td></tr>
+      </tbody>
+    </table>
+  </figure>
+  <figure>
+    <div className="grad bottom" style={{ background: 'linear-gradient(rgb(41 18 61 / 0%) 0%, rgb(41 18 61 / 10%) 10%, rgb(41 18 61 / 60%) 50%, rgb(41 18 61 / 100%) 100%)' }}>
+      <b>Gradient</b> only for overlays on images
+    </div>
+    <table>
+      <thead><tr><th>pos.</th><th>alpha</th></tr></thead>
+      <tbody>
+        <tr><td>0%</td><td>0%</td></tr>
+        <tr><td>10%</td><td>10%</td></tr>
+        <tr><td>50%</td><td>60%</td></tr>
+        <tr><td>100%</td><td>100%</td></tr>
+      </tbody>
+    </table>
+  </figure>
+</div>
+
+Both use #29123D (Purple Dark).
+
+## Rainbow Gradients
+
+Our Volt colors can be arranged as a gradient for pride related content that needs a flag in the background. Prefer the full-color-normal-version.
+
+<div className="rainbows">
+  {[
+    ['light', ['#E7A290', '#EFBF8F', '#FDD568', '#72D7A6', '#C1E2F1', '#9F83B9']],
+    ['normal', ['#E63E12', '#FF8000', '#FDC220', '#1BBE6F', '#82D0F4', '#502379']],
+    ['dark', ['#741F09', '#804000', '#8E6801', '#0E6038', '#0B587C', '#29123D']],
+  ].map(([n, c]) => (
+    <figure key={n} className={n}>
+      <div style={{ background: `linear-gradient(${c.join(',')})` }} />
+      <div style={{ background: `linear-gradient(${c.map((x, i) => `${x} ${(i * 100) / 6}% ${((i + 1) * 100) / 6}%`).join(',')})` }} />
+      <figcaption>{n}</figcaption>
+    </figure>
+  ))}
+</div>
