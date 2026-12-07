@@ -8,11 +8,11 @@
   },
   "meta": {
     "name": "QR code",
-    "description": "Square post, QR code with the Volt logo in the middle"
+    "description": "Square, QR code with the Volt logo in the middle"
   },
   "documents": [
     {
-      "canvas": "square-post",
+      "canvas": "square",
       "pages": [
         {
           "direction": "grid",
@@ -43,10 +43,7 @@
                   "quality": "H",
                   "logo": true,
                   "script": "Latn",
-                  "width": {
-                    "columns": 3,
-                    "of": 4
-                  },
+                  "width": "full",
                   "color": "auto"
                 }
               ]

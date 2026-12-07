@@ -2,7 +2,7 @@
 
 A visual editor for Volt social media posts, stories, reel covers and print (DIN A, DIN lang), following the Volt design. Live at **https://design.volt.link**.
 
-- Pages with their own blocks, layout, background and logo; one format for all pages (Instagram post, story, reel cover, square post, LinkedIn, Facebook, slides 4:3 and 16:9, DIN A and DIN lang upright or landscape), each with its own grid. A full page continues on automatic pages, or cuts off what doesn't fit
+- Pages with their own blocks, layout, background and logo; one format for all pages (Instagram post, story, reel cover, square, LinkedIn, Facebook, slides 4:3 and 16:9, DIN A and DIN lang upright or landscape), each with its own grid. A full page continues on automatic pages, or cuts off what doesn't fit
 - Groups stack blocks, put them side by side, place them on the page grid or anywhere to the pixel; bar charts from your numbers fit the grid
 - QR codes in every colour with a strong contrast to the background, with a quality to choose (error correction) and the Volt logo in the middle, in a round cutout
 - A page can be transparent (no background): PNG, SVG and PDF stay see-through, the editor shows a checkerboard

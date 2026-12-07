@@ -100,7 +100,7 @@ function measure0(ctx, n, W, d, al, pad, oy) {
     }
     case 'qr': {
       /* square, its width or as wide as there is room */
-      const w = +n.width >= 920 ? W : Math.min(+n.width || 440, W);
+      const w = +n.width >= 920 ? W : Math.min(+n.width || 920, W);
       return { w, h: w, draw: (x, y) => drawQr(ctx, n, x, y, w, d) };
     }
     case 'section':

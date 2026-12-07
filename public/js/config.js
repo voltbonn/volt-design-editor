@@ -66,7 +66,7 @@ const FMT = {
     ratio: '9:16',
     sub: 'Story size, content inside the 3:4 crop',
   },
-  square: { cat: 'social', h: 1080, pad: 80, name: 'Square post', ratio: '1:1', sub: '1080 × 1080' },
+  square: { cat: 'social', h: 1080, pad: 80, name: 'Square', ratio: '1:1', sub: '1080 × 1080' },
   linkedin: { cat: 'social', h: 1350, pad: 80, name: 'LinkedIn post', ratio: '4:5', sub: '1080 × 1350' },
   facebook: {
     cat: 'social',

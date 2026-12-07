@@ -22,7 +22,7 @@ const FILE_NAMES = {
     reel: 'reel-cover',
     dina: 'din-a',
     dinl: 'din-long',
-    square: 'square-post',
+    square: 'square',
     linkedin: 'linkedin-post',
     facebook: 'facebook-post',
     slide43: 'slide-4-3',
@@ -497,7 +497,7 @@ async function fileToDoc(data, ctx = {}) {
           ecc: QR_LEVEL[b.quality] ? b.quality : 'H',
           logo: b.logo !== false,
           script: SCRIPTS.includes(b.script) ? b.script : 'Latn',
-          width: widthFromFile(b.width, 440),
+          width: widthFromFile(b.width, 920),
           color: b.color || 'auto',
         });
       case 'page-break':

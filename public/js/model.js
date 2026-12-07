@@ -20,7 +20,7 @@ const N = {
     ecc: 'H',
     logo: true,
     script: 'Latn',
-    width: 440,
+    width: 920,
     color: 'auto',
     ...o,
   }),
