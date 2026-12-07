@@ -231,8 +231,8 @@ function startPresenter(eid, key) {
   setView('present');
   document.title = 'Presentation';
   const el = document.getElementById('present');
-  /* a close button at the top left (for phones, which have no Esc): it shows on any touch, move or key and
-     hides again after a moment */
+  /* a close button at the top left (for touch screens, which have no Esc): it shows for a moment after a
+     touch, and with the note on the last page. Never for the mouse or keys: on a desktop Esc ends it */
   const x = document.createElement('button');
   x.className = 'presx';
   x.setAttribute('aria-label', 'End the presentation');
@@ -245,14 +245,7 @@ function startPresenter(eid, key) {
   x.addEventListener('pointerdown', (e) => e.stopPropagation());
   x.addEventListener('pointerup', (e) => e.stopPropagation());
   el.appendChild(x);
-  let xt = 0;
-  const wake = () => {
-    x.classList.add('on');
-    clearTimeout(xt);
-    xt = setTimeout(() => x.classList.remove('on'), 2500);
-  };
-  ['pointerdown', 'pointermove', 'keydown'].forEach((t) => addEventListener(t, wake, true));
-  wake();
+  addEventListener('pointerdown', (e) => e.pointerType !== 'mouse' && presX(1500), true);
   /* a click goes on; on a touch screen a swipe to the side goes one slide on or back */
   let sw = null,
     swiped = false;
@@ -312,15 +305,36 @@ function presClose() {
   }, 300);
 }
 function presStep(dir) {
-  /* on past the last page: it stays, with a short note at the bottom */
-  if (PS.d && dir > 0 && PS.i >= PS.n - 1)
+  /* on past the last page: it stays, with a short note at the bottom and the close button */
+  if (PS.d && dir > 0 && PS.i >= PS.n - 1) {
+    presX(3500);
     return presNote(
       TOUCH()
         ? 'This is the last page. Tap × to end the presentation.'
-        : 'This is the last page. Press Esc to end the presentation.',
+        : 'This is the last page. Press Esc or click × to end the presentation.',
       3500,
     );
+  }
   presGo(PS.i + dir);
+}
+/* the close button for ms milliseconds (0: away at once, without fading) */
+let presXT = 0;
+function presX(ms) {
+  const x = document.querySelector('.presx');
+  if (!x) return;
+  clearTimeout(presXT);
+  if (ms) {
+    x.classList.add('on');
+    presXT = setTimeout(() => x.classList.remove('on'), ms);
+  } else presOff(x);
+}
+/* hides a message or button at once: no fading out */
+function presOff(el) {
+  if (!el.classList.contains('on')) return;
+  el.style.transition = 'none';
+  el.classList.remove('on');
+  void el.offsetWidth;
+  el.style.transition = '';
 }
 const TOUCH = () => matchMedia('(hover: none)').matches;
 /* a small note at the bottom edge (ms: how long; 0: until it is hidden) */
@@ -346,7 +360,15 @@ function presPause(on) {
 }
 function presGo(i) {
   if (!PS.d) return;
-  PS.i = Math.max(0, Math.min(PS.n - 1, i));
+  /* back from the note of the last page: the note and the close button go away at once */
+  const n = Math.max(0, Math.min(PS.n - 1, i)),
+    note = document.getElementById('presNote');
+  if (n !== PS.i && note?.classList.contains('on') && !PS.paused) {
+    clearTimeout(presNoteT);
+    presOff(note);
+    presX(0);
+  }
+  PS.i = n;
   PS.key = PS.keys[PS.i];
   presSend({ t: 'here', eid: PS.eid, key: PS.key });
   presDraw();
