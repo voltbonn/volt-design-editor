@@ -27,7 +27,7 @@ On `localhost` the offline mode is off, so you always see your latest files. Add
 
 Before and after a change that might touch the editor, compare screenshots: `node tests/visual/shots.cjs <address> <folder>` takes the start page and every template on desktop and phone, `python3 tests/visual/compare.py <before> <after>` lists what differs.
 
-`sh tools/deploy-beta.sh` builds the current branch and publishes it on https://beta.design.volt.link (repository voltbonn/volt-design-beta).
+`sh tools/deploy-beta.sh` builds the current branch and publishes it on https://beta-design.volt.link (repository voltbonn/volt-design-beta).
 
 ### Offline and updates
 
