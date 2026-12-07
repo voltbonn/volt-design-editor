@@ -29,11 +29,38 @@ function renderHome() {
    <div class="dlist" id="dlist" role="list"><p class="dnote">Loading …</p></div>
    <p class="dnote">Your designs are kept in this browser on this device, not online. Export a save file to keep a copy or to move a design to another device.</p>
   </section>
+  ${academyHtml()}
   ${inspireHtml()}`;
   inspCols();
   drawHomeThumbs();
   renderDesignList();
   galEdge();
+}
+/* Design Academy (academy/, its own pages): five topics, each tile opens its chapter */
+const ACADEMY_TILES = [
+  ['design-principles', 'Philosophy', 'Clear, recognisable and easy to use',
+    '<path class="a1" d="M18 132 120 92v18L18 150Z"/><path class="a2" d="M58 132 200 77v18L58 150Z"/><path class="a1" d="M98 132 200 93v18L98 150Z"/>'],
+  ['typography', 'Typeface', 'Ubuntu and Inter Black',
+    '<text class="a2" x="196" y="142" text-anchor="end" font-family="Ubuntu" font-weight="700" font-size="96">Aa</text>'],
+  ['colors', 'Color', 'Purple and White, with four accents',
+    '<path fill="var(--c-white)" d="M40 150 200 89v15L80 150Z"/><path fill="var(--c-green)" d="M80 150 200 104v15L120 150Z"/><path fill="var(--c-yellow)" d="M120 150 200 119v15L160 150Z"/><path fill="var(--c-blue)" d="M160 150 200 134v16Z"/><path fill="var(--c-red)" d="M0 150 200 74v15L40 150Z"/>'],
+  ['photos', 'Photography', 'Authentic and unstaged',
+    '<path class="l" d="M86 66H68v18M168 66h18v18M86 140H68v-18M168 140h18v-18"/><circle class="l" cx="127" cy="103" r="21"/><circle class="a2" cx="127" cy="103" r="7"/>'],
+  ['illustrations', 'Illustration', 'Topics told in pictures',
+    '<circle class="a2" cx="160" cy="78" r="16"/><path class="a1" d="M60 150 112 92l28 32 18-18 42 44Z"/><path class="a2" d="M20 150 62 112l38 38Z"/>'],
+];
+function academyHtml() {
+  const arrow = '<svg viewBox="0 -960 960 960" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-12 12-28 11.5T452-189q-11-12-11.5-28t11.5-28l195-195Z"/></svg>';
+  return `<section class="acad" aria-labelledby="acadH">
+   <div class="acadin">
+    <div class="acadhd"><h2 id="acadH">Design Academy</h2><a class="btn acadgo" href="/academy/">Open the Academy${arrow}</a></div>
+    <p class="acaddesc">How to design for Volt: logo, colours, typography, photos, social media and print, from the Volt Brand Manual and the Social Media Design Guide.</p>
+    <div class="acadrow">${ACADEMY_TILES.map(
+      ([slug, name, line, art]) =>
+        `<a class="acadtile${slug === 'colors' ? ' color' : ''}" href="/academy/${slug}/"><span class="atname">${name}</span><small>${line}</small><svg class="atart" viewBox="0 0 200 150" aria-hidden="true">${art}</svg></a>`,
+    ).join('')}</div>
+   </div>
+  </section>`;
 }
 /* the row of templates runs to the window's edges; at its start and end its tiles line up with the heading */
 function galEdge() {

@@ -14,6 +14,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      /* an older offline copy (sw.js) answers every page with the editor; the Design Academy has its own pages */
+      if (/\/academy(\/|$)/.test(location.pathname) && navigator.serviceWorker)
+        navigator.serviceWorker.getRegistration().then((r) => (r ? r.unregister() : 0)).finally(() => location.reload());
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
     <title>Volt Design Editor</title>
     <meta
@@ -21,58 +26,58 @@
       content="Make Volt social media posts, stories and print designs that follow the Volt design."
     />
     <meta name="theme-color" content="#ede8f2" />
-    <meta name="build" content="f531fbae9a" />
+    <meta name="build" content="20e1894c92" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/app/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Volt Design" />
 
-    <link rel="stylesheet" href="css/variables.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/fonts.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/base.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/toolbar.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/preview.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/layers.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/popups.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/modal.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/home.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/inspire.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/safe-area.css?v=f531fbae9a" />
-    <link rel="stylesheet" href="css/variables-ui.css?v=f531fbae9a" />
+    <link rel="stylesheet" href="css/variables.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/fonts.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/base.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/toolbar.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/preview.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/layers.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/popups.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/modal.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/home.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/inspire.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/safe-area.css?v=20e1894c92" />
+    <link rel="stylesheet" href="css/variables-ui.css?v=20e1894c92" />
 
     <!-- every colour (js/palette.js) is set before the page is drawn -->
-    <script src="js/palette.js?v=f531fbae9a"></script>
+    <script src="js/palette.js?v=20e1894c92"></script>
     <!-- the scripts share one global scope and run in this order -->
-    <script defer src="js/vendor/sortable.min.js?v=f531fbae9a"></script>
-    <script defer src="js/vendor/motion.min.js?v=f531fbae9a"></script>
-    <script defer src="js/motion-ui.js?v=f531fbae9a"></script>
-    <script defer src="js/config.js?v=f531fbae9a"></script>
-    <script defer src="js/assets.js?v=f531fbae9a"></script>
-    <script defer src="js/model.js?v=f531fbae9a"></script>
-    <script defer src="js/colors.js?v=f531fbae9a"></script>
-    <script defer src="js/drawing.js?v=f531fbae9a"></script>
-    <script defer src="js/text.js?v=f531fbae9a"></script>
-    <script defer src="js/layout.js?v=f531fbae9a"></script>
-    <script defer src="js/pages.js?v=f531fbae9a"></script>
-    <script defer src="js/preview.js?v=f531fbae9a"></script>
-    <script defer src="js/reorder.js?v=f531fbae9a"></script>
-    <script defer src="js/layers.js?v=f531fbae9a"></script>
-    <script defer src="js/popups.js?v=f531fbae9a"></script>
-    <script defer src="js/events.js?v=f531fbae9a"></script>
-    <script defer src="js/variables.js?v=f531fbae9a"></script>
-    <script defer src="js/textedit.js?v=f531fbae9a"></script>
-    <script defer src="js/vartable.js?v=f531fbae9a"></script>
-    <script defer src="js/zip.js?v=f531fbae9a"></script>
-    <script defer src="js/project-file.js?v=f531fbae9a"></script>
-    <script defer src="js/export.js?v=f531fbae9a"></script>
-    <script defer src="js/pdf.js?v=f531fbae9a"></script>
-    <script defer src="js/svg.js?v=f531fbae9a"></script>
-    <script defer src="js/library.js?v=f531fbae9a"></script>
-    <script defer src="js/present.js?v=f531fbae9a"></script>
-    <script defer src="js/inspire.js?v=f531fbae9a"></script>
-    <script defer src="js/home.js?v=f531fbae9a"></script>
-    <script defer src="js/offline.js?v=f531fbae9a"></script>
-    <script defer src="js/main.js?v=f531fbae9a"></script>
+    <script defer src="js/vendor/sortable.min.js?v=20e1894c92"></script>
+    <script defer src="js/vendor/motion.min.js?v=20e1894c92"></script>
+    <script defer src="js/motion-ui.js?v=20e1894c92"></script>
+    <script defer src="js/config.js?v=20e1894c92"></script>
+    <script defer src="js/assets.js?v=20e1894c92"></script>
+    <script defer src="js/model.js?v=20e1894c92"></script>
+    <script defer src="js/colors.js?v=20e1894c92"></script>
+    <script defer src="js/drawing.js?v=20e1894c92"></script>
+    <script defer src="js/text.js?v=20e1894c92"></script>
+    <script defer src="js/layout.js?v=20e1894c92"></script>
+    <script defer src="js/pages.js?v=20e1894c92"></script>
+    <script defer src="js/preview.js?v=20e1894c92"></script>
+    <script defer src="js/reorder.js?v=20e1894c92"></script>
+    <script defer src="js/layers.js?v=20e1894c92"></script>
+    <script defer src="js/popups.js?v=20e1894c92"></script>
+    <script defer src="js/events.js?v=20e1894c92"></script>
+    <script defer src="js/variables.js?v=20e1894c92"></script>
+    <script defer src="js/textedit.js?v=20e1894c92"></script>
+    <script defer src="js/vartable.js?v=20e1894c92"></script>
+    <script defer src="js/zip.js?v=20e1894c92"></script>
+    <script defer src="js/project-file.js?v=20e1894c92"></script>
+    <script defer src="js/export.js?v=20e1894c92"></script>
+    <script defer src="js/pdf.js?v=20e1894c92"></script>
+    <script defer src="js/svg.js?v=20e1894c92"></script>
+    <script defer src="js/library.js?v=20e1894c92"></script>
+    <script defer src="js/present.js?v=20e1894c92"></script>
+    <script defer src="js/inspire.js?v=20e1894c92"></script>
+    <script defer src="js/home.js?v=20e1894c92"></script>
+    <script defer src="js/offline.js?v=20e1894c92"></script>
+    <script defer src="js/main.js?v=20e1894c92"></script>
   </head>
   <body data-view="boot">
     <div class="tbdrag" aria-hidden="true"></div>

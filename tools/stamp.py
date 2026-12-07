@@ -32,6 +32,11 @@ def main():
     s = re.sub(r'((?:href|src)="(?:css|js)/[^"?]+)"', r'\1?v=' + b + '"', s)
     s = re.sub(r'<meta name="build" content="[^"]*"\s*/?>', f'<meta name="build" content="{b}" />', s)
     html.write_text(s, 'utf-8')
+    # the Design Academy loads the editor's colours, sizes and fonts too
+    acad = ROOT.parent / 'academy' / 'index.html'
+    a = V.sub('', acad.read_text('utf-8'))
+    a = re.sub(r'((?:href|src)="/(?:css|js)/[^"?]+)"', r'\1?v=' + b + '"', a)
+    acad.write_text(a, 'utf-8')
     css = ROOT / 'css' / 'fonts.css'
     c = V.sub('', css.read_text('utf-8'))
     c = re.sub(r"(url\('\.\./assets/fonts/[^'?]+)'", r"\1?v=" + b + "'", c)

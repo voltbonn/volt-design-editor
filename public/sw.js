@@ -24,6 +24,8 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 /* the page itself is kept once, under the address of the editor */
 const ROOT = new URL(SCOPE).pathname;
+/* the Design Academy (academy/) has its own pages: always from the internet, never kept here */
+const academy = (u) => u.pathname === ROOT + 'academy' || u.pathname.startsWith(ROOT + 'academy/');
 function keyOf(url, navigate) {
   const u = new URL(url);
   if (navigate || u.pathname === ROOT || u.pathname === ROOT + 'index.html') return SCOPE;
@@ -36,7 +38,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET' || r.headers.has('range')) return;
   const u = new URL(r.url);
-  if (u.origin !== location.origin || !r.url.startsWith(SCOPE) || u.pathname.endsWith('/sw.js')) return;
+  if (u.origin !== location.origin || !r.url.startsWith(SCOPE) || u.pathname.endsWith('/sw.js') || academy(u)) return;
   e.respondWith(fromCache(r));
 });
 async function fromCache(r) {
@@ -56,7 +58,7 @@ async function keep(urls) {
   for (const url of urls || []) {
     try {
       const u = new URL(url, SCOPE);
-      if (u.origin !== location.origin || !u.href.startsWith(SCOPE) || u.pathname.endsWith('/sw.js')) continue;
+      if (u.origin !== location.origin || !u.href.startsWith(SCOPE) || u.pathname.endsWith('/sw.js') || academy(u)) continue;
       const key = keyOf(u.href, false);
       if (await live.match(key)) continue;
       const res = await fetch(u.href);
