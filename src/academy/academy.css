@@ -796,3 +796,38 @@ button {
   list-style: none;
   padding: 0 !important;
 }
+
+/* ---------- chapters: Components, Templates ---------- */
+.dividers {
+  display: grid;
+  gap: 24px;
+  margin: 8px 0 24px;
+  padding: 32px;
+  border-radius: var(--r-card);
+  background: var(--c-viewport);
+}
+.dividers span {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--pl);
+}
+.dividers .half {
+  width: 48%;
+}
+.notedemo {
+  display: inline-block;
+  vertical-align: middle;
+  font: 900 22px/1.1 Inter;
+  color: var(--c-yellow-dark);
+}
+.dot {
+  display: inline-block;
+  vertical-align: middle;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.gallery .figin {
+  background: none;
+}

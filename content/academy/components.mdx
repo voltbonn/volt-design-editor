@@ -1,5 +1,88 @@
 ---
 title: Components
+source: Social Media Design Guide 2027, Components and Notes
 ---
 
 # Components
+
+Any post can have headlines, normal text, photos, quotes, event information, and so on.
+
+We provide a small example of some components. You can copy these into your posts, or use them as inspiration to create your own components.
+
+## Corner-Radius
+
+<Figure bg="#fff" caption="Some Person: The right and left version are both okay.">
+
+![A person in a circle and the same person in a tall rounded shape, with the name between them](./img/sm-comp-people.webp)
+
+</Figure>
+
+**People** have a corner-/border-radius of 100px (this is 100% of the smallest side).
+
+<Figure bg="#fff" caption="Date of the Event, Title of the Event (Meet&Greet?), The address or a Link.">
+
+![A group photo with rounded corners next to the date, title and address of an event](./img/sm-comp-event.webp)
+
+</Figure>
+
+**Images for events** have a corner-/border-radius of 50px (this is 50% of the smallest side). If you want, you can apply 60% corner-smoothing to make the radius look nicer.
+
+<Figure bg="#fff" caption="Example Image.">
+
+![An illustration of mountains with square corners next to the words Example Image](./img/sm-comp-image.webp)
+
+</Figure>
+
+**All images** have no (0%) border-radius.
+
+<Figure bg="#fff" caption="A graphic: the ring of stars.">
+
+![A ring of twelve stars in light red, yellow, green and blue](./img/sm-comp-stars.webp)
+
+</Figure>
+
+**Graphics** *can* have slight radius, if they are not already rounded. The following values are for the widest side are a suggestion:
+
+| Widest side | Radius |
+| --- | --- |
+| 200px | =< 1% |
+| 440px | =< 2% |
+| 920px | =< 3% |
+
+But check how it looks!\
+If you are unsure: Use no or 1%.
+
+## Divider lines
+
+<div className="dividers">
+  <span />
+  <span className="half" />
+</div>
+
+**Horizontal-Divider-Lines** are 20px height and full-width with a 10px border-radius.
+
+Divider-Lines should be full-width (920px) or n-columns wide. Try sticking to full-width.
+
+## Sizes on the grid
+
+<Figure bg="#9F83B9" caption="A picture of two columns (440px), an icon with automatic height, a small icon of 120px with 40px around it, and a box of one column (200px).">
+
+![A post grid with a white square of 440px, a calendar icon, a heart, an arrow and size labels in yellow](./img/sm-grid-37.webp)
+
+</Figure>
+
+## Notes
+
+<Note>
+If the difference is small, you can adjust the font-size slightly to make words more readable.
+
+<span className="notedemo">Valentins-<br />tags Grüße</span> → <span className="notedemo">Valentinstags Grüße</span>
+</Note>
+
+<Note>
+Some colors (like our blue) are too light, to combine with white text. Event in headlines.
+
+For these, you can use a dark-shade as the background.
+
+<span className="dot" style={{ background: '#82D0F4' }} /> → <span className="dot" style={{ background: '#0B587C' }} />
+</Note>
