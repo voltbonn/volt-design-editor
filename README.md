@@ -9,7 +9,7 @@ A visual editor for Volt social media posts, stories, reel covers and print (DIN
 - Start page with templates and your designs. Designs are kept in the browser (IndexedDB), never on a server, and saved automatically
 - Export as PNG or JPG (1x, 2x, 3x), ZIP with single pages, vector PDF or SVG, or a print PDF (PDF/X-4, CMYK, ISO Coated v2 / FOGRA39, with bleed)
 - Download the save file (`.voltdesign.zip`, the button next to "Saved"): the editable design with its images, in the same format as the templates
-- Works offline and can be installed as an app (service worker `sw.js`, `manifest.webmanifest`)
+- Works offline and can be installed as an app, the Design Academy included: the first visit of any page downloads the whole site (service worker `sw.js`, `manifest.webmanifest`)
 
 ## Run it locally
 
@@ -23,7 +23,7 @@ npm run build    # everything into dist/: public/ as it is, plus the academy
 
 Without Node, the editor alone still runs from `public/` with any small web server (`cd public && python3 -m http.server 8000`). Because it loads its files with `fetch`, it needs one instead of opening `index.html` directly.
 
-On `localhost` the offline mode is off, so you always see your latest files. Add `?sw` to the address to test it.
+On `localhost` the offline mode is off, so you always see your latest files. Add `?sw` to the address to test it. The full offline copy needs `offline-files.json`, which only the build writes: `npm run build && npm run preview`, then http://localhost:4173/?sw (DevTools → Application → Service workers → Offline to try it without internet).
 
 Before and after a change that might touch the editor, compare screenshots: `node tests/visual/shots.cjs <address> <folder>` takes the start page and every template on desktop and phone, `python3 tests/visual/compare.py <before> <after>` lists what differs.
 
@@ -31,7 +31,13 @@ Before and after a change that might touch the editor, compare screenshots: `nod
 
 ### Offline and updates
 
-`sw.js` keeps every file the editor loads in the browser and always starts from there. When something changed on the server, the editor asks whether to update, and only then the new files replace the old ones, all at once.
+Everything the site consists of works offline: the editor, the templates, the Design Academy with all its chapters and pictures, and `academy-all.md`. Nothing has to be listed by hand.
+
+- `npm run build` writes `dist/offline-files.json`: every file in `dist/` with a hash of its contents (`vite.config.js`, `offlineFiles`). A new chapter, picture or template is in it automatically.
+- `sw.js` (the service worker, registered by the editor in `js/offline.js` and by the academy in `src/academy/offline.js`) downloads all files of that list on the first visit of any page, and from then on every page starts from the browser's copy.
+- Every check (when the page opens, comes back into view, goes online, and every 15 minutes) loads the list again. Files that are new or changed (a different hash, so a changed text in a chapter too) are downloaded in the background. Only when all of them are there, the editor or the academy asks whether to update, and then the new files replace the old ones, all at once. So the update works even if the internet is gone by then, and there is never a mix of old and new files.
+
+Without `offline-files.json` (`npm run dev`, or `public/` served as it is) `sw.js` keeps the files the editor loads, as before.
 
 ### Before every commit: `python3 tools/stamp.py`
 
@@ -60,7 +66,7 @@ Cloudflare keeps every file for up to 4 hours. Without a version in the address,
 | `js/export.js`, `js/pdf.js`, `js/svg.js`, `js/zip.js`        | Export to images, PDF (also PDF/X-4 for print), SVG and ZIP                                                                            |
 | `js/library.js`                                              | Your designs in the browser (IndexedDB), autosave, the Save button, Home                                                               |
 | `js/home.js`                                                 | The start page                                                                                                                         |
-| `js/offline.js`, `sw.js`, `manifest.webmanifest`             | Offline mode, updates, installing as an app                                                                                            |
+| `js/offline.js`, `sw.js`, `manifest.webmanifest`             | Offline mode (the whole site, from `offline-files.json`), updates, installing as an app                                                |
 | `tools/stamp.py`                                             | Writes the version into `index.html` and `css/fonts.css` (run before every commit)                                                     |
 | `js/main.js`                                                 | Start-up                                                                                                                               |
 | `assets/`                                                    | Fonts, icons, multicolour icons, logos, claims, example photo                                                                          |

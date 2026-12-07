@@ -19,7 +19,7 @@ const APP = {
 const PATHS = {
   assets: 'assets/assets.json' /* icons, multicolour icons, logos and claims (SVG) */,
   templates: 'templates/index.json' /* the templates and snippets shown in the editor */,
-  serviceWorker: 'sw.js' /* keeps the editor working offline */,
+  serviceWorker: 'sw.js' /* keeps the editor and the academy working offline */,
   examplePhoto: withV('assets/images/example-photo.svg'),
   pdfFonts: {
     inter: 'assets/fonts/pdf/inter-black.ttf',

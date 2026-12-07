@@ -4,6 +4,29 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { TOC } from './chapters.js';
 import { Icon } from './icons.jsx';
+import { startOffline } from './offline.js';
+
+/* the small message at the bottom: a new version is ready (offline.js) */
+function Toast() {
+  const [msg, setMsg] = useState(null);
+  useEffect(() => startOffline(setMsg), []);
+  if (!msg) return null;
+  return (
+    <div className="atoast" role="status">
+      <span>{msg.text}</span>
+      <button onClick={() => setMsg(null)}>Later</button>
+      <button
+        className="go"
+        onClick={() => {
+          setMsg(null);
+          msg.action();
+        }}
+      >
+        {msg.label}
+      </button>
+    </div>
+  );
+}
 
 function Toc({ onPick }) {
   return (
@@ -71,6 +94,7 @@ export function Layout() {
           <Toc onPick={() => setOpen(false)} />
         </div>
       )}
+      <Toast />
     </div>
   );
 }
