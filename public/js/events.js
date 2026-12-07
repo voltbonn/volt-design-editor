@@ -160,15 +160,9 @@ document.addEventListener('input', (e) => {
     const n = find(d.id).node;
     n.text = e.target.value;
     grow(e.target);
-    /* a QR code: its size, or that the text is too long, follows while you type */
+    /* a QR code: the warning that the text is too long follows while you type */
     const tip = n.type === 'qr' && e.target.nextElementSibling;
-    if (tip && tip.classList.contains('tip')) {
-      const q = qrCode(n);
-      tip.classList.toggle('qrerr', !!q.error);
-      tip.textContent = q.error
-        ? 'Too long for a QR code. Use a shorter link.'
-        : `${q.size} × ${q.size} modules. Scan it with your phone to check it.`;
-    }
+    if (tip && tip.classList.contains('qrerr')) tip.hidden = !qrCode(n).error;
     draw();
     noteChange(800);
   } else if (d.value != null && e.target.matches('input[data-value]')) {

@@ -165,15 +165,14 @@ function fields(n, inGrid = false) {
     case 'claim':
       return trig(`lang:${n.id}`, '', esc(LANG_NAME[n.lang] || n.lang)) + colorTrig(n);
     case 'qr': {
-      /* what it says, its quality, the logo in its middle (and its script), colour and width */
+      /* what it says (a warning when that is too long for a QR code), its quality, the logo in its middle (and its
+         script), colour and width */
       const q = qrCode(n),
         logo = qrHasLogo(n),
         e = QR_ECC.find(([v]) => v === qrEcc(n));
       return (
         `<textarea rows="1" data-k="text" data-id="${n.id}" aria-label="What the QR code says" placeholder="Link or text" spellcheck="false" autocomplete="off">${esc(n.text || '')}</textarea>` +
-        (q.error
-          ? `<p class="tip qrerr">Too long for a QR code. Use a shorter link.</p>`
-          : `<p class="tip">${q.size} × ${q.size} modules. Scan it with your phone to check it.</p>`) +
+        `<p class="tip qrerr"${q.error ? '' : ' hidden'}>Too long for a QR code. Use a shorter link.</p>` +
         trig(`qecc:${n.id}`, '', `<small class="pre">Quality:</small> ${e[1]}`) +
         trig(
           `qlogo:${n.id}`,
