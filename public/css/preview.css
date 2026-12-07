@@ -395,7 +395,7 @@
 .present.paused canvas {
   visibility: hidden;
 }
-/* presentation: the close button at the top left, shown for a moment after any touch, move or key */
+/* presentation: the close button at the top left, shown for a moment after a touch and with the note on the last page */
 .presx {
   position: fixed;
   z-index: 2;
