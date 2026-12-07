@@ -5,6 +5,14 @@
 [hidden] {
   display: none !important;
 }
+/* the presentation window: black while it loads too (index.html sets .presenting) */
+html.presenting,
+html.presenting body {
+  background: #000;
+}
+html.presenting .boot {
+  visibility: hidden;
+}
 .boot {
   min-height: 100vh;
   display: grid;

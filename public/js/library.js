@@ -300,7 +300,7 @@ function setView(v) {
   /* the browser bar (phones) and the title bar (installed app) take the colour behind them */
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', v === 'editor' ? clr('viewport') : clr('white'));
+    ?.setAttribute('content', v === 'present' ? '#000000' : v === 'editor' ? clr('viewport') : clr('white'));
 }
 function route() {
   const pr = /^#\/present\/(\w+)(?:\/([^/]*))?/.exec(location.hash);
