@@ -81,14 +81,14 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: rgb(var(--c-purple-rgb) / 12%);
-  container-type: size;
 }
+/* the design whole (contain), with its own rounded corners; the free space stays empty */
 .ins-art img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgb(var(--c-purple-dark-rgb) / 12%);
 }
 /* the page of its own */
 .insp.full {
@@ -134,8 +134,11 @@ body.inspopen {
   transform-origin: 0 0;
   will-change: transform;
 }
-.lbart .ins-art {
-  background: var(--c-viewport);
+.lbart .ins-art img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
 .lbx,
 .lbnav {
