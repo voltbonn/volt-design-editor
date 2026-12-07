@@ -80,29 +80,17 @@
   justify-content: center;
   width: 100%;
   height: 100%;
+  box-sizing: border-box;
+  padding: 6px;
   border-radius: inherit;
-  background: rgb(var(--c-purple-rgb) / 12%);
-  container-type: size;
+  background: rgb(var(--c-purple-rgb) / 10%);
 }
-.ins-shape {
+/* the design whole (contain), with its own rounded corners, on the light purple of its place */
+.ins-art img {
   display: block;
-  background: var(--ic);
-  box-shadow: 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 8%);
-}
-.ins-shape.square {
-  width: 62cqmin;
-  height: 62cqmin;
-  border-radius: 6%;
-}
-.ins-shape.circle {
-  width: 64cqmin;
-  height: 64cqmin;
-  border-radius: 50%;
-}
-.ins-shape.rect {
-  width: 72%;
-  height: 46%;
-  border-radius: 4%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 9px;
 }
 /* the page of its own */
 .insp.full {
@@ -149,7 +137,14 @@ body.inspopen {
   will-change: transform;
 }
 .lbart .ins-art {
-  background: var(--c-viewport);
+  padding: 0;
+  background: none;
+}
+.lbart .ins-art img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
 .lbx,
 .lbnav {

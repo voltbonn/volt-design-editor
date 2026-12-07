@@ -4,91 +4,141 @@
    On the start page the band is three rows high; "Get Inspired" grows it into a page of its own. A click on a
    design opens it large in a lightbox that grows out of the tile: arrow keys or swiping go to the next one,
    Esc closes it, pinching (or Ctrl + wheel) zooms.
-   Until there are real designs, shapes in Volt colours stand in for them.
    ===================================================================== */
 const INSP_TEXT =
   'Some examples to inspire you to create great layouts, fitting use of color and to communicate your information well. You can submit your own crafts to this collection by sending them to <a href="mailto:design@voltdeutschland.org">design@voltdeutschland.org</a>.';
-/* the designs, in their own (manual) order. a: width / height. Until there are real ones: shapes */
-const INSP_ITEMS = (() => {
-  const shapes = ['square', 'circle', 'rect', 'circle', 'square', 'rect'],
-    colors = ['purple', 'yellow', 'green', 'blue', 'red', 'purple-dark', 'purple-light', 'white'],
-    aspects = [1, 0.8, 1, 1, 1.78, 1, 0.56, 1, 1, 3, 1, 0.8, 2, 1, 1, 1, 1.5, 0.5, 1, 1, 1, 1.78, 1, 1, 0.75, 1];
-  return Array.from({ length: 40 }, (_, i) => ({
-    a: aspects[i % aspects.length],
-    shape: shapes[(i * 5) % shapes.length],
-    color: colors[(i * 3) % colors.length],
-  }));
-})();
+/* the designs, in their own (manual) order (files in assets/inspirations/). a: width / height, big: may stand out. A tile shows the
+   small picture (<name>.thumb.webp), the lightbox the design itself (f: its file there) */
+const INSP_ITEMS = [
+  ['post-bottom-center.webp', 1080 / 1440, 'Post: The new Volt Europa board, a group photo'],
+  ['alpakai.svg', 500 / 700, 'The Volt alpaca in rainbow colours'],
+  ['reel-thumbnail-1.webp', 1080 / 1920, 'Reel cover: Rating posters with Anna'],
+  ['love-eu.svg', 1, 'Volt in a circle of stars in rainbow colours'],
+  ['success-example.svg', 1080 / 1440, 'Post: 62 seats for Volt, a bar chart against 14 seats in 2021'],
+  ['story-bottom-center-1.webp', 1080 / 1920, 'Story: Meet & Greet with Damian and Andrija'],
+  ['news.svg', 1, 'Icon: News, with a heart'],
+  ['reel-thumbnail.webp', 1080 / 1920, 'Reel cover: How Berlin copes with the summer heat'],
+  ['plakat-4.svg', 1, 'Volt Volt Volt under a street lamp', true],
+  ['love.svg', 1, 'A heart in rainbow colours'],
+  ['post-bottom-left.webp', 1080 / 1440, 'Post: Meet & Greet with Damian and Andrija'],
+  ['reel-thumbnail-2.webp', 1080 / 1920, 'Reel cover: Education, learning earlier for everyone'],
+  ['story-bottom-center.webp', 1080 / 1920, 'Story: The new Volt Europa board, a group photo'],
+].map(([f, a, alt, big]) => ({ f, a, alt, big }));
 /* blocks of 3 × 3 cells, each a set of places [x, y, w, h]. The blocks flow in a simple grid (one block wide on
-   phones, two or three where there is room); every block takes the next designs, as many as it has places */
-const sq = (x, y) => [x, y, 1, 1];
-const INSP_BLOCKS = [
-  [sq(0, 0), sq(1, 0), sq(2, 0), [0, 1, 2, 2], sq(2, 1), sq(2, 2)],
-  [sq(0, 0), sq(1, 0), sq(2, 0), sq(0, 1), sq(0, 2), [1, 1, 2, 2]],
-  [[0, 0, 2, 2], sq(2, 0), sq(2, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
-  [sq(0, 0), [1, 0, 2, 2], sq(0, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
-  [sq(0, 0), sq(1, 0), sq(2, 0), sq(0, 1), [1, 1, 2, 1], [0, 2, 3, 1]],
-  [[0, 0, 3, 1], sq(0, 1), sq(1, 1), sq(2, 1), [0, 2, 2, 1], sq(2, 2)],
-  [[0, 0, 1, 2], sq(1, 0), sq(2, 0), sq(1, 1), sq(2, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
-  [sq(0, 0), sq(1, 0), [2, 0, 1, 2], sq(0, 1), sq(1, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
-  [[0, 0, 1, 2], [1, 0, 2, 2], sq(0, 2), sq(1, 2), sq(2, 2)],
-  [
-    [0, 0, 2, 2],
-    [2, 0, 1, 2],
-    [0, 2, 3, 1],
-  ],
-  [[0, 0, 2, 1], [2, 0, 1, 2], sq(0, 1), sq(1, 1), sq(0, 2), [1, 2, 2, 1]],
-  [sq(0, 0), sq(1, 0), sq(2, 0), sq(0, 1), sq(1, 1), sq(2, 1), sq(0, 2), sq(1, 2), sq(2, 2)],
-  [
-    [0, 0, 1, 3],
-    [1, 0, 1, 3],
-    [2, 0, 1, 3],
-  ],
-  [
-    [0, 0, 3, 2],
-    [0, 2, 3, 1],
-  ],
-  [
-    [0, 0, 3, 1],
-    [0, 1, 3, 1],
-    [0, 2, 3, 1],
-  ],
-  [[0, 0, 3, 3]],
-];
-/* the block that fits the next designs best (their proportions against those of its places); a block used just
-   before costs a little more, so the grid stays varied */
-function inspLayout(items) {
-  const out = [];
-  let i = 0,
-    last = [];
-  while (i < items.length) {
-    const left = items.length - i;
-    let best = null,
-      bc = 1e9;
-    INSP_BLOCKS.forEach((b, bi) => {
-      if (b.length > left) return;
-      let c = 0;
-      b.forEach(([, , w, h], k) => (c += Math.abs(Math.log(items[i + k].a / (w / h)))));
-      /* more places are a little better; blocks of very few places only for designs that need them (or the end) */
-      c = c / b.length + (last.includes(bi) ? 0.25 : 0) - b.length * 0.004 + (b.length <= 3 && left > 3 ? 0.35 : 0);
-      if (c < bc) [bc, best] = [c, bi];
-    });
-    out.push({ b: best, from: i });
-    last = [best, ...last].slice(0, 3);
-    i += INSP_BLOCKS[best].length;
-  }
+   phones, two or three where there is room). Every way to cut a block into rectangles is one, except the whole
+   block: a design never fills a block alone (2 × 2 only for one that should stand out, see inspFit) */
+const INSP_BLOCKS = (() => {
+  const out = [],
+    take = (grid, places) => {
+      const k = grid.indexOf(0);
+      if (k < 0) return void out.push(places);
+      const x = k % 3,
+        y = (k / 3) | 0;
+      for (let w = 1; x + w <= 3; w++)
+        for (let h = 1; y + h <= 3; h++) {
+          if (w === 3 && h === 3) continue;
+          let free = true;
+          for (let i = 0; i < w && free; i++) for (let j = 0; j < h; j++) if (grid[(y + j) * 3 + x + i]) free = false;
+          if (!free) continue;
+          const g = grid.slice();
+          for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) g[(y + j) * 3 + x + i] = 1;
+          take(g, [...places, [x, y, w, h]]);
+        }
+    };
+  take(new Array(9).fill(0), []);
   return out;
+})();
+/* a block with a straight cut right through it shows the grid more; each a small cost. And every block a small
+   cost of its own, fixed but different for each, so the choice varies a little like by chance */
+const INSP_BCOST = INSP_BLOCKS.map((b, bi) => {
+  let cuts = 0;
+  for (const v of [1, 2]) {
+    if (b.every(([x, , w]) => x >= v || x + w <= v)) cuts++;
+    if (b.every(([, y, , h]) => y >= v || y + h <= v)) cuts++;
+  }
+  return cuts * 0.08 + ((Math.sin(bi * 12.9898 + 4.1) * 43758.5453) % 1 + 1) % 1 * 0.15;
+});
+/* how well design it sits in a place of w × h cells. It fits whole (contain), and the free space may only be along
+   the longer side of the design: an upright design never goes into a place that is wider than it is */
+const INSP_G = 0.09; // the gap, against a cell
+function inspFit(it, [, , w, h]) {
+  const t = (w + (w - 1) * INSP_G) / (h + (h - 1) * INSP_G),
+    a = it.a;
+  let c;
+  if (a < 0.97) c = t > a * 1.03 ? 3 : Math.log(a / t);
+  else if (a > 1.03) c = t < a / 1.03 ? 3 : Math.log(t / a);
+  else c = Math.abs(Math.log(t)) * 0.8;
+  if (w * h >= 4 && !it.big) c += w === h ? 0.6 : 0.25;
+  return c;
 }
-const inspArt = (it) =>
-  `<span class="ins-art" style="--ic:var(--c-${it.color})"><i class="ins-shape ${it.shape}"></i></span>`;
+/* the designs that fill block b best from the next ones (a design may move a few places ahead, if it fits better):
+   { c: cost, pick: the design for every place (null: left empty) } */
+function inspFill(b, left) {
+  const pool = left.slice(0, 10),
+    used = new Set(),
+    pick = new Array(b.length).fill(null);
+  let c = 0;
+  /* the narrowest places first: they are the hardest to fill */
+  const ord = b.map((pl, k) => k).sort((p, q) => b[p][2] / b[p][3] - b[q][2] / b[q][3]);
+  for (const k of ord) {
+    let bc = 1e9,
+      bj = -1;
+    pool.forEach((it, j) => {
+      if (used.has(j)) return;
+      const v = inspFit(it, b[k]) + j * 0.04;
+      if (v < bc) [bc, bj] = [v, j];
+    });
+    if (bj < 0) c += 2.5;
+    else {
+      used.add(bj);
+      pick[k] = pool[bj];
+      c += bc;
+    }
+  }
+  return { c, pick };
+}
+/* the blocks for all designs: the sequence of blocks that fits them best (a beam search: the best few hundred
+   beginnings, one block longer each round). A block used just before costs a little more, so the grid stays varied;
+   empty places only when nothing else fits. Returns the blocks, each with the design for every place */
+function inspLayout(items) {
+  const est = (st) => st.cost + st.rest.length * 0.3;
+  let beam = [{ cost: 0, rest: items.slice(), seq: [], last: [] }],
+    done = null;
+  while (beam.length) {
+    const next = [];
+    for (const st of beam)
+      INSP_BLOCKS.forEach((b, bi) => {
+        const f = inspFill(b, st.rest),
+          n = {
+            cost: st.cost + f.c + (st.last.includes(bi) ? 0.3 : 0) + 0.15 + INSP_BCOST[bi],
+            rest: st.rest.filter((it) => !f.pick.includes(it)),
+            seq: [...st.seq, { b: bi, pick: f.pick }],
+            last: [bi, ...st.last].slice(0, 3),
+          };
+        if (n.rest.length) next.push(n);
+        else if (!done || n.cost < done.cost) done = n;
+      });
+    beam = next.filter((n) => !done || est(n) < done.cost).sort((p, q) => est(p) - est(q)).slice(0, 40);
+  }
+  return done.seq;
+}
+/* the designs in the order they are shown (for the lightbox) */
+let INSP_SHOWN = [];
+const INSP_DIR = 'assets/inspirations/';
+/* full: the design itself (in the lightbox), otherwise its small picture */
+const inspArt = (it, full) =>
+  `<span class="ins-art"><img src="${INSP_DIR}${full ? it.f : it.f.replace(/\.\w+$/, '.thumb.webp')}" alt="${it.alt}"${full ? '' : ' loading="lazy" decoding="async"'} draggable="false"></span>`;
 function inspireHtml() {
+  INSP_SHOWN = [];
   const blocks = inspLayout(INSP_ITEMS)
     .map(
-      ({ b, from }) =>
+      ({ b, pick }) =>
         `<div class="ins-block">${INSP_BLOCKS[b]
           .map(([x, y, w, h], k) => {
-            const i = from + k;
-            return `<button class="ins-tile" data-insp="${i}" style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="Design ${i + 1}">${inspArt(INSP_ITEMS[i])}</button>`;
+            const it = pick[k];
+            if (!it) return '';
+            const i = INSP_SHOWN.push(it) - 1;
+            return `<button class="ins-tile" data-insp="${i}" style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${it.alt}">${inspArt(it)}</button>`;
           })
           .join('')}</div>`,
     )
@@ -175,13 +225,13 @@ function lbOpen(i) {
 }
 /* show design i; from: the tile it grows out of */
 function lbShow(i, from, dir = 0) {
-  const it = INSP_ITEMS[i],
+  const it = INSP_SHOWN[i],
     art = LB.el.querySelector('.lbart'),
     b = lbBox(it);
   LB.i = i;
   LB.z = 1;
   LB.x = LB.y = 0;
-  art.innerHTML = inspArt(it);
+  art.innerHTML = inspArt(it, true);
   Object.assign(art.style, {
     left: b.left + 'px',
     top: b.top + 'px',
@@ -191,7 +241,7 @@ function lbShow(i, from, dir = 0) {
   });
   if (!animOK()) return;
   if (from) {
-    const r = from.getBoundingClientRect();
+    const r = (from.querySelector('img') || from).getBoundingClientRect();
     from.style.visibility = 'hidden';
     LB.hidden = from;
     art.animate([{ transform: fromTo(r, b) }, { transform: 'none' }], { duration: 420, easing: EASE });
@@ -207,7 +257,7 @@ function lbShow(i, from, dir = 0) {
 }
 function lbGo(d) {
   if (!LB) return;
-  const n = INSP_ITEMS.length,
+  const n = INSP_SHOWN.length,
     i = (LB.i + d + n) % n;
   if (LB.hidden) LB.hidden.style.visibility = '';
   LB.hidden = tileOf(i);
@@ -228,7 +278,7 @@ function lbClose() {
   };
   if (!animOK() || !t) return end();
   /* back into its tile (scrolled into view, if it is not) */
-  const r = t.getBoundingClientRect(),
+  const r = (t.querySelector('img') || t).getBoundingClientRect(),
     b = art.getBoundingClientRect(),
     vis = r.bottom > 0 && r.top < innerHeight;
   art.style.transform = 'none';
