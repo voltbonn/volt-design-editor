@@ -4,21 +4,26 @@
    On the start page the band is three rows high; "Get Inspired" grows it into a page of its own. A click on a
    design opens it large in a lightbox that grows out of the tile: arrow keys or swiping go to the next one,
    Esc closes it, pinching (or Ctrl + wheel) zooms.
-   Until there are real designs, shapes in Volt colours stand in for them.
    ===================================================================== */
 const INSP_TEXT =
   'Some examples to inspire you to create great layouts, fitting use of color and to communicate your information well. You can submit your own crafts to this collection by sending them to <a href="mailto:design@voltdeutschland.org">design@voltdeutschland.org</a>.';
-/* the designs, in their own (manual) order. a: width / height. Until there are real ones: shapes */
-const INSP_ITEMS = (() => {
-  const shapes = ['square', 'circle', 'rect', 'circle', 'square', 'rect'],
-    colors = ['purple', 'yellow', 'green', 'blue', 'red', 'purple-dark', 'purple-light', 'white'],
-    aspects = [1, 0.8, 1, 1, 1.78, 1, 0.56, 1, 1, 3, 1, 0.8, 2, 1, 1, 1, 1.5, 0.5, 1, 1, 1, 1.78, 1, 1, 0.75, 1];
-  return Array.from({ length: 40 }, (_, i) => ({
-    a: aspects[i % aspects.length],
-    shape: shapes[(i * 5) % shapes.length],
-    color: colors[(i * 3) % colors.length],
-  }));
-})();
+/* the designs, in their own (manual) order (files in assets/inspirations/). a: width / height. A tile shows the
+   small picture (<name>.thumb.webp), the lightbox the design itself (f: its file there) */
+const INSP_ITEMS = [
+  ['post-bottom-center.webp', 1080 / 1440, 'Post: The new Volt Europa board, a group photo'],
+  ['alpakai.svg', 500 / 700, 'The Volt alpaca in rainbow colours'],
+  ['reel-thumbnail-1.webp', 1080 / 1920, 'Reel cover: Rating posters with Anna'],
+  ['love-eu.svg', 1, 'Volt in a circle of stars in rainbow colours'],
+  ['success-example.svg', 1080 / 1440, 'Post: 62 seats for Volt, a bar chart against 14 seats in 2021'],
+  ['story-bottom-center-1.webp', 1080 / 1920, 'Story: Meet & Greet with Damian and Andrija'],
+  ['news.svg', 1, 'Icon: News, with a heart'],
+  ['reel-thumbnail.webp', 1080 / 1920, 'Reel cover: How Berlin copes with the summer heat'],
+  ['plakat-4.svg', 1, 'Volt Volt Volt under a street lamp'],
+  ['love.svg', 1, 'A heart in rainbow colours'],
+  ['post-bottom-left.webp', 1080 / 1440, 'Post: Meet & Greet with Damian and Andrija'],
+  ['reel-thumbnail-2.webp', 1080 / 1920, 'Reel cover: Education, learning earlier for everyone'],
+  ['story-bottom-center.webp', 1080 / 1920, 'Story: The new Volt Europa board, a group photo'],
+].map(([f, a, alt]) => ({ f, a, alt }));
 /* blocks of 3 × 3 cells, each a set of places [x, y, w, h]. The blocks flow in a simple grid (one block wide on
    phones, two or three where there is room); every block takes the next designs, as many as it has places */
 const sq = (x, y) => [x, y, 1, 1];
@@ -79,8 +84,10 @@ function inspLayout(items) {
   }
   return out;
 }
-const inspArt = (it) =>
-  `<span class="ins-art" style="--ic:var(--c-${it.color})"><i class="ins-shape ${it.shape}"></i></span>`;
+const INSP_DIR = 'assets/inspirations/';
+/* full: the design itself (in the lightbox), otherwise its small picture */
+const inspArt = (it, full) =>
+  `<span class="ins-art"><img src="${INSP_DIR}${full ? it.f : it.f.replace(/\.\w+$/, '.thumb.webp')}" alt="${it.alt}"${full ? '' : ' loading="lazy" decoding="async"'} draggable="false"></span>`;
 function inspireHtml() {
   const blocks = inspLayout(INSP_ITEMS)
     .map(
@@ -88,7 +95,7 @@ function inspireHtml() {
         `<div class="ins-block">${INSP_BLOCKS[b]
           .map(([x, y, w, h], k) => {
             const i = from + k;
-            return `<button class="ins-tile" data-insp="${i}" style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="Design ${i + 1}">${inspArt(INSP_ITEMS[i])}</button>`;
+            return `<button class="ins-tile" data-insp="${i}" style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${INSP_ITEMS[i].alt}">${inspArt(INSP_ITEMS[i])}</button>`;
           })
           .join('')}</div>`,
     )
@@ -181,7 +188,7 @@ function lbShow(i, from, dir = 0) {
   LB.i = i;
   LB.z = 1;
   LB.x = LB.y = 0;
-  art.innerHTML = inspArt(it);
+  art.innerHTML = inspArt(it, true);
   Object.assign(art.style, {
     left: b.left + 'px',
     top: b.top + 'px',
