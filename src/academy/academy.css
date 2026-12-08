@@ -130,9 +130,6 @@ button {
   font-size: var(--fs-6);
   line-height: var(--lh-text);
 }
-.toc li.sub a {
-  padding-left: var(--sp-l);
-}
 .toc a:hover {
   background: var(--c-white);
 }
