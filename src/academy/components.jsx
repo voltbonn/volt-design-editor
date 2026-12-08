@@ -194,7 +194,8 @@ export const Note = ({ title = 'Note', children }) => (
 );
 
 /* the grid of a post (social media design guide): 80px left and right, rows of 90px with 20px between,
-   columns with 40px between; w and h in px, pad = space at top and bottom */
+   columns with 40px between; w and h in px, pad = space at top and bottom. Every cell in purple light
+   (solid colours only, nothing see-through) */
 export function PostGrid({ w = 1080, h = 1440, pad = 125, cols = 4, label }) {
   const side = 80,
     colW = (w - 2 * side - (cols - 1) * 40) / cols,
@@ -203,12 +204,11 @@ export function PostGrid({ w = 1080, h = 1440, pad = 125, cols = 4, label }) {
     <figure className="pgrid">
       <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label || `${cols} columns, ${rows} rows on ${w} × ${h} px`}>
         <rect width={w} height={h} fill="var(--p)" />
-        {Array.from({ length: cols }, (_, c) => (
-          <rect key={'c' + c} x={side + c * (colW + 40)} y={pad} width={colW} height={h - 2 * pad} fill="rgb(255 255 255 / 10%)" />
-        ))}
-        {Array.from({ length: rows }, (_, r) => (
-          <rect key={'r' + r} x={side} y={pad + r * 110} width={w - 2 * side} height={90} fill="rgb(255 255 255 / 14%)" />
-        ))}
+        {Array.from({ length: rows }, (_, r) =>
+          Array.from({ length: cols }, (_, c) => (
+            <rect key={r + '-' + c} x={side + c * (colW + 40)} y={pad + r * 110} width={colW} height={90} fill="var(--pl)" />
+          )),
+        )}
       </svg>
       <figcaption>
         {label || `${w} × ${h} px`}: {cols} columns of {colW}px, {rows} rows of 90px, {pad}px top and bottom
