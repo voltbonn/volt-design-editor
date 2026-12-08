@@ -341,7 +341,7 @@ function renderTree0() {
   t.innerHTML = segs
     .map((blocks, k) => {
       const pg = D.pages[k],
-        head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Background, the page as a group (type, gap, alignment), overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}${typeBadge(pg)}${fold('p' + k, !!pg.collapsed)}</div>`,
+        head = `<div class="node phead" data-node="${heads[k]}" data-phead="${k}"><button class="pgbtn" data-pop="page:p${k}" aria-haspopup="true" aria-expanded="false" title="Background, how the blocks are arranged (gap, alignment), overflow, download, delete">${ms('settings')}<span>${pageName(k)}</span>${ms('expand_more')}</button><span class="pline"></span>${pg.overflow === false ? `<span class="pflag" title="Automatic overflow is off: what doesn't fit is cut off">No overflow</span>` : ''}${typeBadge(pg)}${fold('p' + k, !!pg.collapsed)}</div>`,
         /* the page and each of its automatic pages fold on their own */
         folds = pg.foldAuto || [],
         S = pageSec(pg, blocks);
