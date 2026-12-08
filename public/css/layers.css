@@ -243,7 +243,57 @@ textarea {
   opacity: 0.75;
   margin-top: -2px;
 }
-.tip.qrerr {
+/* the text field of a QR code: behind the text the same text, with what is too much marked red */
+.qrin {
+  flex: 1 1 100%;
+  position: relative;
+  background: var(--c-white);
+  border-radius: var(--r-in);
+}
+.qrin textarea,
+.qrhl {
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.qrin textarea {
+  position: relative;
+  background: transparent;
+}
+.qrhl {
+  position: absolute;
+  inset: 0;
+  padding: 8px 12px;
+  border: 2px solid transparent;
+  color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+.qrhl mark {
+  color: transparent;
+  background: rgb(var(--c-red-rgb) / 30%);
+  border-radius: 2px;
+}
+.qrinfo {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  margin-top: -2px;
+}
+.qrinfo .qrerr {
+  color: var(--c-red);
+  font-weight: 700;
+}
+.qrinfo .qrcount {
+  margin-left: auto;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.qrinfo .qrcount.over {
   opacity: 1;
   color: var(--c-red);
   font-weight: 700;

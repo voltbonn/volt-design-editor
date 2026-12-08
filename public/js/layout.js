@@ -51,6 +51,7 @@ const KIND_NAME = {
 };
 /* the short names of the group types (badges in the layers list, hover in the preview) */
 const DIR_NAME = Object.fromEntries(GROUP_TYPES.map((t) => [t[0], t[3]]));
+const QRW = {}; /* id → the width of a QR code, as last laid out (for its menus: which logo fits) */
 /* oy: how far below a row line of the page grid the block starts (for grid groups, which snap to the rows) */
 function measure(ctx, n, W, d, al, pad = 0, oy = 0) {
   const it = measure0(ctx, n, W, d, al, pad, oy);
@@ -101,6 +102,7 @@ function measure0(ctx, n, W, d, al, pad, oy) {
     case 'qr': {
       /* square, its width or as wide as there is room */
       const w = +n.width >= 920 ? W : Math.min(+n.width || 920, W);
+      if (!n._part) QRW[n.id] = w;
       return { w, h: w, draw: (x, y) => drawQr(ctx, n, x, y, w, d) };
     }
     case 'section':

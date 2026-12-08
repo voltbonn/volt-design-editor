@@ -392,29 +392,55 @@ function buildPop(key) {
     case 'qw':
       return QR_W.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.width === v })).join('');
     case 'qecc': {
-      /* with the logo in the middle only High and Highest: the cutout covers part of the code */
+      /* with the logo in the middle only High and Highest: the cutout covers part of the code. High only when the
+         logo fits with it (a bigger logo needs Highest) */
       const logo = qrHasLogo(n),
-        cur = qrEcc(n);
+        cur = qrEcc(n),
+        fmt = fmtOf(D),
+        w = QRW[n.id] || +n.width || 920,
+        lw = qrLogoPx(n, fmt);
       return (
         menuHead('Quality') +
         QR_ECC.map(([v, l, s]) => {
-          const dis = logo && (v === 'L' || v === 'M');
-          return opt(v, '', l, { sub: dis ? 'Not with the logo in the middle' : s, on: cur === v, disabled: dis });
+          const low = logo && (v === 'L' || v === 'M'),
+            small = logo && v === 'Q' && !qrFits(lw, w, 'Q') && qrFits(lw, w, 'H');
+          return opt(v, '', l, {
+            sub: low ? 'Not with the logo in the middle' : small ? `Not with the ${lw}px logo at this size` : s,
+            on: cur === v,
+            disabled: low || small,
+          });
         }).join('') +
-        `<p class="pnote">The higher the quality, the more of the code may be covered or damaged and it still works. A lower quality makes the code simpler, with fewer and bigger squares.</p>`
+        `<p class="pnote">The higher the quality, the more of the code may be covered or damaged and it still works. A lower quality makes the code simpler, with fewer and bigger squares, and it holds more characters.</p>`
       );
     }
-    case 'qlogo':
+    case 'qlogo': {
+      /* the logo in the middle: Tiny or One column, like every Volt logo, when it fits into the code */
+      const fmt = fmtOf(D),
+        w = QRW[n.id] || +n.width || 920,
+        on = qrHasLogo(n),
+        cur = qrLogoPx(n, fmt);
       return (
-        menuHead('In the middle') +
-        opt('none', '', 'No logo', { on: !qrHasLogo(n) }) +
-        SCRIPTS.map((sc) =>
-          opt(sc, logoSvg(sc, 'currentColor', 14), `Volt logo <small>(${SCRIPT_NAME[sc]})</small>`, {
-            sub: 'In a round cutout',
-            on: qrHasLogo(n) && n.script === sc,
-          }),
-        ).join('')
+        menuHead('Volt logo in the middle') +
+        opt('none', '', 'No logo', { on: !on }) +
+        QR_LOGO_W.map(([v, l]) => {
+          const px = v === 80 ? 80 : FMT[fmt].col,
+            fits = qrFits(px, w, 'H'),
+            up = fits && !qrFits(px, w, qrEcc(n));
+          return opt('w:' + v, logoSvg(n.script, 'currentColor', v === 80 ? 8 : 12), l, {
+            meta: `${px}px`,
+            sub: !fits ? 'Too big for a QR code this wide' : up ? 'Switches to quality Highest' : 'In a round cutout',
+            on: on && cur === px,
+            disabled: !fits,
+          });
+        }).join('') +
+        (on
+          ? menuHead('Script') +
+            SCRIPTS.map((sc) =>
+              opt('s:' + sc, logoSvg(sc, 'currentColor', 14), SCRIPT_NAME[sc], { on: n.script === sc }),
+            ).join('')
+          : '')
       );
+    }
     case 'imgw':
       return IMG_W.map(([v, l, s]) => opt(v, '', l, { sub: s, on: +n.width === v })).join('');
     case 'dw':
@@ -637,11 +663,16 @@ function pick(v) {
       break;
     case 'qlogo':
       if (v === 'none') n.logo = false;
+      else if (v.startsWith('s:')) n.script = v.slice(2);
       else {
+        const fmt = fmtOf(D),
+          w = QRW[n.id] || +n.width || 920;
         n.logo = true;
-        n.script = v;
-        /* the logo needs High or Highest */
+        n.logoW = +v.slice(2) === 80 ? 80 : 200;
+        /* the logo needs High or Highest, a bigger one Highest */
         if (n.ecc === 'L' || n.ecc === 'M') n.ecc = 'H';
+        const px = qrLogoPx(n, fmt);
+        if (!qrFits(px, w, qrEcc(n)) && qrFits(px, w, 'H')) n.ecc = 'H';
       }
       break;
     case 'dw':
