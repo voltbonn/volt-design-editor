@@ -58,14 +58,8 @@ const COLORS = {
   'warning-bg': { rgb: '#F6F1E4' } /* Yellow Lighter: the warning at the bottom of the preview */,
   checker: { rgb: '#EDE8F2' } /* Purple Lighter: the checkerboard of a transparent page (with white) */,
   black: { rgb: '#000000', cmyk: [0, 0, 0, 100] },
-  /* the rest of the extended palette, only for the colour tile of the Design Academy on the start page */
-  'purple-lighter': { rgb: '#EDE8F2' },
-  'blue-lighter': { rgb: '#E6F0F5' },
-  'green-lighter': { rgb: '#E6F4ED' },
-  'yellow-lighter': { rgb: '#F6F1E4' },
-  'orange-lighter': { rgb: '#F6EDE4' },
+  /* the neon colours of the extended palette, only for the colour tile of the Design Academy on the start page */
   'purple-neon': { rgb: '#FF1A88' },
-  pink: { rgb: '#F4B1D1' },
   'blue-neon': { rgb: '#621AFF' },
   'red-neon': { rgb: '#D1FF1A' },
 };

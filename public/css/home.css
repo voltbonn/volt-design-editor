@@ -599,18 +599,19 @@ body.noscroll {
 .atsw {
   transition: transform 0.2s;
 }
-/* the colour tile: squares twice as big as their distance to the edges, with that distance between them */
+/* the colour tile: squares half the distance to the edges apart, each twice as big as that gap, centred */
 .atsw {
   position: absolute;
-  left: var(--tp);
+  left: 0;
+  right: 0;
   bottom: var(--tp);
-  display: flex;
-  flex-wrap: wrap-reverse;
-  gap: var(--tp);
+  margin: 0 auto;
+  display: grid;
+  gap: calc(var(--tp) / 2);
 }
 .atsw i {
-  width: calc(2 * var(--tp));
-  height: calc(2 * var(--tp));
+  width: var(--tp);
+  height: var(--tp);
 }
 .acadtile:hover .atart,
 .acadtile:hover .atsw {

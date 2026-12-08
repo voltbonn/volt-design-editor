@@ -42,7 +42,9 @@ function renderHome() {
    The pictures sit in the bottom left corner, as far from the edges as the text (--tp); their
    viewBox is the exact outline of the shapes, so nothing adds space around them */
 const ACADEMY_TILES = [
-  ['design-principles', 'Design Principles', 'Clear, recognisable and easy to use', ''],
+  /* Material Symbols Rounded, filled: explore (a compass, what the principles are) */
+  ['design-principles', 'Design Principles', 'Clear, recognisable and easy to use',
+    '<svg class="atart" viewBox="80 -880 800 800" width="800" height="800" aria-hidden="true"><path d="M480-440q-17 0-28.5-11.5T440-480q0-17 11.5-28.5T480-520q17 0 28.5 11.5T520-480q0 17-11.5 28.5T480-440Zm0 360q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0 0q-141 0-240.5-99.5T140-480q0-142 99.5-241T480-820q142 0 241 99t99 241q0 141-99 240.5T480-140Zm64-261q5-2 8.5-5.5t5.5-8.5l118-241q5-10-2.5-17.5T656-676L415-558q-5 2-8.5 5.5T401-544L283-303q-5 10 2.5 17.5T303-283l241-118Z"/></svg>'],
   /* "Aa" in Ubuntu Bold, as outlines (with the font's kerning) */
   ['typography', 'Typeface', 'Ubuntu and Inter Black',
     '<svg class="atart" viewBox="0 0 1188 704" width="1188" height="704" aria-hidden="true"><path d="M534 693Q523 657 510 619Q496 581 483 543H213Q200 581 186 619Q173 657 162 693H0Q39 581 74 486Q109 391 142 307Q176 223 208 148Q241 72 276 0H425Q459 72 492 148Q525 223 558 307Q592 391 627 486Q662 581 701 693ZM347 157Q342 172 332 198Q322 224 309 258Q296 292 280 333Q265 374 249 419H446Q430 374 415 333Q400 292 386 258Q373 224 363 198Q353 172 347 157ZM971 589Q993 589 1013 588Q1033 587 1045 585V472Q1036 470 1018 468Q1000 466 985 466Q964 466 946 468Q927 471 913 478Q899 485 891 497Q883 509 883 527Q883 562 906 576Q930 589 971 589ZM959 153Q1025 153 1069 168Q1113 183 1140 211Q1166 239 1177 279Q1188 319 1188 368V678Q1156 685 1099 694Q1042 704 961 704Q910 704 868 695Q827 686 797 666Q767 645 751 612Q735 579 735 531Q735 485 754 453Q772 421 803 402Q834 383 874 374Q914 366 957 366Q986 366 1008 368Q1031 371 1045 375V361Q1045 323 1022 300Q999 277 942 277Q904 277 867 282Q830 288 803 298L784 178Q797 174 816 170Q836 165 859 162Q882 158 908 156Q933 153 959 153Z"/></svg>'],
@@ -54,12 +56,13 @@ const ACADEMY_TILES = [
   ['illustrations', 'Illustrations + Icons', 'Topics told in pictures',
     '<svg class="atart" viewBox="100.5 -860 779.5 740" width="779.5" height="740" aria-hidden="true"><path d="m105-565 149-268q5-8 11.52-11.5 6.53-3.5 14.5-3.5 7.98 0 14.48 3.5T306-833l149 268q5 7.69 4.5 15.38-.5 7.7-4.5 14.62-3.82 6.75-10.71 10.87Q437.41-520 429-520H131q-8.46 0-15.38-4.17-6.93-4.17-10.77-11-3.85-6.83-4.35-14.5-.5-7.66 4.5-15.33Zm176 445q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm239-30v-260q0-12.75 8.63-21.38Q537.25-440 550-440h260q12.75 0 21.38 8.62Q840-422.75 840-410v260q0 12.75-8.62 21.37Q822.75-120 810-120H550q-12.75 0-21.37-8.63Q520-137.25 520-150Zm141-386-60-51q-69-58-95-91.5T480-753q0-45 31.5-76t78.5-31q26 0 50 12t40 35q16-23 40-35t50-12q47 0 78.5 31t31.5 76q0 41-26 74.5T759-587l-60 51q-8.05 7-19.02 7-10.98 0-18.98-7Z"/></svg>'],
 ];
-/* The colour tile: the colours of the Volt palette (all but purple, the tile itself), shuffled once
-   and kept in that order. When not all of them fit, the neon colours and pink go first, then the
-   lighter and light shades, then the dark ones, so the main colours always stay */
-const ACADEMY_SWATCHES = ['purple-neon', 'blue-neon', 'orange', 'orange-light', 'orange-dark', 'yellow-dark', 'red-lighter', 'green-dark', 'purple-lighter', 'red', 'green-light', 'orange-lighter', 'white', 'red-light', 'yellow-light', 'yellow', 'red-dark', 'blue-light', 'pink', 'red-neon', 'purple-light', 'blue', 'blue-dark', 'purple-dark', 'blue-lighter', 'green-lighter', 'yellow-lighter', 'green'];
-const swatchRank = (k) =>
-  /neon|pink/.test(k) ? 4 : /lighter/.test(k) ? 3 : /light/.test(k) ? 2 : /dark/.test(k) ? 1 : 0;
+/* The colour tile: a mosaic of the Volt colours, the bottom row first, from the left. Shuffled once,
+   so that no colour touches itself or one it clashes with (orange and red, neon next to neon, ...),
+   and kept like that. The tile shows the part of it that fits, from the bottom left; the bottom
+   left 5 x 2 (all a phone shows) has the main colours only, neon and orange come further out.
+   Purple itself is the tile; no light or dark shades but Purple Light and Purple Dark */
+const ACADEMY_MOSAIC = ['RDGBRGDWYB', 'YWRLWYBGLW', 'GLBYGRLRBO', 'WYGRLVGYWD', 'RVLBWYRDNG', 'YGRYGBWGBW', 'DWBLRDYRLY', 'GRYGBWGBWR'];
+const MOSAIC_COLORS = { W: 'white', Y: 'yellow', B: 'blue', G: 'green', R: 'red', L: 'purple-light', D: 'purple-dark', O: 'orange', N: 'purple-neon', V: 'blue-neon', M: 'red-neon' };
 function academyHtml() {
   const arrow = '<svg viewBox="0 -960 960 960" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-12 12-28 11.5T452-189q-11-12-11.5-28t11.5-28l195-195Z"/></svg>';
   return `<section class="acad" aria-labelledby="acadH">
@@ -73,9 +76,9 @@ function academyHtml() {
    </div>
   </section>`;
 }
-/* the squares of the colour tile: each twice as big as its distance to the edges (--tp), with that
-   distance between them, in the bottom left corner. As many rows as fit under the text, every
-   square whole; again whenever the tile or its text changes size */
+/* the squares of the colour tile: as far apart as half their distance to the edges (--tp), each
+   twice as big as that gap; as many as fit under the text (as far from it as from the edges), every
+   square whole, centred in the tile, at the bottom. Again whenever the tile or its text changes size */
 let SWATCH_RO = null;
 function academySwatches() {
   const box = document.querySelector('.atsw');
@@ -83,20 +86,20 @@ function academySwatches() {
   const tile = box.parentElement,
     text = tile.querySelector('small');
   const draw = () => {
-    const g = parseFloat(getComputedStyle(tile).getPropertyValue('--tp')) || 16,
-      cols = Math.max(0, Math.floor((tile.clientWidth - g) / (3 * g))),
-      rows = Math.max(0, Math.floor((tile.clientHeight - text.offsetTop - text.offsetHeight - g) / (3 * g))),
-      n = Math.min(ACADEMY_SWATCHES.length, cols * rows),
-      keep = new Set(
-        ACADEMY_SWATCHES.map((k, i) => [swatchRank(k), i, k])
-          .sort((a, b) => a[0] - b[0] || a[1] - b[1])
-          .slice(0, n)
-          .map((x) => x[2]),
+    const m = parseFloat(getComputedStyle(tile).getPropertyValue('--tp')) || 16,
+      g = m / 2,
+      step = 3 * g /* a square (2g) and the gap after it */,
+      cols = Math.min(ACADEMY_MOSAIC[0].length, Math.max(0, Math.floor((tile.clientWidth - 2 * m + g) / step))),
+      rows = Math.min(
+        ACADEMY_MOSAIC.length,
+        Math.max(0, Math.floor((tile.clientHeight - m - text.offsetTop - text.offsetHeight - m + g) / step)),
       );
-    box.style.width = cols ? `${cols * 3 * g - g}px` : '0';
-    box.innerHTML = ACADEMY_SWATCHES.filter((k) => keep.has(k))
-      .map((k) => `<i style="background:var(--c-${k})"></i>`)
-      .join('');
+    box.style.width = cols ? `${cols * step - g}px` : '0';
+    box.style.gridTemplateColumns = `repeat(${cols}, ${2 * g}px)`;
+    let html = '';
+    for (let r = rows - 1; r >= 0; r--)
+      for (let c = 0; c < cols; c++) html += `<i style="background:var(--c-${MOSAIC_COLORS[ACADEMY_MOSAIC[r][c]]})"></i>`;
+    box.innerHTML = html;
   };
   SWATCH_RO?.disconnect();
   SWATCH_RO = new ResizeObserver(draw);
