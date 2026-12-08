@@ -13,6 +13,41 @@
   --highlight: var(--c-highlight); /* hover outline in the preview, flashing layer */
   --panel-width: 440px; /* width of the layers panel */
   --ui-font: Ubuntu, system-ui, sans-serif;
+
+  /* font sizes of the Social Media Design Guide ("Font Sizes"), for the editor and the academy too:
+     Title is 140px, every other size is 140 × 0.618 / n (Headline 1 n = 1, Subtitle and Headline 2 n = 2,
+     Headline 3 and Text n = 3, Text Small n = 4). The interface goes on with n = 5 … 9 for its smaller text.
+     Title only on the loading screen, Headline 1 for the first headline of a page.
+     Headlines are Inter Black, everything else Ubuntu. */
+  --phi: 0.6180339887;
+  --fs-title: 140px; /* Title */
+  --fs-1: calc(140px * var(--phi) / 1); /* 86.52px Headline 1 */
+  --fs-2: calc(140px * var(--phi) / 2); /* 43.26px Headline 2, Subtitle */
+  --fs-3: calc(140px * var(--phi) / 3); /* 28.84px Headline 3, Text */
+  --fs-4: calc(140px * var(--phi) / 4); /* 21.63px Text Small */
+  --fs-5: calc(140px * var(--phi) / 5); /* 17.30px text to read: academy chapters, text fields */
+  --fs-6: calc(140px * var(--phi) / 6); /* 14.42px controls: buttons, menus, labels */
+  --fs-7: calc(140px * var(--phi) / 7); /* 12.36px small notes, captions, badges */
+  --fs-8: calc(140px * var(--phi) / 8); /* 10.82px the smallest: tiny badges */
+  /* line heights from the guide: Title 115%, Headline 1 125%, Headline 2 130%, Headline 3 110%,
+     Subtitle 145%, Text and Text Small 140%. Smaller headlines like Headline 3, smaller text like Text.
+     Paragraph spacing of Text is one line (40px at 28.8px): 1lh */
+  --lh-title: 1.15;
+  --lh-1: 1.25;
+  --lh-2: 1.3;
+  --lh-3: 1.1;
+  --lh-sub: 1.45;
+  --lh-text: 1.4;
+  /* spaces of the guide ("Paddings / Margins"): 20px between rows, 40px between columns, 80px at the
+     outer edge, 160px for gradients; halved again for the small spaces of the interface (10px, 5px).
+     Every padding, margin and gap uses one of these (borders and outlines of 1–3px are lines, not spaces) */
+  --sp-xs: 5px;
+  --sp-s: 10px;
+  --sp-m: 20px; /* between rows */
+  --sp-l: 40px; /* between columns */
+  --sp-xl: 80px; /* outer edge */
+  --sp-xxl: 160px; /* room for a gradient */
+
   --green: var(--c-green); /* "Saved" */
   --yellow: var(--c-yellow); /* "unsaved changes" */
   --pill-h: 50px; /* height of the top bar and zoom bar pills */
@@ -22,13 +57,13 @@
   /* corners: a corner inside a box with padding is that box's corner minus the padding,
      so the curves run in parallel */
   --r-panel: 25px; /* the layers panel, like the pills of the top bar */
-  --pad-panel: 12px;
-  --r-card: calc(var(--r-panel) - var(--pad-panel)); /* blocks, row/column heads in the panel: 13px */
-  --pad-card: 6px;
-  --r-in: calc(var(--r-card) - var(--pad-card)); /* fields inside a block: 7px */
+  --pad-panel: 10px;
+  --r-card: calc(var(--r-panel) - var(--pad-panel)); /* blocks, row/column heads in the panel: 15px */
+  --pad-card: 5px;
+  --r-in: calc(var(--r-card) - var(--pad-card)); /* fields inside a block: 10px */
   --r-pop: 22px; /* menus */
-  --pad-pop: 6px;
-  --r-opt: calc(var(--r-pop) - var(--pad-pop)); /* rows in a menu: 16px */
+  --pad-pop: 5px;
+  --r-opt: calc(var(--r-pop) - var(--pad-pop)); /* rows in a menu: 17px */
   --r-modal: 28px; /* dialogs */
   --pad-modal: 20px;
   color-scheme: light;

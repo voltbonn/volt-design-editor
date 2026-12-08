@@ -6,7 +6,7 @@ body {
   margin: 0;
   background: var(--c-white);
   color: var(--p);
-  font: 15px/1.4 var(--ui-font);
+  font: var(--fs-6) / var(--lh-text) var(--ui-font);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -76,7 +76,7 @@ button {
   width: var(--panel-space);
   pointer-events: none;
   /* below a see-through title bar (installed app) the panel starts lower */
-  padding: max(12px, calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 4px)) 12px 12px 0;
+  padding: max(var(--sp-s), calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + var(--sp-xs))) var(--sp-s) var(--sp-s) 0;
 }
 .panel {
   height: 100%;
@@ -93,7 +93,7 @@ button {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--pad-panel) var(--pad-panel) 80px;
+  padding: var(--pad-panel) var(--pad-panel) var(--sp-xl);
   scrollbar-width: thin;
 }
 .grip {
@@ -181,12 +181,12 @@ html[data-view='editor'] body {
 .warn {
   display: none;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-s);
   color: var(--pd);
   background: var(--c-warning-bg);
   border-radius: 4px;
-  padding: 8px 12px;
-  font-size: 14px;
+  padding: var(--sp-s) var(--sp-s);
+  font-size: var(--fs-6);
   align-self: center;
 }
 .warn.on {
@@ -249,7 +249,7 @@ html {
     right: 0;
   }
   .pscroll {
-    padding-top: calc(26px + var(--pad-panel));
+    padding-top: calc(26px + var(--pad-panel)); /* the grip is 26px high: not a space */
   }
   .panel {
     --fade-top: 26px;

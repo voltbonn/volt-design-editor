@@ -37,7 +37,7 @@ When a page is full, the rest continues on automatic pages with the same setting
 {
   "format": "volt-design",
   "version": 2,
-  "generator": { "name": "Volt Design Editor", "version": "2026.12.02", "url": "https://design.volt.link" },
+  "generator": { "name": "Volt Design", "version": "2026.12.02", "url": "https://design.volt.link" },
   "meta": {
     "name": "Quote",
     "description": "Insta post, top and bottom",

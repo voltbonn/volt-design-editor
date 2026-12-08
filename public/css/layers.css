@@ -6,18 +6,18 @@
 .ptop {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
+  gap: var(--sp-s);
+  margin: 0 0 var(--sp-s);
 }
 .ptop .grow {
   flex: 1;
 }
 .ptop .dd {
-  font: 700 15px var(--ui-font);
+  font: 700 var(--fs-6) var(--ui-font);
   height: 40px;
   /* in the panel's corner, at the panel's padding: the corner of a block (panel corner minus padding) */
   border-radius: var(--r-card);
-  padding: 0 10px 0 12px;
+  padding: 0 var(--sp-s) 0 var(--sp-s);
 }
 .ptop .dd .th {
   height: 22px;
@@ -28,25 +28,25 @@
 }
 /* the head of a page: its settings, then a line */
 .pg {
-  margin-bottom: 64px; /* clearly apart from the next page */
+  margin-bottom: var(--sp-xl); /* clearly apart from the next page */
 }
 .phead {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 10px;
+  gap: var(--sp-s);
+  margin: 0 0 var(--sp-s);
 }
 .pgbtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   height: 40px;
   border: 0;
   border-radius: 20px;
   background: var(--c-white);
   color: var(--p);
-  font: 700 15px var(--ui-font);
-  padding: 0 10px 0 12px;
+  font: 700 var(--fs-6) var(--ui-font);
+  padding: 0 var(--sp-s) 0 var(--sp-s);
   cursor: pointer;
   flex: none;
 }
@@ -65,15 +65,15 @@
 }
 .pflag {
   color: var(--c-white);
-  font: 700 12.5px var(--ui-font);
+  font: 700 var(--fs-7) var(--ui-font);
   white-space: nowrap;
 }
 /* an automatic page break: dashed, click to make it a fixed page */
 .pauto {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 4px 0 12px;
+  gap: var(--sp-s);
+  margin: var(--sp-xs) 0 var(--sp-s);
 }
 .pauto .pline {
   background: none;
@@ -84,15 +84,15 @@
   border: 0;
   background: none;
   color: var(--c-white);
-  font: 700 13px var(--ui-font);
-  padding: 6px 10px;
+  font: 700 var(--fs-7) var(--ui-font);
+  padding: var(--sp-xs) var(--sp-s);
   border-radius: 16px;
   cursor: pointer;
   white-space: nowrap;
 }
 .pauto button small {
   font-weight: 400;
-  margin-left: 4px;
+  margin-left: var(--sp-xs);
 }
 .pauto button:not(.fold):hover,
 .pauto button:not(.fold)[aria-expanded='true'] {
@@ -104,27 +104,27 @@
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--sp-s);
+  margin-top: var(--sp-s);
 }
 .pact {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   height: 40px;
   border: 0;
   border-radius: 20px;
   background: var(--c-white);
   color: var(--p);
-  font: 700 15px var(--ui-font);
-  padding: 0 16px 0 12px;
+  font: 700 var(--fs-6) var(--ui-font);
+  padding: 0 var(--sp-m) 0 var(--sp-s);
   cursor: pointer;
 }
 .pact .ms {
   font-size: 22px;
 }
 .pact .ms:last-child:not(:first-child) {
-  margin: 0 -4px 0 -2px;
+  margin: 0 -5px 0 -2px;
 }
 .pact:hover,
 .pact[aria-expanded='true'] {
@@ -132,29 +132,29 @@
 }
 .empty.pe {
   color: var(--c-white);
-  padding: 2px 4px 4px;
-  font-size: 14px;
+  padding: 2px var(--sp-xs) var(--sp-xs);
+  font-size: var(--fs-6);
 }
 .node {
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-s);
   position: relative;
 }
 .card {
   background: var(--c-white);
   color: var(--p);
   border-radius: var(--r-card);
-  padding: 4px var(--pad-card) var(--pad-card);
+  padding: var(--sp-xs) var(--pad-card) var(--pad-card);
 }
 .hd {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   min-height: 32px;
-  padding: 0 4px 0 6px;
+  padding: 0 var(--sp-xs) 0 var(--sp-xs);
 }
 .hd b {
   flex: 1;
-  font: 700 17px Ubuntu;
+  font: 700 var(--fs-5) Ubuntu;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -174,7 +174,7 @@
 }
 .handle {
   cursor: grab;
-  margin-left: -4px;
+  margin-left: -5px;
 }
 .handle .ms {
   font-size: 26px;
@@ -191,15 +191,15 @@
 .fields {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
+  gap: var(--sp-xs);
+  margin-top: var(--sp-xs);
 }
 .fields .dd {
   flex: 1 1 130px;
-  font-size: 14px;
+  font-size: var(--fs-6);
   min-height: 36px;
   border-radius: var(--r-in);
-  padding: 3px 8px 3px 12px;
+  padding: 3px var(--sp-s) 3px var(--sp-s);
 }
 .fields .fbreak {
   flex-basis: 100%;
@@ -222,12 +222,12 @@
 textarea {
   width: 100%;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-5);
   color: var(--p);
   background: var(--c-white);
   border: 2px solid var(--p);
   border-radius: var(--r-in);
-  padding: 8px 12px;
+  padding: var(--sp-s) var(--sp-s);
   resize: vertical;
   min-height: 44px;
   display: block;
@@ -235,7 +235,7 @@ textarea {
 }
 .tip {
   flex: 1 1 100%;
-  font-size: 12.5px;
+  font-size: var(--fs-7);
   margin-top: -2px;
 }
 /* the text field of a QR code: behind the text the same text, with what is too much marked red */
@@ -248,8 +248,8 @@ textarea {
 .qrin textarea,
 .qrhl {
   font: inherit;
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: var(--fs-5);
+  line-height: var(--lh-text);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: normal;
@@ -261,7 +261,7 @@ textarea {
 .qrhl {
   position: absolute;
   inset: 0;
-  padding: 8px 12px;
+  padding: var(--sp-s) var(--sp-s);
   border: 2px solid transparent;
   color: transparent;
   overflow: hidden;
@@ -275,8 +275,8 @@ textarea {
 .qrinfo {
   flex: 1 1 100%;
   display: flex;
-  gap: 8px;
-  font-size: 12.5px;
+  gap: var(--sp-s);
+  font-size: var(--fs-7);
   margin-top: -2px;
 }
 .qrinfo .qrerr {
@@ -300,10 +300,10 @@ textarea {
 .pick {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-s);
   cursor: pointer;
-  font-size: 14px;
-  padding: 2px 10px 2px 2px;
+  font-size: var(--fs-6);
+  padding: 2px var(--sp-s) 2px 2px;
   flex: 1 1 100%;
   border-radius: var(--r-in);
 }
@@ -328,8 +328,8 @@ textarea {
   background: var(--pd);
   color: var(--c-white);
   border-radius: var(--r-card) var(--r-card) var(--r-card) 0;
-  padding: 4px 6px;
-  gap: 8px;
+  padding: var(--sp-xs) var(--sp-xs);
+  gap: var(--sp-s);
 }
 .sec > .shd .handle {
   margin-left: 0;
@@ -342,9 +342,9 @@ textarea {
 }
 .sec > .shd .dd {
   background: var(--p);
-  font-size: 13px;
+  font-size: var(--fs-7);
   min-height: 30px;
-  padding: 2px 4px 2px 10px;
+  padding: 2px var(--sp-xs) 2px var(--sp-s);
   border-radius: calc(var(--r-card) - 4px);
   flex: none;
 }
@@ -356,7 +356,7 @@ textarea {
 }
 .sec > .kids {
   position: relative;
-  padding: 8px 0 0 18px;
+  padding: var(--sp-s) 0 0 var(--sp-m);
   min-height: 44px;
 }
 .sec > .kids::before {
@@ -383,13 +383,13 @@ textarea {
 }
 /* where a block of a grid group sits (column, row, columns × rows) */
 .gpos {
-  font-size: 12px;
+  font-size: var(--fs-7);
   font-weight: 700;
   white-space: nowrap;
-  padding: 3px 8px;
+  padding: 3px var(--sp-s);
   border-radius: 999px;
   background: var(--p);
-  margin-left: 6px;
+  margin-left: var(--sp-xs);
 }
 .shd .gpos {
   margin-left: 0; /* (the head's gap spaces it like the other badges) */
@@ -397,26 +397,26 @@ textarea {
 .card .gpos {
   background: var(--tint);
   color: var(--p);
-  margin: 0 4px 0 0;
+  margin: 0 var(--sp-xs) 0 0;
 }
 .empty {
-  font-size: 13px;
+  font-size: var(--fs-7);
   color: var(--pd);
-  padding: 10px 4px;
+  padding: var(--sp-s) var(--sp-xs);
 }
 /* the name in the head of a group or block opens its menu: no background of its own, as compact as the head */
 .hmenu,
 .bmenu {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--sp-xs);
   border: 0;
   cursor: pointer;
   min-width: 0;
   background: none;
   color: inherit;
-  font: 700 15px Ubuntu;
-  padding: 4px 2px 4px 6px;
+  font: 700 var(--fs-6) Ubuntu;
+  padding: var(--sp-xs) 2px var(--sp-xs) var(--sp-xs);
   border-radius: 8px;
   white-space: nowrap;
 }
@@ -426,10 +426,10 @@ textarea {
   white-space: nowrap;
 }
 .gbadge {
-  font-size: 12px;
+  font-size: var(--fs-7);
   font-weight: 700;
   white-space: nowrap;
-  padding: 3px 8px;
+  padding: 3px var(--sp-s);
   border-radius: 999px;
   background: var(--p);
 }
@@ -453,7 +453,7 @@ textarea {
 }
 .phead .fold {
   color: var(--c-white);
-  margin-left: -4px;
+  margin-left: -5px;
 }
 .phead .fold:hover {
   background: var(--c-white);
@@ -472,7 +472,7 @@ textarea {
   display: none;
 }
 .pg.endshut {
-  margin-bottom: 24px;
+  margin-bottom: var(--sp-m);
 }
 .pauto .fold {
   color: var(--c-white);
@@ -534,7 +534,7 @@ body.sorting * {
   color: var(--p);
 }
 .sec.bchart > .shd .bmenu {
-  gap: 6px;
+  gap: var(--sp-xs);
 }
 .sec.bchart > .kids::before {
   background: var(--c-white);
@@ -547,8 +547,8 @@ body.sorting * {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 0 4px 18px;
+  gap: var(--sp-s);
+  padding: var(--sp-s) 0 var(--sp-xs) var(--sp-m);
 }
 .cacts .pact svg {
   width: 20px;
@@ -558,21 +558,21 @@ body.sorting * {
 /* a bar: below its name, its height in percent and its colour, each on a line of its own */
 .sec.cbar > .shd {
   flex-wrap: wrap;
-  row-gap: 6px;
+  row-gap: var(--sp-xs);
 }
 .bset {
   flex: 1 1 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 0 4px 4px 40px;
+  gap: var(--sp-xs);
+  padding: 0 var(--sp-xs) var(--sp-xs) var(--sp-l);
 }
 .bval {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  gap: var(--sp-s);
+  font-size: var(--fs-6);
   font-weight: 700;
 }
 .bval .pin {
@@ -581,8 +581,8 @@ body.sorting * {
   background: var(--c-white);
   color: var(--p);
   border-radius: calc(var(--r-card) - 4px);
-  padding: 0 10px 0 0;
-  font: 700 15px Ubuntu;
+  padding: 0 var(--sp-s) 0 0;
+  font: 700 var(--fs-6) Ubuntu;
 }
 .bval input {
   width: 64px;
@@ -591,7 +591,7 @@ body.sorting * {
   background: none;
   border: 0;
   border-radius: calc(var(--r-card) - 4px);
-  padding: 6px 4px 6px 10px;
+  padding: var(--sp-xs) var(--sp-xs) var(--sp-xs) var(--sp-s);
   text-align: right;
   -moz-appearance: textfield;
 }
@@ -608,7 +608,7 @@ body.sorting * {
   outline: none;
 }
 .sec > .shd .dd.bcol {
-  padding: 2px 4px 2px 8px;
+  padding: 2px var(--sp-xs) 2px var(--sp-s);
 }
 .sec.bchart > .shd .ib {
   color: var(--p);
@@ -636,7 +636,7 @@ body.sorting * {
   border-radius: 5px 0 0 0;
 }
 .sec.cont > .kids {
-  padding-top: 4px;
+  padding-top: var(--sp-xs);
 }
 .sec.cont > .kids::after {
   display: none;
@@ -645,8 +645,8 @@ body.sorting * {
   border: 0;
   background: none;
   color: var(--pd);
-  font: 700 12px var(--ui-font);
-  padding: 2px 8px;
+  font: 700 var(--fs-7) var(--ui-font);
+  padding: 2px var(--sp-s);
   margin-left: 2px;
   border-radius: 10px;
   cursor: pointer;
@@ -667,14 +667,14 @@ body.sorting * {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-  margin: 6px 0 0;
-  padding: 8px 8px 8px 12px;
+  gap: var(--sp-xs) var(--sp-s);
+  margin: var(--sp-xs) 0 0;
+  padding: var(--sp-s) var(--sp-s) var(--sp-s) var(--sp-s);
   border-radius: calc(var(--r-card) - 4px);
   background: var(--c-white);
   color: var(--p);
-  font-size: 13.5px;
-  line-height: 1.35;
+  font-size: var(--fs-6);
+  line-height: var(--lh-text);
 }
 .ohint span {
   flex: 1 1 200px;
@@ -684,8 +684,8 @@ body.sorting * {
   border-radius: 999px;
   background: var(--p);
   color: var(--c-white);
-  font: 700 13.5px var(--ui-font);
-  padding: 6px 14px;
+  font: 700 var(--fs-6) var(--ui-font);
+  padding: var(--sp-xs) var(--sp-s);
   cursor: pointer;
   margin-left: auto;
 }
@@ -694,13 +694,13 @@ body.sorting * {
 }
 .card .ohint {
   background: var(--tint);
-  margin-top: 8px;
+  margin-top: var(--sp-s);
 }
 .pg > .ohint {
-  margin: -4px 0 10px;
+  margin: -5px 0 var(--sp-s);
 }
 .shd > .ohint {
-  margin-right: -36px;
+  margin-right: -40px;
 }
 .card .obadge {
   background: var(--tint);

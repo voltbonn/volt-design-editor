@@ -65,11 +65,11 @@
   position: absolute;
   left: -2px;
   bottom: 100%;
-  margin-bottom: 4px;
+  margin-bottom: var(--sp-xs);
   background: var(--c-highlight);
   color: var(--c-white);
-  font: 700 12px Ubuntu;
-  padding: 2px 7px;
+  font: 700 var(--fs-7) Ubuntu;
+  padding: 2px var(--sp-xs);
   border-radius: 9px;
   white-space: nowrap;
 }
@@ -77,7 +77,7 @@
   display: none;
 }
 .zbar {
-  gap: 5px;
+  gap: var(--sp-xs);
   white-space: nowrap;
 }
 .zbar .ms {
@@ -101,9 +101,9 @@
   width: 38px;
   border: 0;
   background: none;
-  font: 14px var(--ui-font);
+  font: var(--fs-6) var(--ui-font);
   color: var(--p);
-  padding: 6px 0 6px 12px;
+  padding: var(--sp-xs) 0 var(--sp-xs) var(--sp-s);
   box-sizing: content-box;
   outline: 0;
 }
@@ -137,11 +137,11 @@
   border: 0;
   background: none;
   text-align: left;
-  padding: 9px 12px;
+  padding: var(--sp-s) var(--sp-s);
   border-radius: var(--r-opt);
   cursor: pointer;
   color: var(--p);
-  font-size: 15px;
+  font-size: var(--fs-6);
 }
 .zmenu button:hover,
 .zmenu button:focus-visible {
@@ -155,7 +155,7 @@
 .zmenu hr {
   border: 0;
   border-top: 1px solid var(--c-viewport);
-  margin: 5px 4px;
+  margin: var(--sp-xs) var(--sp-xs);
 }
 
 /* Grid & Helplines, next to the zoom */
@@ -164,13 +164,13 @@
   width: auto;
   height: var(--pill-in);
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   border: 0;
   border-radius: calc(var(--pill-in) / 2);
   background: none;
   color: var(--p);
-  font: 15px var(--ui-font);
-  padding: 0 14px 0 10px;
+  font: var(--fs-6) var(--ui-font);
+  padding: 0 var(--sp-s) 0 var(--sp-s);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -275,7 +275,7 @@
   top: 50%;
   width: 10px;
   height: 28px;
-  margin-top: -14px;
+  margin-top: -10px;
 }
 .sel .hl {
   left: -6px;
@@ -288,7 +288,7 @@
   left: 50%;
   width: 28px;
   height: 10px;
-  margin-left: -14px;
+  margin-left: -10px;
 }
 .sel .ht {
   top: -6px;
@@ -338,7 +338,7 @@
 }
 .present p {
   color: var(--c-white);
-  font: 16px var(--ui-font);
+  font: var(--fs-5) var(--ui-font);
   margin: 0;
 }
 
@@ -373,12 +373,12 @@
   bottom: 18px;
   transform: translate(-50%, 8px);
   max-width: calc(100% - 32px);
-  padding: 10px 18px;
+  padding: var(--sp-s) var(--sp-m);
   border-radius: 999px;
   background: var(--c-white);
   color: var(--c-purple-dark) !important;
   font-weight: 700 !important;
-  font-size: 15px !important;
+  font-size: var(--fs-6) !important;
   text-align: center;
   box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
   opacity: 0;

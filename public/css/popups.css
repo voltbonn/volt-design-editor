@@ -6,7 +6,7 @@
 }
 .chips.langs .chip {
   flex: 0 1 auto;
-  font-size: 12.5px;
+  font-size: var(--fs-7);
   min-height: 28px;
 }
 /* popups */
@@ -24,23 +24,23 @@
   overscroll-behavior: contain;
 }
 .pop h4 {
-  margin: 8px 8px 6px;
-  font: 700 12px Ubuntu;
+  margin: var(--sp-s) var(--sp-s) var(--sp-xs);
+  font: 700 var(--fs-7) Ubuntu;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .pop h4:first-child {
-  margin-top: 4px;
+  margin-top: var(--sp-xs);
 }
 .opt {
   width: 100%;
   color: var(--p);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-s);
   border: 0;
   background: none;
-  padding: 8px 12px;
+  padding: var(--sp-s) var(--sp-s);
   border-radius: var(--r-opt);
   cursor: pointer;
   text-align: left;
@@ -69,19 +69,19 @@
   font-weight: 700;
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  line-height: var(--lh-text);
 }
 .opt .grow small {
-  font-size: 12.5px;
+  font-size: var(--fs-7);
   font-weight: 400;
 }
 .opt .meta {
-  font-size: 12.5px;
+  font-size: var(--fs-7);
   white-space: nowrap;
 }
 .opt .chk {
   color: var(--p);
-  font-size: 22px;
+  font-size: var(--fs-4);
   visibility: hidden;
 }
 .opt.on .chk {
@@ -89,7 +89,7 @@
 }
 .opt .lead {
   color: var(--p);
-  font-size: 24px;
+  font-size: var(--fs-4);
   width: 30px;
   display: grid;
   place-items: center;
@@ -107,13 +107,13 @@
 .cgrid {
   display: grid;
   grid-template-columns: repeat(6, 34px);
-  gap: 6px;
-  padding: 4px 6px 6px;
+  gap: var(--sp-xs);
+  padding: var(--sp-xs) var(--sp-xs) var(--sp-xs);
 }
 .cgrid .lbl {
   grid-column: 1/-1;
-  font-size: 12px;
-  margin-top: 4px;
+  font-size: var(--fs-7);
+  margin-top: var(--sp-xs);
 }
 .sw {
   width: 34px;
@@ -161,7 +161,7 @@
   gap: 2px;
 }
 .swc small {
-  font-size: 10px;
+  font-size: var(--fs-8);
   line-height: 12px;
   color: var(--pd);
   font-variant-numeric: tabular-nums;
@@ -178,7 +178,7 @@
   outline-offset: 3px;
 }
 .chip small {
-  font-size: 11px;
+  font-size: var(--fs-8);
 }
 .chip.kept:disabled {
   outline: 2px dashed var(--pd);
@@ -195,13 +195,13 @@
   background: var(--c-white);
   color: var(--p);
   border-radius: 17px;
-  font-size: 13px;
+  font-size: var(--fs-7);
   min-height: 34px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 8px;
+  gap: var(--sp-xs);
+  padding: 0 var(--sp-s);
   white-space: nowrap;
 }
 .chip .ms {
@@ -221,16 +221,16 @@
 }
 .cnote {
   grid-column: 1/-1;
-  font-size: 12px;
-  line-height: 1.3;
+  font-size: var(--fs-7);
+  line-height: var(--lh-text);
   margin-top: 2px;
   max-width: 234px;
 }
 .bgrid {
   display: grid;
   grid-template-columns: repeat(4, 64px);
-  gap: 8px;
-  padding: 4px 6px 6px;
+  gap: var(--sp-s);
+  padding: var(--sp-xs) var(--sp-xs) var(--sp-xs);
 }
 .bsw {
   border: 0;
@@ -240,8 +240,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
+  gap: var(--sp-xs);
+  font-size: var(--fs-7);
 }
 .bsw i {
   display: grid;
@@ -267,8 +267,8 @@
 .igrid {
   display: grid;
   grid-template-columns: repeat(6, 48px);
-  gap: 6px;
-  padding: 4px 6px 6px;
+  gap: var(--sp-xs);
+  padding: var(--sp-xs) var(--sp-xs) var(--sp-xs);
 }
 .igrid button,
 .igrid label {
@@ -281,7 +281,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  padding: 8px;
+  padding: var(--sp-s);
 }
 .igrid svg,
 .igrid i {
@@ -309,8 +309,8 @@
 }
 .chips {
   display: flex;
-  gap: 6px;
-  padding: 4px 6px 8px;
+  gap: var(--sp-xs);
+  padding: var(--sp-xs) var(--sp-xs) var(--sp-s);
   flex-wrap: wrap;
 }
 .chips .chip {
@@ -321,7 +321,7 @@
 /* the export menu: three groups (Raster image, Vector, Print). Every option is a solid purple button,
    only the size and paper toggles are outlined (the chosen one filled) */
 .pop.xpop {
-  padding: 4px 10px 10px;
+  padding: var(--sp-xs) var(--sp-s) var(--sp-s);
   --r-opt: calc(var(--r-pop) - 10px);
   width: 380px;
   max-width: calc(100vw - 16px);
@@ -329,8 +329,8 @@
 .xhd {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 12px 2px 8px 4px;
+  gap: var(--sp-s);
+  margin: var(--sp-s) 2px var(--sp-s) var(--sp-xs);
   min-height: 28px;
 }
 .xhd h4 {
@@ -345,9 +345,9 @@
   border: 1.5px solid var(--p);
   background: var(--c-white);
   color: var(--p);
-  font: 700 12.5px var(--ui-font);
+  font: 700 var(--fs-7) var(--ui-font);
   height: 28px;
-  padding: 0 7px;
+  padding: 0 var(--sp-xs);
   margin-left: -1.5px;
   cursor: pointer;
   border-radius: 0;
@@ -355,11 +355,11 @@
 .seg .sg:first-child {
   margin-left: 0;
   border-radius: 14px 0 0 14px;
-  padding-left: 9px;
+  padding-left: var(--sp-s);
 }
 .seg .sg:last-child {
   border-radius: 0 14px 14px 0;
-  padding-right: 9px;
+  padding-right: var(--sp-s);
 }
 .seg .sg:hover {
   background: var(--tint);
@@ -371,8 +371,8 @@
 .opt.xopt {
   background: var(--p);
   color: var(--c-white);
-  margin: 0 0 6px;
-  padding: 10px 12px;
+  margin: 0 0 var(--sp-xs);
+  padding: var(--sp-s) var(--sp-s);
 }
 .opt.xopt:hover,
 .opt.xopt:focus-visible {
@@ -392,26 +392,26 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
-  margin: 0 2px 8px 4px;
+  gap: var(--sp-s);
+  margin: 0 2px var(--sp-s) var(--sp-xs);
 }
 .xlbl {
-  font-size: 13px;
+  font-size: var(--fs-7);
   flex: 1;
 }
 .xin {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--sp-xs);
+  font-size: var(--fs-7);
 }
 .xin input {
   width: 64px;
   height: 28px;
   border: 1.5px solid var(--p);
   border-radius: 14px;
-  padding: 0 6px 0 12px;
-  font: 700 13px var(--ui-font);
+  padding: 0 var(--sp-xs) 0 var(--sp-s);
+  font: 700 var(--fs-7) var(--ui-font);
   color: var(--p);
   background: var(--c-white);
 }
@@ -420,22 +420,22 @@
   box-shadow: 0 0 0 1.5px var(--p);
 }
 .sfnote {
-  font-size: 13px;
-  margin-bottom: 10px !important;
+  font-size: var(--fs-7);
+  margin-bottom: var(--sp-s) !important;
 }
 .pop.xpop > h4:first-child {
-  margin: 12px 4px 8px;
+  margin: var(--sp-s) var(--sp-xs) var(--sp-s);
 }
 .xnote {
-  margin: 2px 4px 2px;
-  font-size: 12px;
-  line-height: 1.4;
+  margin: 2px var(--sp-xs) 2px;
+  font-size: var(--fs-7);
+  line-height: var(--lh-text);
 }
 
 .pop hr {
   border: 0;
   border-top: 1px solid var(--c-viewport);
-  margin: 4px 6px;
+  margin: var(--sp-xs) var(--sp-xs);
 }
 .opt.danger,
 .opt.danger .lead {
@@ -494,30 +494,30 @@
 }
 /* "Convert to a fixed page?" */
 .pnote {
-  margin: 0 10px 10px;
-  font-size: 14px;
+  margin: 0 var(--sp-s) var(--sp-s);
+  font-size: var(--fs-6);
   max-width: 280px;
 }
 .pyn {
   display: flex;
   justify-content: flex-end;
-  gap: 6px;
-  padding: 0 4px 4px;
+  gap: var(--sp-xs);
+  padding: 0 var(--sp-xs) var(--sp-xs);
 }
 
 /* the layout of a page: a 3 × 3 grid for the content, a live preview next to it, the logo below */
 .lay {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 2px 8px 8px;
+  gap: var(--sp-m);
+  padding: 2px var(--sp-s) var(--sp-s);
 }
 .agrid {
   display: grid;
   grid-template-columns: repeat(3, 34px);
   grid-auto-rows: 34px;
-  gap: 4px;
-  padding: 4px;
+  gap: var(--sp-xs);
+  padding: var(--sp-xs);
   border-radius: 12px;
   background: var(--tint);
   flex: none;
@@ -567,8 +567,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--sp-xs);
+  font-size: var(--fs-7);
   font-weight: 700;
 }
 .lsplit {
@@ -582,14 +582,14 @@
   padding-top: 0;
 }
 .lpos h4 {
-  margin: 6px 0 6px !important;
+  margin: var(--sp-xs) 0 var(--sp-xs) !important;
 }
 .lopts {
   flex: 1;
   min-width: 0;
 }
 .lopts .chips {
-  padding: 0 0 6px;
+  padding: 0 0 var(--sp-xs);
 }
 /* a search field at the top of a long menu (claim languages); it stays in view while the list scrolls */
 .pop .psearch {
@@ -600,13 +600,13 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  margin: 0 0 4px;
-  padding: 9px 12px;
+  margin: 0 0 var(--sp-xs);
+  padding: var(--sp-s) var(--sp-s);
   border: 2px solid var(--p);
   border-radius: var(--r-in, 10px);
   background: var(--c-white);
   color: var(--p);
-  font: 15px var(--ui-font);
+  font: var(--fs-6) var(--ui-font);
   outline: 0;
 }
 .pop .psearch::placeholder {
@@ -616,21 +616,21 @@
   box-shadow: 0 0 0 3px var(--pl);
 }
 .pop .pnone {
-  margin: 8px;
+  margin: var(--sp-s);
 }
 /* the group settings of a page: set apart, so you see they are the same as a group's */
 .pop .gset {
-  margin: 8px 4px 4px;
-  padding: 2px 0 4px;
+  margin: var(--sp-s) var(--sp-xs) var(--sp-xs);
+  padding: 2px 0 var(--sp-xs);
   border-radius: 12px;
   background: var(--tint);
 }
 .pop .gset h4.gshd {
-  margin-top: 8px;
+  margin-top: var(--sp-s);
   color: var(--pd);
 }
 .pop .gsnote {
-  margin: -2px 12px 4px;
-  font-size: 12.5px;
+  margin: -2px var(--sp-s) var(--sp-xs);
+  font-size: var(--fs-7);
   color: var(--p);
 }
