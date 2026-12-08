@@ -12,7 +12,9 @@ this is what the academy shows. Please check these.
 
 | Topic | SM | BM | GP / editor | Academy shows |
 | --- | --- | --- | --- | --- |
-| Blue Dark | #0B587C | – | #094865 (editor palette.js) | SM: #0B587C |
+| Blue Dark | #0B587C | – | #094865 (editor palette.js) | SM: #0B587C; the extended palette (colour sheet, December 2026) shows #094865 “From Fitted” |
+| Pink (extended palette) | – | – | colour sheet: swatch #F4B1D1, label #FF1A88 | #F4B1D1 (the label repeats Purple Neon; #F4B1D1 is what its formula gives) |
+| CMYK of light, dark, lighter and neon colours | – | – | – | converted for ISO Coated v2 (FOGRA39) like the editor's print PDF; the main colours keep the official values |
 | Purple CMYK | – | 34 71 0 53 | 82 98 0 12 (GP), 82 98 3 11 (editor) | 82 98 0 12 |
 | Dark colours "for highlighting text" | SM darks | different darks; Green dark hex #2E7EB2 does not match its RGB 65 141 82 (looks like a typo) | – | SM darks |
 | Headline typeface | Inter Black for headlines | "Ubuntu Bold for headlines, Inter Black as alternative" | Ubuntu Bold (GP) | SM; BM's first lines left out |

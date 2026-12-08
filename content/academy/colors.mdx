@@ -1,7 +1,9 @@
 ---
 title: Colors
-source: Social Media Design Guide 2027, Colors; Brand Manual 2026, pages 15–17 and 20–21
+source: Social Media Design Guide 2027, Colors; Brand Manual 2026, pages 15–17 and 20–21; Volt colour sheet (December 2026)
 ---
+
+import { MAIN, EXTENDED, CMYK } from './color-tables.js';
 
 # Colors
 
@@ -12,6 +14,18 @@ To grab the users attention, you can seldomly use the full-saturation colors as 
 You can seldomly use purple in light or dark. To focus the attention, you can use the full-saturation colors (only use these seldomly).
 
 Use the dark and light variants to contrast and highlight. Create your design in mono-color (pure purple + pure white). And only add contrast colors afterwards.
+
+## Volt colors with contrast options
+
+These are the Volt colors. Use them as full colors (the big ones in the middle) whenever you can. The light and dark shades are only there to increase the contrast.
+
+<ColorTable rows={MAIN} cmyk={CMYK} fit label="Volt colors with contrast options: white, and purple, blue, green, yellow and red, each with a light and a dark shade" />
+
+To get the **lighter version** from the normal color: Use the HSL-colorspace. Then multiply the lightness value by 1.5 and the saturation value by 0.75. Lightness should be around 60–80% with a maximum of 85% (needed for blue). Saturation around 30%.
+
+You get the **darker color** by multiplying the lightness-level of the normal color by 0.5.
+
+Again: **Only use the light- and dark-variants if really necessary!** This could be accessibility-contrast or graphics with many different shades.
 
 ## The primary colours
 
@@ -37,35 +51,6 @@ You can use tints and shades of Volt’s purple in **functional design:** post e
     ))}
   </div>
 </Figure>
-
-## All colors
-
-<div className="palette">
-  {[
-    ['Purple', '#9F83B9', '#502379', '#29123D'],
-    ['Blue', '#C1E2F1', '#82D0F4', '#0B587C'],
-    ['Green', '#72D7A6', '#1BBE6F', '#0E6038'],
-    ['Yellow', '#FDD568', '#FDC220', '#8E6801'],
-    ['Orange', '#EFBF8F', '#FF8000', '#804000'],
-    ['Red', '#E7A290', '#E63E12', '#741F09'],
-  ].map(([n, l, c, d]) => (
-    <div className="prow" key={n}>
-      <Swatch name={n + ' Light'} hex={l} />
-      <Swatch name={n} hex={c} />
-      <Swatch name={n + ' Dark'} hex={d} />
-    </div>
-  ))}
-</div>
-
-To get the **lighter version** from the normal color: Use the HSL-colorspace. The multiply the lightness value by 1.5 and the saturation value by 0.75. Lightness should be around 60–80% with a maximum of 85% (needed for blue). Saturation around 30%.
-
-You get the **darker color** by multiplying the lightness-level of the normal color by 0.5.
-
-Again: **Only use the light- and dark-variants if really necessary!** This could be accessibility-contrast or graphics with many different shades.
-
-**About Orange:** Our first design was purple and orange. The orange went away, but was reintroduced as we needed it on pride-flags.
-
-This makes this an official color. As with all colors: Use them sparingly. Prefer purple and white.
 
 ## Supporting colours
 
@@ -168,3 +153,39 @@ Our Volt colors can be arranged as a gradient for pride related content that nee
     </figure>
   ))}
 </div>
+
+## Colors for UI and Graphics
+
+Besides the main colors above, there is an extended palette with more shades and a few neon colors. It is **only** for:
+
+- **User interfaces**, like a website or an app, where buttons, backgrounds, hover states and messages need more shades.
+- **Graphics that need more colors**, like a pride flag, a rainbow heart or the alpaca graphic.
+
+<Note title="Main colors first">
+Whenever possible, use the main colors, as full colors. Only take a color from the extended palette when the main colors really aren’t enough.
+</Note>
+
+<div className="cexamples">
+<Gallery cols={2}>
+<Figure caption="The alpaca graphic: rainbow stripes, purple dark outlines and the Volt logo on purple light.">
+
+![An alpaca in rainbow stripes with the Volt logo on its body, on a purple light background](./img/alpaca.svg)
+
+</Figure>
+<Figure caption="The rainbow heart: red, orange, yellow, green, blue and purple dark.">
+
+![A heart in rainbow stripes: red, orange, yellow, green, blue and purple dark](./img/rainbow-heart.svg)
+
+</Figure>
+</Gallery>
+</div>
+
+### Extended Color Palette for UI and Graphics
+
+The small texts above the columns explain how their colors are made from the main color, in the HSL color space (hue, saturation, lightness). The main colors in the middle are handpicked.
+
+<ColorTable rows={EXTENDED} cmyk={CMYK} label="Extended color palette for UI and graphics: purple, blue, green, yellow, orange and red, each lighter, light, normal and dark, plus purple neon, pink, blue neon and red neon" />
+
+**About Orange:** Our first design was purple and orange. The orange went away, but was reintroduced as we needed it on pride-flags. This makes this an official color. As with all colors: Use them sparingly. Prefer purple and white.
+
+The neon colors are made for screens. Printers can’t print them, so their CMYK values are only the closest color.
