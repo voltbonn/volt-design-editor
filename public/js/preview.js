@@ -180,7 +180,7 @@ function draw() {
   }
   cx.clearRect(0, 0, bw, bh);
   const rec = newRec();
-  /* empty texts show their placeholder, faint, only here */
+  /* empty texts show their placeholder, hollow, only here */
   PH = true;
   let over;
   try {
@@ -272,12 +272,17 @@ function distLine(ctx, x1, y1, x2, y2, t) {
   pill(ctx, (x1 + x2) / 2, (y1 + y2) / 2, t);
 }
 /* the grid, even: the column gaps run through, the row gaps only between them (no darker crossings) */
-function evenGrid(ctx, F, H, fill) {
+function evenGrid(ctx, F, H, color, lw = 2) {
+  /* the cells of the grid, outlined in one full colour (no see-through fills over the design) */
   const S = F.col + COL_GAP;
-  ctx.fillStyle = fill;
-  for (let k = 1; k < F.cols; k++) ctx.fillRect(k * S - COL_GAP, 0, COL_GAP, H);
-  for (let y = ROW_H; y < H; y += ROW_STEP)
-    for (let k = 0; k < F.cols; k++) ctx.fillRect(k * S, y, F.col, Math.min(ROW_GAP, H - y));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.setLineDash([]);
+  for (let y = 0; y < H; y += ROW_STEP) {
+    const h = Math.min(ROW_H, H - y);
+    if (h <= lw) break;
+    for (let k = 0; k < F.cols; k++) ctx.strokeRect(k * S + lw / 2, y + lw / 2, F.col - lw, h - lw);
+  }
 }
 function drawGuides(rec, P) {
   const g = ox,
@@ -286,21 +291,21 @@ function drawGuides(rec, P) {
   g.clearRect(0, 0, ov.width, ov.height);
   if (!UI.guides && !(gdrag && gdrag.moved)) return; /* while a block in a grid moves, the grid shows */
   g.setTransform(VIEW.res, 0, 0, VIEW.res, -VIEW.part[0] * VIEW.res, -VIEW.part[1] * VIEW.res);
-  /* moving something in a grid (Grid & Helplines off): as little as possible. The grid, very light and even
-     (no darker crossings), the 3:4 crop lines of a Reel cover, and the places it can go */
+  /* moving something in a grid (Grid & Helplines off): as little as possible. The grid, its cells outlined thinly
+     in Purple Lighter, the 3:4 crop lines of a Reel cover, and the places it can go */
   if (!UI.guides) {
     const F = FMT[fmtOf(D)];
     P.pages.forEach((p, i) => {
       const [x0, y0] = WL.pos[i];
       g.save();
       g.translate(x0 + F.m, y0 + F.pad);
-      evenGrid(g, F, F.h - 2 * F.pad, clrA('white', 0.07));
+      evenGrid(g, F, F.h - 2 * F.pad, clr('viewport'), 1.5);
       g.restore();
       if (fmtOf(D) === 'reel') {
         g.save();
         g.translate(x0, y0);
         g.setLineDash([14, 10]);
-        g.strokeStyle = clrA('white', 0.7);
+        g.strokeStyle = clr('white');
         g.lineWidth = 3;
         [240, 1680].forEach((y) => {
           g.beginPath();
@@ -312,7 +317,7 @@ function drawGuides(rec, P) {
       }
     });
     if (gdrag.cands) {
-      g.fillStyle = clrA('highlight', 0.75);
+      g.fillStyle = clr('highlight');
       for (const [cx0, cy0] of gdrag.cands) {
         g.beginPath();
         g.arc(cx0, cy0, 2.5 / VIEW.z, 0, 7);
@@ -336,7 +341,7 @@ function drawGuides(rec, P) {
     /* columns (200 or 280px) with 40px gaps, rows of 90px with 20px gaps */
     g.save();
     g.translate(m, F.pad);
-    evenGrid(g, F, H - 2 * F.pad, clrA('blue', 0.22));
+    evenGrid(g, F, H - 2 * F.pad, clr('blue'));
     g.restore();
     /* the paddings: a line along each distance */
     distLine(g, W / 2, 0, W / 2, F.pad, String(F.pad));
@@ -358,10 +363,10 @@ function drawGuides(rec, P) {
       pill(g, 960, 1658, '3:4 crop', clr('purple-dark'));
       distLine(g, 40, 1920 - 125, 40, 1920, '125');
     }
-    /* a light dashed line around every page */
+    /* a dashed Purple Light line around every page */
     g.setLineDash([18, 12]);
     g.lineWidth = 3;
-    g.strokeStyle = clrA('purple-dark', 0.45);
+    g.strokeStyle = clr('purple-light');
     g.strokeRect(1.5, 1.5, W - 3, H - 3);
     g.setLineDash([]);
     if (P.pages.length > 1) pill(g, W - 70, F.pad / 2, `Page ${i + 1}`, clr('purple-dark'));
@@ -369,7 +374,7 @@ function drawGuides(rec, P) {
   });
   /* moving an icon or logo: only the grid, and the places it can go (the nearest one outlined) */
   if (gdrag && gdrag.moved && gdrag.cands) {
-    g.fillStyle = clrA('highlight', 0.75);
+    g.fillStyle = clr('highlight');
     for (const [cx0, cy0] of gdrag.cands) {
       g.beginPath();
       g.arc(cx0, cy0, 2.5 / VIEW.z, 0, 7);
@@ -391,8 +396,7 @@ function drawGuides(rec, P) {
   }
   g.setLineDash([]);
   for (const [x, y, w, h, dir] of rec.gaps) {
-    g.fillStyle = clrA('highlight', 0.18);
-    g.fillRect(x, y, w, h);
+    hatch(g, x, y, w, h, clr('highlight'), 2, 14);
     pill(
       g,
       x + w / 2,

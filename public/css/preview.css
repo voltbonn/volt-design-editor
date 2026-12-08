@@ -21,20 +21,17 @@
 }
 .ldrag .lspot {
   position: absolute;
-  border: 2px dashed rgb(var(--c-highlight-rgb) / 70%);
+  border: 2px dashed var(--highlight);
   border-radius: 4px;
-  background: rgb(var(--c-highlight-rgb) / 10%);
 }
 .ldrag .lspot.near {
-  border-style: solid;
-  border-color: var(--highlight);
-  background: rgb(var(--c-highlight-rgb) / 25%);
+  border: 4px solid var(--highlight);
+  box-shadow: 0 0 0 2px var(--c-white);
 }
 .ldrag .lghost {
   position: absolute;
   left: 0;
   top: 0;
-  opacity: 0.85;
   filter: drop-shadow(0 4px 10px rgb(var(--c-purple-dark-rgb) / 40%));
 }
 .stage {
@@ -60,7 +57,7 @@
   display: none;
   pointer-events: none;
   outline: 2px solid var(--c-highlight);
-  box-shadow: 0 0 0 3px rgb(var(--c-white-rgb) / 67%);
+  box-shadow: 0 0 0 3px var(--c-white);
   border-radius: 2px;
   z-index: 3;
 }
@@ -93,7 +90,7 @@
   align-items: center;
   height: var(--pill-in);
   border-radius: calc(var(--pill-in) / 2);
-  box-shadow: inset 0 0 0 1.5px rgb(var(--c-purple-light-rgb) / 40%);
+  box-shadow: inset 0 0 0 1.5px var(--pl);
   margin-left: 0;
   flex: none;
 }
@@ -131,7 +128,7 @@
   border-radius: var(--r-pop);
   box-shadow:
     0 10px 32px rgb(var(--c-purple-dark-rgb) / 30%),
-    0 0 0 1px rgb(var(--c-purple-dark-rgb) / 8%);
+    0 0 0 1px var(--c-viewport);
   padding: var(--pad-pop);
   display: flex;
   flex-direction: column;
@@ -152,12 +149,12 @@
   outline: 0;
 }
 .zmenu button.on {
-  background: rgb(var(--c-purple-dark-rgb) / 8%);
+  background: var(--tint);
   font-weight: 700;
 }
 .zmenu hr {
   border: 0;
-  border-top: 1px solid rgb(var(--c-purple-dark-rgb) / 10%);
+  border-top: 1px solid var(--c-viewport);
   margin: 5px 4px;
 }
 
@@ -212,18 +209,21 @@
   position: absolute;
   display: block;
 }
-/* the block in your hand: no shadow filter (slow in Safari), slightly see-through */
+/* the block in your hand: no shadow filter (slow in Safari), solid like the block itself */
 .ritem.lifted {
   transition: none;
   z-index: 3;
-  opacity: 0.9;
 }
 .ritem.landing {
   z-index: 3;
 }
-/* where it lands: faded, with a dashed outline (like in the layers panel) */
+/* where it lands: an empty place with a dashed outline (like in the layers panel) */
+.rslot {
+  outline: calc(var(--u) * 3) dashed var(--c-highlight);
+  outline-offset: calc(var(--u) * -1.5);
+}
 .rslot canvas {
-  opacity: 0.35;
+  visibility: hidden;
 }
 .view.reordering,
 .view.reordering * {
@@ -238,20 +238,19 @@
   position: absolute;
   box-sizing: border-box;
   border: calc(var(--u) * 2) dashed var(--c-neon-blue);
-  box-shadow: 0 0 0 calc(var(--u) * 1) rgb(var(--c-white-rgb) / 55%);
+  box-shadow: 0 0 0 calc(var(--u) * 1) var(--c-white);
   border-radius: calc(var(--u) * 4);
 }
 .rgrp.pg {
-  border: calc(var(--u) * 2) solid rgb(var(--c-neon-blue-rgb) / 50%);
+  border: calc(var(--u) * 2) solid var(--c-neon-blue);
   box-shadow: none;
 }
 .rgrp.on {
   border: calc(var(--u) * 3) solid var(--c-neon-green);
-  box-shadow: 0 0 0 calc(var(--u) * 1) rgb(var(--c-purple-dark-rgb) / 40%);
+  box-shadow: 0 0 0 calc(var(--u) * 1) var(--c-purple-dark);
 }
 .rgrp.near {
   border: calc(var(--u) * 3) dashed var(--c-neon-green);
-  background: rgb(var(--c-neon-green-rgb) / 10%);
 }
 /* the selected block: its outline, and handles on the sides it can be resized by */
 .sel {
@@ -259,7 +258,7 @@
   display: none;
   pointer-events: none;
   outline: 2px solid var(--c-highlight);
-  box-shadow: 0 0 0 3px rgb(var(--c-white-rgb) / 67%);
+  box-shadow: 0 0 0 3px var(--c-white);
   border-radius: 2px;
   z-index: 3;
 }
@@ -317,7 +316,7 @@
   color: var(--danger);
 }
 .zbar > .ztog.presbtn[aria-pressed='true']:hover {
-  background: rgb(var(--c-red-rgb) / 12%);
+  background: var(--c-red-lighter);
 }
 
 /* the presentation window: the page as big as it fits, on black */
@@ -338,7 +337,7 @@
   display: block;
 }
 .present p {
-  color: rgb(255 255 255 / 70%);
+  color: var(--c-white);
   font: 16px var(--ui-font);
   margin: 0;
 }
@@ -355,10 +354,10 @@
 }
 @keyframes presglow {
   from {
-    opacity: 1;
+    border-color: var(--danger);
   }
   to {
-    opacity: 0.2;
+    border-color: var(--c-red-light);
   }
 }
 @media (prefers-reduced-motion: reduce) {

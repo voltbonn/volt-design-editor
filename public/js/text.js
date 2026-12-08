@@ -192,7 +192,14 @@ function measureText(ctx, n, W, d, align) {
       ctx.fillStyle = colorOf(n, d);
       ctx.textBaseline = 'alphabetic';
       ctx.save();
-      if (empty) ctx.globalAlpha *= 0.35;
+      /* an empty text (the editor only): its placeholder hollow, only its outline, in its full colour */
+      const put = empty
+        ? (t, tx, ty) => ctx.strokeText(t, tx, ty)
+        : (t, tx, ty) => ctx.fillText(t, tx, ty);
+      if (empty) {
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineJoin = 'round';
+      }
       for (const l of lines) {
         const lw = width(ctx, T.fam, l.size, l.segs);
         if (l.dir === 'rtl') {
@@ -204,7 +211,8 @@ function measureText(ctx, n, W, d, align) {
             ctx.font = font(T.fam, l.size, s);
             const sw = ctx.measureText(s.t).width;
             cx -= sw;
-            ctx.fillText(s.t, cx, y + l.base);
+            if (empty) ctx.lineWidth = Math.max(1.5, l.size * 0.03);
+            put(s.t, cx, y + l.base);
           }
           ctx.direction = 'ltr';
           ctx.textAlign = 'start';
@@ -215,7 +223,8 @@ function measureText(ctx, n, W, d, align) {
         else if (align === 'right') cx += W - lw;
         for (const s of l.segs) {
           ctx.font = font(T.fam, l.size, s);
-          ctx.fillText(s.t, cx, y + l.base);
+          if (empty) ctx.lineWidth = Math.max(1.5, l.size * 0.03);
+          put(s.t, cx, y + l.base);
           cx += ctx.measureText(s.t).width;
         }
       }

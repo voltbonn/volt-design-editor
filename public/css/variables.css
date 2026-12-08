@@ -1,12 +1,14 @@
 /* =====================================================================
    Volt Design Editor: sizes of the editor itself, and short names for its colours.
-   Every colour is set in js/palette.js (as --c-<name> and --c-<name>-rgb).
+   Every colour is set in js/palette.js (as --c-<name>).
+   No opacity anywhere: text, icons and backgrounds are always a full colour of the Volt colour guide
+   (js/palette.js). Only gradients (fades for contrast) and soft shadows blend into what is behind them.
    ===================================================================== */
 :root {
   --pl: var(--c-purple-light); /* Purple Light: controls, the layers panel */
   --p: var(--c-purple); /* Purple: text, buttons */
   --pd: var(--c-purple-dark); /* Purple Dark: rows and columns, selected things */
-  --tint: rgb(var(--c-purple-light-rgb) / 15%); /* hover background */
+  --tint: var(--c-viewport); /* hover background on white: Purple Lighter */
   --danger: var(--c-red); /* Red: "Start over" and other destructive buttons */
   --highlight: var(--c-highlight); /* hover outline in the preview, flashing layer */
   --panel-width: 440px; /* width of the layers panel */

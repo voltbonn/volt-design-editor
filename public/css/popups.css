@@ -18,7 +18,7 @@
   border-radius: var(--r-pop);
   box-shadow:
     0 10px 32px rgb(var(--c-purple-dark-rgb) / 30%),
-    0 0 0 1px rgb(var(--c-purple-dark-rgb) / 8%);
+    0 0 0 1px var(--c-viewport);
   padding: var(--pad-pop);
   overflow: auto;
   overscroll-behavior: contain;
@@ -28,7 +28,6 @@
   font: 700 12px Ubuntu;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  opacity: 0.65;
 }
 .pop h4:first-child {
   margin-top: 4px;
@@ -53,12 +52,17 @@
   outline: 0;
 }
 .opt:disabled {
-  opacity: 0.45;
+  color: var(--pl);
   cursor: default;
   background: none;
 }
+.opt:disabled .lead,
+.opt:disabled .chk,
+.opt:disabled .sizeprev {
+  color: var(--pl);
+}
 .opt.on {
-  background: rgb(var(--c-purple-dark-rgb) / 8%);
+  background: var(--tint);
 }
 .opt .grow {
   flex: 1;
@@ -68,13 +72,11 @@
   line-height: 1.25;
 }
 .opt .grow small {
-  opacity: 0.7;
   font-size: 12.5px;
   font-weight: 400;
 }
 .opt .meta {
   font-size: 12.5px;
-  opacity: 0.6;
   white-space: nowrap;
 }
 .opt .chk {
@@ -111,7 +113,6 @@
 .cgrid .lbl {
   grid-column: 1/-1;
   font-size: 12px;
-  opacity: 0.7;
   margin-top: 4px;
 }
 .sw {
@@ -123,7 +124,7 @@
   padding: 0;
   display: grid;
   place-items: center;
-  box-shadow: inset 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 13%);
+  box-shadow: inset 0 0 0 1px var(--pl);
 }
 .sw.on {
   outline: 3px solid var(--pd);
@@ -137,7 +138,6 @@
   transition: transform 0.15s;
 }
 .sw:disabled {
-  opacity: 0.45;
   cursor: not-allowed;
   transform: scale(0.55);
   box-shadow: none;
@@ -168,27 +168,24 @@
   white-space: nowrap;
 }
 .swc.no small {
-  opacity: 0.55;
+  color: var(--pl);
   text-decoration: line-through;
 }
 /* a chosen colour that doesn't work here: ringed, dashed, until it works again */
 .sw.kept:disabled {
   transform: scale(0.8);
-  opacity: 0.6;
   outline: 3px dashed var(--pd);
   outline-offset: 3px;
 }
 .chip small {
   font-size: 11px;
-  opacity: 0.75;
 }
 .chip.kept:disabled {
-  opacity: 0.6;
   outline: 2px dashed var(--pd);
   outline-offset: 2px;
 }
 .chip:disabled {
-  opacity: 0.35;
+  color: var(--pl);
   cursor: not-allowed;
   text-decoration: line-through;
 }
@@ -214,7 +211,7 @@
   width: 14px;
   height: 14px;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 25%);
+  box-shadow: inset 0 0 0 1px var(--pl);
   flex: none;
 }
 .chip.on {
@@ -225,7 +222,6 @@
 .cnote {
   grid-column: 1/-1;
   font-size: 12px;
-  opacity: 0.7;
   line-height: 1.3;
   margin-top: 2px;
   max-width: 234px;
@@ -253,7 +249,7 @@
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  box-shadow: inset 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 13%);
+  box-shadow: inset 0 0 0 1px var(--pl);
   background: center/cover;
 }
 .bsw.on i {
@@ -387,7 +383,7 @@
 }
 .opt.xopt .grow small,
 .opt.xopt .meta {
-  opacity: 0.85;
+  color: var(--c-white);
 }
 .opt.xopt .chk {
   display: none;
@@ -426,7 +422,6 @@
 .sfnote {
   font-size: 13px;
   margin-bottom: 10px !important;
-  opacity: 0.9 !important;
 }
 .pop.xpop > h4:first-child {
   margin: 12px 4px 8px;
@@ -435,12 +430,11 @@
   margin: 2px 4px 2px;
   font-size: 12px;
   line-height: 1.4;
-  opacity: 0.75;
 }
 
 .pop hr {
   border: 0;
-  border-top: 1px solid rgb(var(--c-purple-dark-rgb) / 10%);
+  border-top: 1px solid var(--c-viewport);
   margin: 4px 6px;
 }
 .opt.danger,
@@ -450,7 +444,6 @@
 .opt.back {
   min-height: 34px;
   font-weight: 700;
-  opacity: 0.8;
 }
 .opt .lead .sw0 {
   width: 22px;
@@ -475,7 +468,7 @@
   width: 40px;
   height: 24px;
   border-radius: 12px;
-  background: rgb(var(--c-purple-dark-rgb) / 20%);
+  background: var(--pl);
   position: relative;
   margin-top: 2px;
   transition: background 0.15s;
@@ -617,10 +610,10 @@
   outline: 0;
 }
 .pop .psearch::placeholder {
-  color: rgb(var(--c-purple-rgb) / 55%);
+  color: var(--pl);
 }
 .pop .psearch:focus-visible {
-  box-shadow: 0 0 0 3px rgb(var(--c-purple-rgb) / 20%);
+  box-shadow: 0 0 0 3px var(--pl);
 }
 .pop .pnone {
   margin: 8px;
@@ -630,7 +623,7 @@
   margin: 8px 4px 4px;
   padding: 2px 0 4px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--p) 6%, transparent);
+  background: var(--tint);
 }
 .pop .gset h4.gshd {
   margin-top: 8px;
@@ -640,5 +633,4 @@
   margin: -2px 12px 4px;
   font-size: 12.5px;
   color: var(--p);
-  opacity: 0.8;
 }

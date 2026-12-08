@@ -90,7 +90,7 @@ function shapeIcon(style) {
         : '<rect x="5.25" y="3" width="13.5" height="18"/>';
   return `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${sh}</svg>`;
 }
-/* the rotation of an icon: a circle with an arrow along its edge, from the top (0°) round to the angle
+/* the rotation of an icon: a dotted circle with an arrow along its edge, from the top (0°) round to the angle
    (clockwise for plus, anticlockwise for minus), and its name */
 function rotIcon(deg) {
   const c = 12,
@@ -99,7 +99,7 @@ function rotIcon(deg) {
     pt = (a, r = R) => [c + r * Math.sin(rad(a)), c - r * Math.cos(rad(a))],
     f = (v) => +v.toFixed(2),
     P = (p) => `${f(p[0])} ${f(p[1])}`;
-  let s = `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".35"/><circle cx="${c}" cy="${c - R}" r="1.9" fill="currentColor"/>`;
+  let s = `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="0.9 2.24"/><circle cx="${c}" cy="${c - R}" r="1.9" fill="currentColor"/>`;
   if (deg) {
     /* the arrowhead sits on the circle: its tip on the angle, its back 30° before it; the arc runs up to it */
     const dir = Math.sign(deg),
