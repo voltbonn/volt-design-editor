@@ -189,7 +189,7 @@ body.noscroll {
   display: grid;
   place-items: center;
   background: var(--c-white);
-  border-radius: 6px;
+  border-radius: 0; /* a picture of the design: no rounded corners */
   box-shadow: 0 0 0 1px var(--c-viewport);
   overflow: hidden;
 }

@@ -47,6 +47,10 @@
   --sp-l: 40px; /* between columns */
   --sp-xl: 80px; /* outer edge */
   --sp-xxl: 160px; /* room for a gradient */
+  /* horizontal divider lines of the guide ("Components"): 20px high, full width, 10px corners, Purple Light.
+     The small one, halved twice like the spaces, separates the rows of menus and the chapter list */
+  --line: 20px;
+  --line-s: 5px;
 
   --green: var(--c-green); /* "Saved" */
   --yellow: var(--c-yellow); /* "unsaved changes" */

@@ -434,7 +434,9 @@
 
 .pop hr {
   border: 0;
-  border-top: 1px solid var(--c-viewport);
+  height: var(--line-s);
+  border-radius: calc(var(--line-s) / 2);
+  background: var(--pl);
   margin: var(--sp-xs) var(--sp-xs);
 }
 .opt.danger,

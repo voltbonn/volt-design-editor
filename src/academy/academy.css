@@ -97,8 +97,15 @@ button {
 }
 .tocpart + .tocpart {
   margin-top: var(--sp-s);
-  padding-top: var(--sp-s);
-  border-top: 1px solid var(--c-white);
+}
+/* the small divider line between the parts */
+.tocpart + .tocpart::before {
+  content: '';
+  display: block;
+  height: var(--line-s);
+  margin: 0 var(--sp-m) var(--sp-s);
+  border-radius: calc(var(--line-s) / 2);
+  background: var(--pl);
 }
 .tocpart h2 {
   margin: 0;
@@ -200,9 +207,12 @@ button {
   border-radius: 6px;
   padding: 1px var(--sp-xs);
 }
+/* the divider line of the guide: 20px high, full width, 10px corners */
 .chapter hr {
   border: 0;
-  border-top: 1px solid var(--c-viewport);
+  height: var(--line);
+  border-radius: calc(var(--line) / 2);
+  background: var(--pl);
   margin: var(--sp-l) 0;
 }
 .chapter blockquote {
@@ -244,8 +254,13 @@ button {
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-m);
   margin-top: var(--sp-l);
-  padding-top: var(--sp-m);
-  border-top: 1px solid var(--c-viewport);
+}
+.pager::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: var(--line);
+  border-radius: calc(var(--line) / 2);
+  background: var(--pl);
 }
 .pg {
   display: flex;
@@ -338,7 +353,7 @@ button {
   margin: var(--sp-s) 0 var(--sp-m);
 }
 .figin {
-  border-radius: var(--r-card);
+  border-radius: 0; /* images have no rounded corners */
   overflow: hidden;
   background: var(--c-viewport);
   display: grid;
@@ -816,7 +831,7 @@ button {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--r-in);
+  border-radius: 0;
 }
 .pgrid figcaption {
   margin-top: var(--sp-s);
@@ -922,8 +937,8 @@ button {
 }
 .dividers span {
   display: block;
-  height: 10px;
-  border-radius: 5px;
+  height: var(--line);
+  border-radius: calc(var(--line) / 2);
   background: var(--pl);
 }
 .dividers .half {

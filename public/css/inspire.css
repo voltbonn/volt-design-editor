@@ -65,7 +65,7 @@
 .ins-tile {
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 0; /* images have no rounded corners */
   background: none;
   cursor: zoom-in;
   overflow: hidden;
@@ -85,12 +85,12 @@
   border-radius: inherit;
   background: var(--c-white);
 }
-/* the design whole (contain), with its own rounded corners, on white */
+/* the design whole (contain), on white, with sharp corners like every image */
 .ins-art img {
   display: block;
   max-width: 100%;
   max-height: 100%;
-  border-radius: 9px;
+  border-radius: 0;
 }
 /* the page of its own */
 .insp.full {
