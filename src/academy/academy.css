@@ -676,6 +676,16 @@ button {
 .ct-note b {
   font-weight: 700;
 }
+/* the example graphics: both as high as each other */
+.cexamples .figin {
+  height: 320px;
+  padding: 24px;
+}
+.cexamples .figin img {
+  height: 272px !important;
+  max-height: none;
+  width: auto;
+}
 /* with the sidebar: the second table reaches to the right edge of the window */
 @media (min-width: 901px) {
   .amain {
