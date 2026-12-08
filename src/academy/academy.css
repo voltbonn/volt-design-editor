@@ -7,13 +7,13 @@
   min-width: 0;
 }
 html {
-  scroll-padding-top: 88px;
+  scroll-padding-top: calc(81px + var(--sp-m)); /* under the top bar (81px high) */
 }
 body {
   margin: 0;
   background: var(--c-white);
   color: var(--p);
-  font: 16px/1.55 var(--ui-font);
+  font: var(--fs-5) / var(--lh-text) var(--ui-font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -46,8 +46,8 @@ button {
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px clamp(16px, 4vw, 40px);
+  gap: var(--sp-m);
+  padding: var(--sp-m) clamp(var(--sp-m), 4vw, var(--sp-l));
   background: var(--c-white);
   border-bottom: 1px solid var(--c-viewport);
 }
@@ -55,8 +55,8 @@ button {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 9px;
-  font: 700 22px Ubuntu;
+  gap: var(--sp-s);
+  font: 700 var(--fs-4) Ubuntu;
   color: var(--p);
   text-decoration: none;
   white-space: nowrap;
@@ -69,15 +69,15 @@ button {
 .abtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-s);
   border: 0;
   border-radius: 20px;
   background: var(--p);
   color: var(--c-white);
   min-height: 40px;
-  padding: 4px 18px 4px 14px;
+  padding: var(--sp-xs) var(--sp-m) var(--sp-xs) var(--sp-s);
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--fs-5);
   text-decoration: none;
 }
 .abtn:hover {
@@ -87,23 +87,30 @@ button {
 /* the chapters, like a Material 3 navigation drawer that is always open */
 .aside {
   position: sticky;
-  top: 77px;
-  height: calc(100vh - 77px);
+  top: 81px; /* the top bar: 40px button + 2 × 20px + 1px line */
+  height: calc(100vh - 81px);
   align-self: start;
   overflow-y: auto;
-  padding: 16px 12px 40px 12px;
+  padding: var(--sp-m) var(--sp-s) var(--sp-l) var(--sp-s);
   background: var(--c-viewport);
   scrollbar-width: thin;
 }
 .tocpart + .tocpart {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--c-white);
+  margin-top: var(--sp-s);
+}
+/* the small divider line between the parts */
+.tocpart + .tocpart::before {
+  content: '';
+  display: block;
+  height: var(--line-s);
+  margin: 0 var(--sp-m) var(--sp-s);
+  border-radius: calc(var(--line-s) / 2);
+  background: var(--pl);
 }
 .tocpart h2 {
   margin: 0;
-  padding: 12px 16px 8px;
-  font: 700 13px/1.2 Ubuntu;
+  padding: var(--sp-s) var(--sp-m) var(--sp-s);
+  font: 700 var(--fs-7) / var(--lh-text) Ubuntu;
   letter-spacing: 0.02em;
   color: var(--p);
 }
@@ -116,15 +123,15 @@ button {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: var(--sp-s) var(--sp-m);
   border-radius: 22px;
   color: var(--p);
   text-decoration: none;
-  font-size: 15px;
-  line-height: 1.25;
+  font-size: var(--fs-6);
+  line-height: var(--lh-text);
 }
 .toc li.sub a {
-  padding-left: 32px;
+  padding-left: var(--sp-l);
 }
 .toc a:hover {
   background: var(--c-white);
@@ -144,43 +151,43 @@ button {
 
 /* ---------- a chapter ---------- */
 .amain {
-  padding: 40px clamp(16px, 5vw, 72px) 96px;
+  padding: var(--sp-l) clamp(var(--sp-m), 5vw, var(--sp-xl)) var(--sp-xl);
 }
 .chapter {
   max-width: 760px;
 }
 .kicker {
-  margin: 0 0 6px;
-  font: 700 14px Ubuntu;
+  margin: 0 0 var(--sp-xs);
+  font: 700 var(--fs-6) Ubuntu;
   color: var(--p);
 }
 .chapter h1 {
-  margin: 0 0 20px;
-  font: 900 clamp(36px, 5vw, 56px) / 1.05 Inter;
+  margin: 0 0 var(--sp-m);
+  font: 900 min(var(--fs-1), 12vw) / var(--lh-1) Inter; /* Headline 1 */
   hyphens: auto;
 }
 .chapter h2 {
-  margin: 48px 0 12px;
-  font: 700 26px/1.2 Ubuntu;
+  margin: var(--sp-l) 0 var(--sp-s);
+  font: 900 var(--fs-2) / var(--lh-2) Inter; /* Headline 2 */
 }
 .chapter h3 {
-  margin: 32px 0 8px;
-  font: 700 19px/1.25 Ubuntu;
+  margin: var(--sp-l) 0 var(--sp-s);
+  font: 900 var(--fs-3) / var(--lh-3) Inter; /* Headline 3 */
 }
 .chapter p,
 .chapter li {
   max-width: 68ch;
 }
 .chapter p {
-  margin: 0 0 14px;
+  margin: 0 0 1lh; /* paragraph spacing of the guide: one line */
 }
 .chapter ul,
 .chapter ol {
-  margin: 0 0 16px;
-  padding-left: 22px;
+  margin: 0 0 1lh;
+  padding-left: var(--sp-m);
 }
 .chapter li {
-  margin: 4px 0;
+  margin: var(--sp-xs) 0;
 }
 .chapter a {
   color: var(--p);
@@ -198,32 +205,35 @@ button {
   font-family: 'Ubuntu Mono', ui-monospace, monospace;
   background: var(--c-viewport);
   border-radius: 6px;
-  padding: 1px 6px;
+  padding: 1px var(--sp-xs);
 }
+/* the divider line of the guide: 20px high, full width, 10px corners */
 .chapter hr {
   border: 0;
-  border-top: 1px solid var(--c-viewport);
-  margin: 40px 0;
+  height: var(--line);
+  border-radius: calc(var(--line) / 2);
+  background: var(--pl);
+  margin: var(--sp-l) 0;
 }
 .chapter blockquote {
-  margin: 0 0 16px;
-  padding: 4px 0 4px 18px;
+  margin: 0 0 var(--sp-m);
+  padding: var(--sp-xs) 0 var(--sp-xs) var(--sp-m);
   border-left: 4px solid var(--pl);
 }
 .tablewrap {
   overflow-x: auto;
-  margin: 0 0 20px;
+  margin: 0 0 var(--sp-m);
 }
 .chapter table {
   border-collapse: collapse;
   min-width: 100%;
-  font-size: 15px;
+  font-size: var(--fs-6);
 }
 .chapter th,
 .chapter td {
   text-align: left;
   vertical-align: top;
-  padding: 9px 14px 9px 0;
+  padding: var(--sp-s) var(--sp-s) var(--sp-s) 0;
   border-bottom: 1px solid var(--c-viewport);
 }
 .chapter th {
@@ -233,8 +243,8 @@ button {
   height: 60vh;
 }
 .source {
-  margin-top: 48px !important;
-  font-size: 14px;
+  margin-top: var(--sp-l) !important;
+  font-size: var(--fs-6);
   color: var(--p);
 }
 
@@ -242,21 +252,26 @@ button {
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1px solid var(--c-viewport);
+  gap: var(--sp-m);
+  margin-top: var(--sp-l);
+}
+.pager::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: var(--line);
+  border-radius: calc(var(--line) / 2);
+  background: var(--pl);
 }
 .pg {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 18px;
+  gap: var(--sp-xs);
+  padding: var(--sp-s) var(--sp-m);
   border-radius: var(--r-card);
   background: var(--c-viewport);
   color: var(--p);
   text-decoration: none;
-  font: 700 17px/1.25 Ubuntu;
+  font: 700 var(--fs-5) / var(--lh-text) Ubuntu;
 }
 .pg:hover {
   background: var(--p);
@@ -265,8 +280,8 @@ button {
 .pg small {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font: 400 14px Ubuntu;
+  gap: var(--sp-xs);
+  font: 400 var(--fs-6) Ubuntu;
 }
 .pg.next {
   text-align: right;
@@ -277,8 +292,8 @@ button {
 .swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-  margin: 8px 0 24px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .swatch {
   margin: 0;
@@ -288,26 +303,26 @@ button {
 }
 .chip {
   height: 110px;
-  padding: 12px 14px;
+  padding: var(--sp-s) var(--sp-s);
   display: flex;
   align-items: flex-end;
-  font: 700 16px Ubuntu;
+  font: 700 var(--fs-5) Ubuntu;
   box-shadow: inset 0 -1px 0 var(--c-viewport);
 }
 .cvals {
-  padding: 6px;
+  padding: var(--sp-xs);
 }
 .cval {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-s);
   width: 100%;
   border: 0;
   background: none;
   border-radius: var(--r-in);
-  padding: 5px 8px;
+  padding: var(--sp-xs) var(--sp-s);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--fs-6);
   text-align: left;
 }
 .cval:hover {
@@ -330,15 +345,15 @@ button {
   visibility: visible;
 }
 .swatch figcaption {
-  padding: 0 14px 12px;
-  font-size: 14px;
+  padding: 0 var(--sp-s) var(--sp-s);
+  font-size: var(--fs-6);
 }
 
 .fig {
-  margin: 8px 0 24px;
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .figin {
-  border-radius: var(--r-card);
+  border-radius: 0; /* images have no rounded corners */
   overflow: hidden;
   background: var(--c-viewport);
   display: grid;
@@ -351,15 +366,15 @@ button {
   height: auto;
 }
 .fig figcaption {
-  margin-top: 8px;
-  font-size: 14px;
+  margin-top: var(--sp-s);
+  font-size: var(--fs-6);
   color: var(--p);
 }
 .gallery {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 16px;
-  margin: 8px 0 24px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
   align-items: start;
 }
 .gallery .fig {
@@ -369,19 +384,19 @@ button {
 .dodont {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin: 8px 0 24px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .dd {
   border-radius: var(--r-card);
-  padding: 14px 16px 4px;
+  padding: var(--sp-s) var(--sp-m) var(--sp-xs);
   background: var(--c-viewport);
 }
 .dd .ddh {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 8px;
+  gap: var(--sp-xs);
+  margin: 0 0 var(--sp-s);
   font-weight: 700;
 }
 .dd.do .ddh .ic {
@@ -391,12 +406,12 @@ button {
   color: var(--danger);
 }
 .dd ul {
-  padding-left: 18px;
+  padding-left: var(--sp-m);
 }
 
 .specimen {
-  margin: 8px 0 24px;
-  padding: 20px 22px;
+  margin: var(--sp-s) 0 var(--sp-m);
+  padding: var(--sp-m) var(--sp-m);
   border-radius: var(--r-card);
   background: var(--c-viewport);
 }
@@ -406,21 +421,21 @@ button {
   overflow-wrap: anywhere;
 }
 .specimen figcaption {
-  margin-top: 10px;
-  font-size: 14px;
+  margin-top: var(--sp-s);
+  font-size: var(--fs-6);
   color: var(--p);
 }
 
 .note {
-  margin: 8px 0 24px;
-  padding: 16px 20px 6px;
+  margin: var(--sp-s) 0 var(--sp-m);
+  padding: var(--sp-m) var(--sp-m) var(--sp-xs);
   border-radius: var(--r-card);
   background: var(--c-yellow);
   color: var(--c-purple);
 }
 .noteh {
-  margin: 0 0 6px !important;
-  font: 900 20px Inter;
+  margin: 0 0 var(--sp-xs) !important;
+  font: 900 var(--fs-4) Inter;
 }
 
 /* ---------- phones: no sidebar; the chapters open from the button at the bottom ---------- */
@@ -429,6 +444,9 @@ button {
   display: none;
 }
 @media (max-width: 900px) {
+  html {
+    scroll-padding-top: calc(61px + var(--sp-m));
+  }
   .acad {
     grid-template-columns: minmax(0, 1fr);
     background: var(--c-white);
@@ -437,18 +455,18 @@ button {
     display: none;
   }
   .ahd {
-    padding-top: 14px;
-    padding-bottom: 14px;
+    padding-top: var(--sp-s);
+    padding-bottom: var(--sp-s);
   }
   .abtn span {
     display: none;
   }
   .abtn {
-    padding: 4px 10px;
+    padding: var(--sp-xs) var(--sp-s);
   }
   .amain {
-    padding-top: 28px;
-    padding-bottom: 120px;
+    padding-top: var(--sp-m);
+    padding-bottom: var(--sp-xxl);
   }
   .chapbtn {
     position: fixed;
@@ -458,14 +476,14 @@ button {
     z-index: 6;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--sp-s);
     border: 0;
     border-radius: 28px;
     min-height: 52px;
-    padding: 6px 24px 6px 18px;
+    padding: var(--sp-xs) var(--sp-m) var(--sp-xs) var(--sp-m);
     background: var(--p);
     color: var(--c-white);
-    font: 700 16px Ubuntu;
+    font: 700 var(--fs-5) Ubuntu;
     box-shadow: var(--pill-shadow);
     cursor: pointer;
   }
@@ -477,7 +495,7 @@ button {
     flex-direction: column;
     background: var(--c-white);
     overflow-y: auto;
-    padding: 0 12px calc(40px + env(safe-area-inset-bottom));
+    padding: 0 var(--sp-s) calc(var(--sp-l) + env(safe-area-inset-bottom));
   }
   .chaphd {
     position: sticky;
@@ -485,9 +503,9 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 4px 10px 16px;
+    padding: var(--sp-s) var(--sp-xs) var(--sp-s) var(--sp-m);
     background: var(--c-white);
-    font: 700 22px Ubuntu;
+    font: 700 var(--fs-4) Ubuntu;
   }
   .iconbtn {
     display: grid;
@@ -504,6 +522,16 @@ button {
   }
 }
 @media (max-width: 560px) {
+  /* phones: every headline one step down the scale (n + 1), so they stay apart from each other */
+  .chapter h1 {
+    font-size: var(--fs-2);
+  }
+  .chapter h2 {
+    font-size: var(--fs-3);
+  }
+  .chapter h3 {
+    font-size: var(--fs-4);
+  }
   .dodont,
   .pager {
     grid-template-columns: 1fr;
@@ -512,7 +540,7 @@ button {
     grid-template-columns: 1fr;
   }
   .abrand {
-    font-size: 19px;
+    font-size: var(--fs-5);
   }
 }
 
@@ -527,33 +555,33 @@ button {
   width: 100%;
 }
 .tints span {
-  padding: 26px 0 10px;
+  padding: var(--sp-m) 0 var(--sp-s);
   text-align: center;
-  font: 700 13px Ubuntu;
+  font: 700 var(--fs-7) Ubuntu;
   color: #fff;
 }
 .gradients {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin: 8px 0 16px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .gradients figure {
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: var(--sp-s);
 }
 .grad {
   height: 200px;
   border-radius: var(--r-card);
-  padding: 16px;
+  padding: var(--sp-m);
   color: #fff;
-  font-size: 14px;
+  font-size: var(--fs-6);
   box-shadow: inset 0 0 0 1px var(--c-viewport);
 }
 .grad b {
   display: block;
-  font: 900 22px Inter;
+  font: 900 var(--fs-4) Inter;
 }
 .grad.bottom {
   display: flex;
@@ -567,25 +595,25 @@ button {
 .rainbows {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
-  gap: 12px;
-  margin: 8px 0 24px;
+  gap: var(--sp-s);
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .rainbows figure {
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: var(--sp-s);
 }
 .rainbows figure div {
   height: 120px;
   border-radius: var(--r-card);
 }
 .rainbows figcaption {
-  font-size: 14px;
+  font-size: var(--fs-6);
   text-transform: capitalize;
 }
 @media (max-width: 560px) {
   .tints span {
-    font-size: 10px;
+    font-size: var(--fs-8);
   }
   .gradients {
     grid-template-columns: 1fr;
@@ -596,7 +624,7 @@ button {
    where a cell is 200 × 200 with 40 between. fit: as wide as the text (920 px of the sheet);
    scroll: a fixed size that scrolls sideways */
 .ctab {
-  margin: 16px 0 32px;
+  margin: var(--sp-m) 0 var(--sp-l);
 }
 .ctab.fit {
   container-type: inline-size;
@@ -607,7 +635,7 @@ button {
 .ctab.scroll {
   --u: 0.6px;
   overflow-x: auto;
-  padding-bottom: 8px;
+  padding-bottom: var(--sp-s);
 }
 .ct-grid {
   display: grid;
@@ -680,7 +708,7 @@ button {
 /* the example graphics: both as high as each other */
 .cexamples .figin {
   height: 320px;
-  padding: 24px;
+  padding: var(--sp-m);
 }
 .cexamples .figin img {
   height: 272px !important;
@@ -693,8 +721,8 @@ button {
     overflow-x: clip;
   }
   .ctab.scroll {
-    margin-right: min(0px, calc(100% + var(--side) + clamp(16px, 5vw, 72px) - 100vw));
-    padding-right: clamp(16px, 5vw, 72px);
+    margin-right: min(0px, calc(100% + var(--side) + clamp(var(--sp-m), 5vw, var(--sp-xl)) - 100vw));
+    padding-right: clamp(var(--sp-m), 5vw, var(--sp-xl));
   }
 }
 /* phones: the first table as wide as the screen with the gap between the cells at the sides,
@@ -706,21 +734,21 @@ button {
   }
   .ctab.scroll {
     margin-inline: calc(50% - 50vw);
-    padding-inline: clamp(16px, 5vw, 72px);
+    padding-inline: clamp(var(--sp-m), 5vw, var(--sp-xl));
   }
 }
 
 /* ---------- chapter: Typography ---------- */
 .typescale {
-  margin: 8px 0 24px;
+  margin: var(--sp-s) 0 var(--sp-m);
   border-top: 1px solid var(--c-viewport);
 }
 .ts {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 20px;
+  gap: var(--sp-m);
   align-items: center;
-  padding: 18px 0;
+  padding: var(--sp-m) 0;
   border-bottom: 1px solid var(--c-viewport);
 }
 .ts .tsx {
@@ -728,18 +756,18 @@ button {
 }
 .tsv {
   display: grid;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--fs-6);
+  line-height: var(--lh-text);
 }
 .boxdemo {
-  margin: 8px 0 24px;
-  padding: 40px;
+  margin: var(--sp-s) 0 var(--sp-m);
+  padding: var(--sp-l);
   border-radius: var(--r-card);
   background: var(--p);
 }
 .boxdemo span {
   display: inline-block;
-  padding: 20px 40px;
+  padding: var(--sp-m) var(--sp-l);
   background: #fff;
   color: var(--p);
   font: 700 52px/52px Ubuntu;
@@ -747,12 +775,13 @@ button {
 @media (max-width: 560px) {
   .ts {
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: var(--sp-xs);
   }
   .boxdemo span {
-    font-size: 30px;
-    line-height: 30px;
-    padding: 12px 24px;
+    /* the demo at half size: 52px text with 20px and 40px around it becomes 26, 10 and 20 */
+    font-size: 26px;
+    line-height: 26px;
+    padding: var(--sp-s) var(--sp-m);
   }
 }
 
@@ -760,7 +789,7 @@ button {
 .logopair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 8px 0 24px;
+  margin: var(--sp-s) 0 var(--sp-m);
   border-radius: var(--r-card);
   overflow: hidden;
   box-shadow: inset 0 0 0 1px var(--c-viewport);
@@ -768,7 +797,7 @@ button {
 .logopair div {
   display: grid;
   place-items: center;
-  padding: 48px 32px;
+  padding: var(--sp-l) var(--sp-l);
 }
 .logopair img {
   width: 100%;
@@ -783,9 +812,9 @@ button {
 }
 .claims {
   display: grid;
-  gap: 18px;
-  margin: 8px 0 24px;
-  padding: 28px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
+  padding: var(--sp-m);
   border-radius: var(--r-card);
   background: var(--p);
 }
@@ -802,12 +831,12 @@ button {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--r-in);
+  border-radius: 0;
 }
 .pgrid figcaption {
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 1.35;
+  margin-top: var(--sp-s);
+  font-size: var(--fs-7);
+  line-height: var(--lh-text);
   color: var(--p);
 }
 
@@ -815,15 +844,15 @@ button {
 .iconset {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 10px;
-  margin: 8px 0 24px;
+  gap: var(--sp-s);
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .iconset figure {
   margin: 0;
   display: grid;
   justify-items: center;
-  gap: 6px;
-  padding: 14px 6px 10px;
+  gap: var(--sp-xs);
+  padding: var(--sp-s) var(--sp-xs) var(--sp-s);
   border-radius: var(--r-card);
   background: var(--c-viewport);
 }
@@ -832,22 +861,22 @@ button {
   height: 48px;
 }
 .iconset figcaption {
-  font-size: 12px;
+  font-size: var(--fs-7);
   text-align: center;
-  line-height: 1.2;
+  line-height: var(--lh-text);
 }
 .highlights {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 18px;
-  margin: 8px 0 24px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .highlights figure {
   margin: 0;
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 8px;
+  gap: var(--sp-s);
   text-align: center;
 }
 .highlights img {
@@ -855,18 +884,18 @@ button {
   height: 96px;
 }
 .highlights figcaption {
-  font-size: 14px;
-  line-height: 1.3;
+  font-size: var(--fs-6);
+  line-height: var(--lh-text);
 }
 
 /* a download link: a soft pill */
 .chapter a.dl {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-s);
   min-height: 40px;
-  padding: 4px 18px 4px 14px;
-  margin: 0 8px 16px 0;
+  padding: var(--sp-xs) var(--sp-m) var(--sp-xs) var(--sp-s);
+  margin: 0 var(--sp-s) var(--sp-m) 0;
   border-radius: 20px;
   background: var(--c-viewport);
   color: var(--p);
@@ -880,17 +909,17 @@ button {
 .cgrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-  margin: 8px 0 24px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
 }
 .cgrid section {
-  padding: 4px 18px 10px;
+  padding: var(--sp-xs) var(--sp-m) var(--sp-s);
   border-radius: var(--r-card);
   background: var(--c-viewport);
 }
 .cgrid h3 {
-  margin: 14px 0 6px !important;
-  font-size: 16px !important;
+  margin: var(--sp-s) 0 var(--sp-xs) !important;
+  font-size: var(--fs-5) !important;
 }
 .cgrid ul {
   list-style: none;
@@ -900,16 +929,16 @@ button {
 /* ---------- chapters: Components, Templates ---------- */
 .dividers {
   display: grid;
-  gap: 24px;
-  margin: 8px 0 24px;
-  padding: 32px;
+  gap: var(--sp-m);
+  margin: var(--sp-s) 0 var(--sp-m);
+  padding: var(--sp-l);
   border-radius: var(--r-card);
   background: var(--c-viewport);
 }
 .dividers span {
   display: block;
-  height: 10px;
-  border-radius: 5px;
+  height: var(--line);
+  border-radius: calc(var(--line) / 2);
   background: var(--pl);
 }
 .dividers .half {
@@ -918,7 +947,7 @@ button {
 .notedemo {
   display: inline-block;
   vertical-align: middle;
-  font: 900 22px/1.1 Inter;
+  font: 900 var(--fs-4) / var(--lh-3) Inter;
   color: var(--c-yellow-dark);
 }
 .dot {
@@ -942,19 +971,19 @@ button {
   background: var(--pd);
   color: var(--c-white);
   border-radius: 26px;
-  padding: 10px 10px 10px 16px;
+  padding: var(--sp-s) var(--sp-s) var(--sp-s) var(--sp-m);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-s);
   box-shadow: 0 8px 28px rgb(var(--c-purple-dark-rgb) / 33%);
   max-width: calc(100vw - 24px);
-  font-size: 15px;
+  font-size: var(--fs-6);
 }
 .atoast button {
   border: 0;
   border-radius: 18px;
-  padding: 8px 14px;
-  font: 700 15px var(--ui-font);
+  padding: var(--sp-s) var(--sp-s);
+  font: 700 var(--fs-6) var(--ui-font);
   cursor: pointer;
   background: var(--p);
   color: var(--c-white);
@@ -970,17 +999,17 @@ button {
     align-items: stretch;
     width: calc(100vw - 24px);
     bottom: 84px;
-    padding: 16px;
-    gap: 8px;
+    padding: var(--sp-m);
+    gap: var(--sp-s);
     border-radius: var(--r-modal);
   }
   .atoast > span {
     order: -2;
-    padding: 0 4px 6px;
+    padding: 0 var(--sp-xs) var(--sp-xs);
   }
   .atoast button {
-    padding: 12px 14px;
-    font: 700 16px var(--ui-font);
+    padding: var(--sp-s) var(--sp-s);
+    font: 700 var(--fs-5) var(--ui-font);
   }
   .atoast button.go {
     order: -1;

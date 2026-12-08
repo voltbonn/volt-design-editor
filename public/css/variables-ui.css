@@ -6,12 +6,12 @@
 /* ---- the text field ---- */
 .tx {
   width: 100%;
-  font: 400 16px/1.4 var(--ui-font);
+  font: 400 var(--fs-5) / var(--lh-text) var(--ui-font);
   color: var(--p);
   background: var(--c-white);
   border: 2px solid var(--pl);
   border-radius: var(--r-in);
-  padding: 8px 12px;
+  padding: var(--sp-s) var(--sp-s);
   min-height: 44px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -56,7 +56,7 @@
   z-index: 55;
   display: flex;
   gap: 2px;
-  padding: 4px;
+  padding: var(--sp-xs);
   background: var(--pd);
   border-radius: 14px;
   box-shadow: 0 6px 20px rgb(var(--c-purple-dark-rgb) / 35%);
@@ -72,7 +72,7 @@
   border-radius: 10px;
   background: none;
   color: var(--c-white);
-  font: 17px Ubuntu;
+  font: var(--fs-5) Ubuntu;
   cursor: pointer;
 }
 .txbar button:hover {
@@ -88,8 +88,8 @@
   z-index: 55;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px;
+  gap: var(--sp-xs);
+  padding: var(--sp-xs);
   background: var(--pd);
   border-radius: 22px;
   box-shadow: 0 6px 24px rgb(var(--c-purple-dark-rgb) / 35%);
@@ -99,15 +99,15 @@
 }
 .txkb button {
   height: 38px;
-  padding: 0 16px;
+  padding: 0 var(--sp-m);
   border: 0;
   border-radius: 16px;
   background: var(--p);
   color: var(--c-white);
-  font: 16px Ubuntu;
+  font: var(--fs-5) Ubuntu;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   -webkit-tap-highlight-color: transparent;
 }
 .txkb button:active {
@@ -125,8 +125,8 @@
 }
 .vnew {
   display: flex;
-  gap: 6px;
-  padding: 4px 6px 6px;
+  gap: var(--sp-xs);
+  padding: var(--sp-xs) var(--sp-xs) var(--sp-xs);
 }
 .vnew[hidden] {
   display: none;
@@ -134,18 +134,18 @@
 .vnew input {
   flex: 1;
   min-width: 0;
-  font: 15px var(--ui-font);
+  font: var(--fs-6) var(--ui-font);
   color: var(--p);
   border: 2px solid var(--pl);
   border-radius: 12px;
-  padding: 6px 10px;
+  padding: var(--sp-xs) var(--sp-s);
   outline: 0;
 }
 .vnew input:focus {
   border-color: var(--p);
 }
 .vnew .mbtn {
-  padding: 6px 14px;
+  padding: var(--sp-xs) var(--sp-s);
 }
 
 /* ---- the head of a group: its badges (repeats, type, gap, place) move below as a whole when there is no
@@ -153,8 +153,8 @@
 .sec:not(.bchart):not(.cbar) > .shd {
   position: relative;
   flex-wrap: wrap;
-  padding-right: 42px;
-  row-gap: 4px;
+  padding-right: var(--sp-l);
+  row-gap: var(--sp-xs);
 }
 .sec:not(.bchart):not(.cbar) > .shd > .fold {
   position: absolute;
@@ -165,7 +165,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--sp-xs);
   margin-left: auto;
   max-width: 100%;
 }
@@ -175,7 +175,7 @@
 /* (the variables below use the whole width again) */
 .shd > .vbox,
 .shd > .vedit {
-  margin-right: -36px;
+  margin-right: -40px;
 }
 
 /* ---- the variables of a group (in its dark head) and of a page ---- */
@@ -187,19 +187,19 @@
   color: var(--c-white);
 }
 .vbox.open {
-  padding-bottom: 6px;
+  padding-bottom: var(--sp-xs);
 }
 .vtog {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-s);
   width: 100%;
   min-height: 34px;
   border: 0;
   background: none;
   color: inherit;
-  font: 700 13.5px var(--ui-font);
-  padding: 2px 6px 2px 8px;
+  font: 700 var(--fs-6) var(--ui-font);
+  padding: 2px var(--sp-xs) 2px var(--sp-s);
   cursor: pointer;
   text-align: left;
   border-radius: inherit;
@@ -217,8 +217,8 @@
 .vrow {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 2px 6px 2px 10px;
+  gap: var(--sp-s);
+  padding: 2px var(--sp-xs) 2px var(--sp-s);
 }
 .vrow.unused .vname {
   color: var(--pl);
@@ -229,7 +229,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 400 13.5px var(--ui-font);
+  font: 400 var(--fs-6) var(--ui-font);
 }
 .vbox .vin {
   border-color: transparent;
@@ -242,11 +242,11 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   background: var(--c-white);
   border: 2px solid transparent;
   border-radius: 9px;
-  padding: 0 8px 0 6px;
+  padding: 0 var(--sp-s) 0 var(--sp-xs);
   min-height: 32px;
 }
 .vin:focus-within {
@@ -258,15 +258,15 @@
   border: 0;
   outline: 0;
   background: none;
-  font: 14px var(--ui-font);
+  font: var(--fs-6) var(--ui-font);
   color: var(--p);
-  padding: 6px 0;
+  padding: var(--sp-xs) 0;
 }
 .vin input::placeholder {
   color: var(--pl);
 }
 .vin[data-kind='text'] {
-  padding-left: 8px;
+  padding-left: var(--sp-s);
 }
 .vlead {
   flex: none;
@@ -297,7 +297,7 @@
 .vimg.verr {
   background: var(--c-red);
   color: var(--c-white);
-  font: 700 13px Ubuntu;
+  font: 700 var(--fs-7) Ubuntu;
 }
 .vspin {
   width: 14px;
@@ -313,21 +313,21 @@
   }
 }
 .vhint {
-  margin: 2px 10px 4px;
-  font-size: 12.5px;
+  margin: 2px var(--sp-s) var(--sp-xs);
+  font-size: var(--fs-7);
 }
 /* Repeat with a table (in the list), Edit variables (a repeating group) */
 .vbtn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin: 4px 6px 0 auto;
+  gap: var(--sp-xs);
+  margin: var(--sp-xs) var(--sp-xs) 0 auto;
   border: 0;
   border-radius: 999px;
   background: none;
   color: inherit;
-  font: 700 13px var(--ui-font);
-  padding: 5px 10px 5px 6px;
+  font: 700 var(--fs-7) var(--ui-font);
+  padding: var(--sp-xs) var(--sp-s) var(--sp-xs) var(--sp-xs);
   cursor: pointer;
 }
 .vbox.open {
@@ -345,15 +345,15 @@
   flex: 1 1 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-s);
   min-height: 36px;
   margin: 2px 0 0;
   border: 0;
   border-radius: calc(var(--r-card) - 4px);
   background: var(--c-white);
   color: var(--p);
-  font: 700 14px var(--ui-font);
-  padding: 4px 12px 4px 8px;
+  font: 700 var(--fs-6) var(--ui-font);
+  padding: var(--sp-xs) var(--sp-s) var(--sp-xs) var(--sp-s);
   cursor: pointer;
   text-align: left;
 }
@@ -362,7 +362,7 @@
 }
 /* a page's variables: on the panel's light purple, in dark text */
 .vbox.vpage {
-  margin: -2px 0 12px;
+  margin: -2px 0 var(--sp-s);
   background: var(--c-viewport);
   color: var(--pd);
 }
@@ -374,7 +374,7 @@
 .pickrow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   flex: 1 1 100%;
   min-width: 0;
 }
@@ -391,7 +391,7 @@
   flex: none;
   min-width: 44px;
   justify-content: center;
-  padding: 3px 8px;
+  padding: 3px var(--sp-s);
 }
 
 /* ---- the picker below a colour, icon or image value ---- */
@@ -401,14 +401,14 @@
 .vpimg {
   display: grid;
   grid-template-columns: repeat(auto-fill, 64px);
-  gap: 6px;
-  padding: 4px 6px 8px;
+  gap: var(--sp-xs);
+  padding: var(--sp-xs) var(--sp-xs) var(--sp-s);
 }
 .vpimg button {
   width: 64px;
   height: 64px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 0; /* images have no rounded corners */
   background: var(--tint) center/cover;
   cursor: pointer;
 }
@@ -417,14 +417,14 @@
   outline-offset: 2px;
 }
 .vpup {
-  margin: 2px 6px;
-  gap: 6px;
+  margin: 2px var(--sp-xs);
+  gap: var(--sp-xs);
   align-items: center;
   cursor: pointer;
 }
 .vpick .pnote {
-  margin: 6px 8px;
-  font-size: 12.5px;
+  margin: var(--sp-xs) var(--sp-s);
+  font-size: var(--fs-7);
 }
 
 /* ---- the table of a repeating group: a window over the editor, the editor still showing around it (no dimming,
@@ -436,7 +436,7 @@
   background: none;
   display: grid;
   place-items: center;
-  padding: 32px;
+  padding: var(--sp-l);
   opacity: 0;
   transition: opacity 0.18s;
 }
@@ -457,20 +457,20 @@
 .vthd {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 18px 16px 8px 22px;
+  gap: var(--sp-s);
+  padding: var(--sp-m) var(--sp-m) var(--sp-s) var(--sp-m);
 }
 .vthd > div {
   flex: 1;
 }
 .vthd h3 {
   margin: 0;
-  font: 700 20px Ubuntu;
+  font: 900 var(--fs-4) / var(--lh-3) Inter;
   color: var(--pd);
 }
 .vthd p {
   margin: 2px 0 0;
-  font-size: 13.5px;
+  font-size: var(--fs-6);
 }
 .vtbar,
 .vtical,
@@ -478,16 +478,16 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px 16px;
+  gap: var(--sp-s);
+  padding: var(--sp-xs) var(--sp-m);
 }
 .vtbar .grow,
 .vtfoot .grow {
   flex: 1;
 }
 .vtical {
-  margin: 0 16px 6px;
-  padding: 10px;
+  margin: 0 var(--sp-m) var(--sp-xs);
+  padding: var(--sp-s);
   background: var(--tint);
   border-radius: 16px;
 }
@@ -497,14 +497,14 @@
 .vtb {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
   height: 36px;
   border: 0;
   border-radius: 18px;
   background: var(--tint);
   color: var(--p);
-  font: 700 14px var(--ui-font);
-  padding: 0 14px 0 10px;
+  font: 700 var(--fs-6) var(--ui-font);
+  padding: 0 var(--sp-s) 0 var(--sp-s);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -527,7 +527,7 @@
   background: var(--c-red-lighter);
 }
 .vtor {
-  font-size: 13px;
+  font-size: var(--fs-7);
 }
 .vturl {
   flex: 1 1 260px;
@@ -535,8 +535,8 @@
   height: 36px;
   border: 2px solid var(--pl);
   border-radius: 18px;
-  padding: 0 14px;
-  font: 14px var(--ui-font);
+  padding: 0 var(--sp-s);
+  font: var(--fs-6) var(--ui-font);
   color: var(--p);
   outline: 0;
 }
@@ -544,30 +544,30 @@
   border-color: var(--p);
 }
 .vtcnt {
-  font-size: 13.5px;
+  font-size: var(--fs-6);
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: var(--sp-xs) var(--sp-s);
 }
 .vtcnt label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-xs);
 }
 .vtcnt input {
   width: auto;
   height: 32px;
   border: 2px solid var(--pl);
   border-radius: 10px;
-  padding: 0 6px;
-  font: 14px var(--ui-font);
+  padding: 0 var(--sp-xs);
+  font: var(--fs-6) var(--ui-font);
   color: var(--p);
 }
 .vtmsg {
   flex: 1 1 100%;
-  margin: 2px 4px 0;
-  font-size: 13.5px;
+  margin: 2px var(--sp-xs) 0;
+  font-size: var(--fs-6);
   color: var(--pd);
 }
 .vtmsg[hidden] {
@@ -577,7 +577,7 @@
   flex: 1;
   min-height: 120px;
   overflow: auto;
-  margin: 6px 16px 0;
+  margin: var(--sp-xs) var(--sp-m) 0;
   border-radius: 14px;
   box-shadow: inset 0 0 0 1.5px var(--pl);
 }
@@ -590,7 +590,7 @@
 .vtscroll td {
   border-bottom: 1px solid var(--c-viewport);
   border-right: 1px solid var(--c-viewport);
-  padding: 4px;
+  padding: var(--sp-xs);
   vertical-align: middle;
 }
 .vtscroll thead th {
@@ -609,7 +609,7 @@
   width: 52px;
   min-width: 52px;
   text-align: center;
-  font: 700 13px var(--ui-font);
+  font: 700 var(--fs-7) var(--ui-font);
   color: var(--pl);
   white-space: nowrap;
 }
@@ -620,13 +620,13 @@
 .vthn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 2px 2px 4px;
+  gap: var(--sp-xs);
+  padding: 2px 2px 2px var(--sp-xs);
   white-space: nowrap;
 }
 .vthn small {
   color: var(--pl);
-  font-size: 12px;
+  font-size: var(--fs-7);
 }
 .vtscroll td .vin {
   min-width: 170px;
@@ -668,9 +668,9 @@ th:hover .vtdel,
   width: 100%;
   border: 0;
   background: none;
-  font: 700 13.5px var(--ui-font);
+  font: 700 var(--fs-6) var(--ui-font);
   color: var(--p);
-  padding: 6px 4px;
+  padding: var(--sp-xs) var(--sp-xs);
   outline: 0;
 }
 .vtnew:focus {
@@ -679,38 +679,38 @@ th:hover .vtdel,
   box-shadow: inset 0 0 0 2px var(--p);
 }
 .vtscroll .vhint {
-  margin: 14px;
+  margin: var(--sp-s);
 }
 .vtfoot {
-  padding: 10px 16px 16px;
+  padding: var(--sp-s) var(--sp-m) var(--sp-m);
 }
 .vtnote {
-  font-size: 12.5px;
+  font-size: var(--fs-7);
 }
 @media (max-width: 860px) {
   .vtab {
-    padding: max(10px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+    padding: max(var(--sp-s), env(safe-area-inset-top)) var(--sp-s) max(var(--sp-s), env(safe-area-inset-bottom));
   }
   .vtbox {
     border-radius: 22px;
     height: 100%;
   }
   .vthd {
-    padding: 14px 10px 4px 16px;
+    padding: var(--sp-s) var(--sp-s) var(--sp-xs) var(--sp-m);
   }
   .vtbar,
   .vtfoot {
-    padding: 4px 10px;
+    padding: var(--sp-xs) var(--sp-s);
   }
   .vtscroll {
-    margin: 4px 10px 0;
+    margin: var(--sp-xs) var(--sp-s) 0;
   }
   .vtfoot {
-    padding-bottom: 12px;
+    padding-bottom: var(--sp-s);
   }
   .vtb {
-    font-size: 13px;
-    padding: 0 12px 0 8px;
+    font-size: var(--fs-7);
+    padding: 0 var(--sp-s) 0 var(--sp-s);
   }
   .vtscroll td .vin {
     min-width: 140px;
@@ -733,7 +733,7 @@ th:hover .vtdel,
   min-width: 24px;
   height: 20px;
   color: inherit;
-  font: 700 13px/1 Ubuntu;
+  font: 700 var(--fs-7)/1 Ubuntu;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -773,7 +773,7 @@ th:hover .vtdel,
 }
 /* the delete button at the end of every row, and Done in full purple */
 .vtscroll td.vtrdel {
-  padding-left: 8px;
+  padding-left: var(--sp-s);
 }
 .vtrdel .ib {
   width: 32px;

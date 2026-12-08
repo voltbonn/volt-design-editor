@@ -11,7 +11,7 @@ const withV = (u) =>
   BUILD && !/^(data|blob):/.test(u) && !/[?&]v=/.test(u) ? u + (u.includes('?') ? '&' : '?') + 'v=' + BUILD : u;
 /* where the editor finds its files (relative to index.html) */
 const APP = {
-  name: 'Volt Design Editor',
+  name: 'Volt Design',
   version: '2026.12.02',
   url: 'https://design.volt.link',
   contact: 'design@voltdeutschland.org' /* the "Contact" button on the start page */,

@@ -22,20 +22,20 @@ html[data-notch='right'] {
 .galin,
 .mine,
 .inspin {
-  padding-left: max(clamp(16px, 4vw, 40px), var(--sa-l));
-  padding-right: max(clamp(16px, 4vw, 40px), var(--sa-r));
+  padding-left: max(clamp(var(--sp-m), 4vw, var(--sp-l)), var(--sa-l));
+  padding-right: max(clamp(var(--sp-m), 4vw, var(--sp-l)), var(--sa-r));
 }
 .hhd {
-  padding-top: max(18px, var(--sa-t));
+  padding-top: max(var(--sp-m), var(--sa-t));
 }
 .mine {
-  padding-bottom: max(60px, calc(var(--sa-b) + 24px));
+  padding-bottom: max(var(--sp-xl), calc(var(--sa-b) + var(--sp-m)));
 }
 .insp {
-  padding-bottom: max(40px, calc(var(--sa-b) + 24px));
+  padding-bottom: max(var(--sp-l), calc(var(--sa-b) + var(--sp-m)));
 }
 .insp.full {
-  padding-top: max(clamp(20px, 5vw, 56px), calc(var(--sa-t) + 12px));
+  padding-top: max(clamp(var(--sp-m), 5vw, var(--sp-l)), calc(var(--sa-t) + var(--sp-s)));
 }
 .lbx {
   top: calc(16px + var(--sa-t));
@@ -54,8 +54,8 @@ html[data-notch='right'] {
     calc(var(--sa-t) + 8px),
     calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 8px)
   );
-  padding-left: max(16px, var(--sa-l));
-  padding-right: calc(max(16px, var(--sa-r)) + var(--panel-space));
+  padding-left: max(var(--sp-m), var(--sa-l));
+  padding-right: calc(max(var(--sp-m), var(--sa-r)) + var(--panel-space));
 }
 .right {
   padding-top: max(
@@ -63,8 +63,8 @@ html[data-notch='right'] {
     calc(var(--sa-t) + 4px),
     calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 4px)
   );
-  padding-right: max(12px, var(--sa-r));
-  padding-bottom: max(12px, var(--sa-b));
+  padding-right: max(var(--sp-s), var(--sa-r));
+  padding-bottom: max(var(--sp-s), var(--sa-b));
 }
 .app {
   --panel-space: calc(var(--panel-width) + 12px + max(0px, var(--sa-r) - 12px));
@@ -85,7 +85,7 @@ html[data-notch='right'] {
     --fade-b: var(--sa-b);
   }
   .pscroll {
-    padding-bottom: calc(80px + var(--sa-b));
+    padding-bottom: calc(var(--sp-xl) + var(--sa-b));
   }
 }
 /* presentation */

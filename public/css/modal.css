@@ -4,7 +4,7 @@
   background: var(--c-purple-dark);
   display: none;
   place-items: center;
-  padding: 20px;
+  padding: var(--sp-m);
   z-index: 60;
 }
 .modal.on {
@@ -29,17 +29,17 @@
   width: 100%;
 }
 .modal h3 {
-  margin: 0 0 8px;
-  font: 700 19px Ubuntu;
+  margin: 0 0 var(--sp-s);
+  font: 900 var(--fs-4) / var(--lh-3) Inter;
   color: var(--pd);
 }
 .modal p {
-  margin: 0 0 16px;
-  font-size: 15px;
+  margin: 0 0 var(--sp-m);
+  font-size: var(--fs-6);
 }
 .modal .acts {
   display: flex;
-  gap: 8px;
+  gap: var(--sp-s);
   justify-content: flex-end;
   flex-wrap: wrap;
 }
@@ -47,17 +47,17 @@
   max-width: 100%;
   max-height: 60vh;
   display: block;
-  margin: 10px auto;
+  margin: var(--sp-s) auto;
 }
 .mbtn {
   border: 0;
   background: var(--pl);
   color: var(--c-white);
   border-radius: 20px;
-  padding: 10px 18px;
+  padding: var(--sp-s) var(--sp-m);
   font-weight: 700;
   cursor: pointer;
-  font-size: 15px;
+  font-size: var(--fs-6);
   text-decoration: none;
   display: inline-flex;
 }
