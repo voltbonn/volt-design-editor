@@ -620,19 +620,3 @@
 .pop .pnone {
   margin: var(--sp-s);
 }
-/* the group settings of a page: set apart, so you see they are the same as a group's */
-.pop .gset {
-  margin: var(--sp-s) var(--sp-xs) var(--sp-xs);
-  padding: 2px 0 var(--sp-xs);
-  border-radius: 12px;
-  background: var(--tint);
-}
-.pop .gset h4.gshd {
-  margin-top: var(--sp-s);
-  color: var(--pd);
-}
-.pop .gsnote {
-  margin: -2px var(--sp-s) var(--sp-xs);
-  font-size: var(--fs-7);
-  color: var(--p);
-}

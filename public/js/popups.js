@@ -179,7 +179,7 @@ const pIdx = (nid) => +(nid || 'p0').slice(1);
 function groupMenu(o, bar = false) {
   const head = (t) => menuHead(t);
   let h =
-    head('Type') +
+    head('How the blocks are arranged') +
     GROUP_TYPES.map(([v, l, s]) => opt('g.dir:' + v, groupIcon(v), l, { sub: s, on: o.dir === v })).join('');
   if (o.dir === 'column' && !bar) {
     h += head('Gap') + GAPS.map(([v, l, s]) => opt('g.gap:' + v, '', l, { sub: s, on: +o.gap === v })).join('');
@@ -354,7 +354,8 @@ function buildPop(key) {
             : '',
         }) +
         /* the page is a group: the same settings as every group */
-        `<div class="gset"><h4 class="gshd">Group settings of the page</h4><p class="gsnote">A page is a group: the same settings as every group.</p>${groupMenu(p)}</div>` +
+        `<hr>` +
+        groupMenu(p) +
         `<hr>` +
         optToggle(
           'overflow',
