@@ -1,7 +1,7 @@
 .modal {
   position: fixed;
   inset: 0;
-  background: rgb(var(--c-purple-dark-rgb) / 80%);
+  background: var(--c-purple-dark);
   display: none;
   place-items: center;
   padding: 20px;
@@ -11,7 +11,7 @@
   display: grid;
 }
 .modal.anch {
-  background: rgb(var(--c-purple-dark-rgb) / 20%);
+  background: none;
 }
 .modal.anch.on {
   display: block;

@@ -7,8 +7,12 @@
    into a CSS custom property, which the stylesheets use:
 
      --c-<name>       the colour, e.g. var(--c-green)
-     --c-<name>-rgb   its red, green and blue, for see-through versions,
+     --c-<name>-rgb   its red, green and blue, only for soft shadows,
                       e.g. rgb(var(--c-purple-dark-rgb) / 20%)
+
+   No opacity anywhere in the editor: text, icons and backgrounds are always one of these colours, in
+   full. The editor's own colours are from the extended palette of the Volt colour guide too. Only
+   gradients (fades for contrast, like the photo overlay) and soft shadows blend into what is behind them.
 
    rgb:  the colour on screens (sRGB).
    cmyk: the colour in the print PDF, in percent [C, M, Y, K], for
@@ -42,16 +46,17 @@ const COLORS = {
   red: { rgb: '#E63E12', cmyk: [0, 85, 98, 0] },
   'red-dark': { rgb: '#741F09', cmyk: [18, 90, 93, 55] },
 
-  /* the editor only (never in a design) */
-  viewport: { rgb: '#EDE8F2' } /* background of the preview, hover on white buttons */,
-  highlight: { rgb: '#FF1A88' } /* hover outline in the preview, flashing layer, guides */,
-  'logo-guide': { rgb: '#00B8FF' } /* outline of the logo in the guides */,
-  'neon-green': { rgb: '#D1FF1A' } /* moving a block in the preview: the group it goes into */,
-  'neon-blue': { rgb: '#621AFF' } /* moving a block in the preview: the other groups */,
-  'saved-text': { rgb: '#12A35C' } /* "Saved": a darker green, easier to read */,
-  unsaved: { rgb: '#F2B400' } /* "Unsaved changes": a darker yellow */,
-  'warning-bg': { rgb: '#FFF3CC' } /* the warning at the bottom of the preview */,
-  checker: { rgb: '#E2E2E2' } /* the checkerboard of a transparent page (with white) */,
+  /* the editor only (never in a design), all from the extended palette for UI */
+  viewport: { rgb: '#EDE8F2' } /* Purple Lighter: background of the preview, hover on white, thin lines */,
+  'red-lighter': { rgb: '#F5E9E6' } /* Red Lighter: hover on red (destructive) buttons without a background */,
+  highlight: { rgb: '#FF1A88' } /* Purple Neon: hover outline in the preview, flashing layer, guides */,
+  'logo-guide': { rgb: '#621AFF' } /* Blue Neon: outline of the logo in the guides */,
+  'neon-green': { rgb: '#D1FF1A' } /* Red Neon: moving a block in the preview: the group it goes into */,
+  'neon-blue': { rgb: '#621AFF' } /* Blue Neon: moving a block in the preview: the other groups */,
+  'saved-text': { rgb: '#0E6038' } /* Green Dark: "Saved", easier to read than Green */,
+  unsaved: { rgb: '#FDD568' } /* Yellow Light: "Unsaved changes" under the mouse */,
+  'warning-bg': { rgb: '#F6F1E4' } /* Yellow Lighter: the warning at the bottom of the preview */,
+  checker: { rgb: '#EDE8F2' } /* Purple Lighter: the checkerboard of a transparent page (with white) */,
   black: { rgb: '#000000', cmyk: [0, 0, 0, 100] },
 };
 /* the colours of the designs, in the order of the colour pickers */
@@ -67,7 +72,7 @@ const VOLT_COLORS = Object.keys(COLORS).slice(0, 19);
   st.textContent = `:root{${css.join(';')}}`;
   document.head.append(st);
 })();
-/* a colour by name, e.g. clr('purple'), and see-through, e.g. clrA('purple-dark', 0.45) */
+/* a colour by name, e.g. clr('purple'), and see-through, e.g. clrA('purple-dark', 0.45): only in gradients */
 const clr = (k) => COLORS[k].rgb;
 const clrA = (k, a) => {
   const v = parseInt(COLORS[k].rgb.slice(1), 16);

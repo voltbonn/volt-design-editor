@@ -83,9 +83,9 @@
   box-sizing: border-box;
   padding: 6px;
   border-radius: inherit;
-  background: rgb(var(--c-purple-rgb) / 10%);
+  background: var(--c-white);
 }
-/* the design whole (contain), with its own rounded corners, on the light purple of its place */
+/* the design whole (contain), with its own rounded corners, on white */
 .ins-art img {
   display: block;
   max-width: 100%;
@@ -127,7 +127,7 @@ body.inspopen {
 .lbbg {
   position: absolute;
   inset: 0;
-  background: rgb(var(--c-purple-dark-rgb) / 88%);
+  background: var(--c-purple-dark);
 }
 .lbart {
   position: absolute;
@@ -156,14 +156,14 @@ body.inspopen {
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: rgb(var(--c-white-rgb) / 16%);
+  background: var(--p);
   color: var(--c-white);
   cursor: pointer;
   transition: opacity 0.2s;
 }
 .lbx:hover,
 .lbnav:hover {
-  background: rgb(var(--c-white-rgb) / 28%);
+  background: var(--pl);
 }
 .lbx {
   top: 16px;

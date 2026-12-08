@@ -48,7 +48,7 @@ html.presenting .boot {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 4px solid rgb(var(--c-purple-rgb) / 15%);
+  border: 4px solid var(--c-viewport);
   border-top-color: var(--p);
   animation: bspin 0.9s linear infinite;
 }
@@ -71,7 +71,6 @@ html.presenting .boot {
 .bnote {
   font-size: 14px;
   line-height: 1.45;
-  opacity: 0.8;
 }
 .bnote:empty {
   display: none;
@@ -179,7 +178,7 @@ body.noscroll {
   place-items: center;
   background: var(--c-white);
   border-radius: 6px;
-  box-shadow: 0 0 0 1px rgb(var(--c-purple-dark-rgb) / 10%);
+  box-shadow: 0 0 0 1px var(--c-viewport);
   margin-bottom: 6px;
   overflow: hidden;
 }
@@ -207,7 +206,6 @@ body.noscroll {
 .tile small {
   font-size: 12.5px;
   line-height: 1.25;
-  opacity: 0.7;
 }
 .pcount {
   position: absolute;
@@ -228,7 +226,7 @@ body.noscroll {
   bottom: 0;
   width: 56px;
   pointer-events: none;
-  background: linear-gradient(to right, rgb(var(--c-viewport-rgb) / 0%), var(--c-viewport));
+  background: linear-gradient(to right, transparent, var(--c-viewport));
 }
 /* All templates: in the line of the heading, the arrow after the words */
 .galall .unf {
@@ -254,7 +252,7 @@ body.noscroll {
   display: flex;
   align-items: center;
   gap: 4px;
-  border-bottom: 1px solid rgb(var(--c-purple-dark-rgb) / 8%);
+  border-bottom: 1px solid var(--c-viewport);
 }
 .dopen {
   flex: 1;
@@ -278,7 +276,6 @@ body.noscroll {
   font: 700 12px Ubuntu;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  opacity: 0.6;
   display: grid;
   grid-template-columns: 132px minmax(0, 1fr) 170px 80px 40px 40px;
   gap: 16px;
@@ -296,7 +293,7 @@ body.noscroll {
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 0 0.5px rgb(var(--c-purple-dark-rgb) / 40%));
+  filter: drop-shadow(0 0 0.5px var(--pl));
 }
 .dname {
   font: 700 15px/1.3 Ubuntu;
@@ -307,12 +304,10 @@ body.noscroll {
 .dname small {
   display: block;
   font: 400 12.5px Ubuntu;
-  opacity: 0.7;
 }
 .ddate,
 .dsize {
   font-size: 14px;
-  opacity: 0.85;
   white-space: nowrap;
 }
 .drow .ib {
@@ -331,12 +326,10 @@ body.noscroll {
 }
 .dnote {
   font-size: 13.5px;
-  opacity: 0.75;
   margin: 14px 0 0;
 }
 .dnote.empty {
   font-size: 15px;
-  opacity: 0.85;
   padding: 18px 0;
 }
 @media (max-width: 640px) {
@@ -383,7 +376,7 @@ body.noscroll {
   padding: 8px 14px;
   font: 700 15px var(--ui-font);
   cursor: pointer;
-  background: rgb(var(--c-white-rgb) / 15%);
+  background: var(--p);
   color: var(--c-white);
   white-space: nowrap;
 }
@@ -485,7 +478,7 @@ body.noscroll {
   text-decoration: none;
 }
 .aboutpop a:hover {
-  background: color-mix(in srgb, var(--p) 10%, transparent);
+  background: var(--tint);
 }
 .aboutpop .ms {
   font-size: 20px;
@@ -578,7 +571,7 @@ body.noscroll {
 .acadtile small {
   font-size: 13px;
   line-height: 1.35;
-  color: rgb(255 255 255 / 78%);
+  color: var(--c-white);
 }
 .atart {
   position: absolute;

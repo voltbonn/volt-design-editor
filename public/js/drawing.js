@@ -5,6 +5,25 @@ const PERSON_VP = new VP(
 );
 const IMG = {};
 let redraw = () => {};
+/* diagonal stripes in one full colour over a box: marks a place in the preview without see-through colours
+   (the editor only, never in an export) */
+function hatch(ctx, x, y, w, h, color, lw = 6, step = 24) {
+  if (w <= 0 || h <= 0) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  for (let d = -h; d < w; d += step) {
+    ctx.moveTo(x + d, y + h);
+    ctx.lineTo(x + d + h, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
 function img(src) {
   if (!src) return null;
   let r = IMG[src];

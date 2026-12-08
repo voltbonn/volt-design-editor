@@ -603,17 +603,18 @@ function renderWorld(ctx, d, P, res, gap = PAGE_GAP, rec = null, off = [0, 0]) {
       REC = null;
     }
     ctx.restore();
-    /* in the preview, what a page without overflow cuts off shows faded below it, so you see it is there */
+    /* in the preview, what a page without overflow cuts off shows below it, striped in the colour of the
+       preview's background, so you see it is there and not on the page (no see-through colours) */
     if (rec && o > 0.5 && !SOLO) {
       ctx.save();
       ctx.translate(ox, oy);
       ctx.beginPath();
       ctx.rect(-0.75, H + 0.75, PW + 1.5, o + FMT[fmtOf(d)].pad);
       ctx.clip();
-      ctx.globalAlpha = 0.4;
-      /* the page colour, faded, so white text shows too */
+      /* the page colour, so white text shows too */
       fillBg(ctx, pv(d, i).bg, -0.75, H, PW + 1.5, o + FMT[fmtOf(d)].pad);
       renderPage(ctx, d, i, p.blocks);
+      hatch(ctx, -0.75, H + 0.75, PW + 1.5, o + FMT[fmtOf(d)].pad, clr('viewport'), 10, 30);
       ctx.restore();
     }
   });

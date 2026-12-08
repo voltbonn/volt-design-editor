@@ -15,6 +15,11 @@ button {
   font: inherit;
   color: inherit;
 }
+/* no opacity anywhere: a placeholder in Purple Light (Firefox would fade it by itself) */
+::placeholder {
+  color: var(--pl);
+  opacity: 1;
+}
 .ms {
   font-family: 'Material Symbols Rounded';
   font-weight: 400;
@@ -144,7 +149,7 @@ html[data-view='editor'] body {
     width: 44px;
     height: 5px;
     border-radius: 3px;
-    background: rgb(var(--c-white-rgb) / 70%);
+    background: var(--c-white);
   }
   .pscroll {
     padding-top: 0;
@@ -160,7 +165,7 @@ html[data-view='editor'] body {
 @keyframes flash {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(var(--c-highlight-rgb) / 0%);
+    box-shadow: 0 0 0 0 var(--c-highlight);
   }
   25%,
   75% {
@@ -178,7 +183,7 @@ html[data-view='editor'] body {
   align-items: center;
   gap: 8px;
   color: var(--pd);
-  background: rgb(var(--c-yellow-rgb) / 25%);
+  background: var(--c-warning-bg);
   border-radius: 4px;
   padding: 8px 12px;
   font-size: 14px;
@@ -189,7 +194,7 @@ html[data-view='editor'] body {
 }
 .vh {
   position: absolute;
-  opacity: 0;
+  clip-path: inset(50%);
   width: 1px;
   height: 1px;
   pointer-events: none;
