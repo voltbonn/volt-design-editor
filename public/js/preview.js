@@ -223,6 +223,8 @@ function draw() {
     if (!first && !RENDERING) refreshTree();
   }
 }
+/* a label in a neon colour, with a ring so it stands out on any colour: Purple Neon (distances, gaps) with a white
+   ring, Red Neon (the page) with a Purple Dark one; the text in the colour that has contrast to it */
 function pill(ctx, x, y, t, bg = clr('highlight')) {
   ctx.font = '700 24px Ubuntu';
   const w = ctx.measureText(t).width + 16;
@@ -230,13 +232,10 @@ function pill(ctx, x, y, t, bg = clr('highlight')) {
   ctx.beginPath();
   ctx.roundRect(x - w / 2, y - 16, w, 32, 16);
   ctx.fill();
-  if (bg === clr('highlight')) {
-    /* distances: pink with a white ring, readable on any colour */
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = clr('white');
-    ctx.stroke();
-  }
-  ctx.fillStyle = clr('white');
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = bg === clr('neon-green') ? clr('purple-dark') : clr('white');
+  ctx.stroke();
+  ctx.fillStyle = bg === clr('neon-blue') ? clr('white') : clr('purple-dark');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(t, x, y + 1);
@@ -273,16 +272,42 @@ function distLine(ctx, x1, y1, x2, y2, t) {
 }
 /* the grid, even: the column gaps run through, the row gaps only between them (no darker crossings) */
 function evenGrid(ctx, F, H, color, lw = 2) {
-  /* the cells of the grid, outlined in one full colour (no see-through fills over the design) */
+  /* the cells of the grid, outlined in Blue Neon (no see-through fills over the design), on a thin white edge
+     inside the cell, so the lines show on dark pages too (Blue Neon is close to Purple in brightness) */
   const S = F.col + COL_GAP;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lw;
   ctx.setLineDash([]);
-  for (let y = 0; y < H; y += ROW_STEP) {
-    const h = Math.min(ROW_H, H - y);
-    if (h <= lw) break;
-    for (let k = 0; k < F.cols; k++) ctx.strokeRect(k * S + lw / 2, y + lw / 2, F.col - lw, h - lw);
+  const lb = lw * 1.5; /* the Blue Neon line, and inside it a white one, half as wide */
+  for (const [c, w, o] of [
+    [color, lb, 0],
+    [clr('white'), lb / 2, lb],
+  ]) {
+    ctx.strokeStyle = c;
+    ctx.lineWidth = w;
+    for (let y = 0; y < H; y += ROW_STEP) {
+      const h = Math.min(ROW_H, H - y),
+        i = o + w / 2; /* from the cell's edge to the middle of this line */
+      if (h <= 2 * i + w) break;
+      for (let k = 0; k < F.cols; k++) ctx.strokeRect(k * S + i, y + i, F.col - 2 * i, h - 2 * i);
+    }
   }
+}
+/* the 3:4 crop lines of a Reel cover: dashed Red Neon on Purple Dark */
+function cropLines(g, w) {
+  g.lineWidth = 3;
+  for (const [c, dash] of [
+    [clr('purple-dark'), []],
+    [clr('neon-green'), [14, 10]],
+  ]) {
+    g.setLineDash(dash);
+    g.strokeStyle = c;
+    [240, 1680].forEach((y) => {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(w, y);
+      g.stroke();
+    });
+  }
+  g.setLineDash([]);
 }
 function drawGuides(rec, P) {
   const g = ox,
@@ -292,27 +317,19 @@ function drawGuides(rec, P) {
   if (!UI.guides && !(gdrag && gdrag.moved)) return; /* while a block in a grid moves, the grid shows */
   g.setTransform(VIEW.res, 0, 0, VIEW.res, -VIEW.part[0] * VIEW.res, -VIEW.part[1] * VIEW.res);
   /* moving something in a grid (Grid & Helplines off): as little as possible. The grid, its cells outlined thinly
-     in Purple Lighter, the 3:4 crop lines of a Reel cover, and the places it can go */
+     in Blue Neon, the 3:4 crop lines of a Reel cover, and the places it can go */
   if (!UI.guides) {
     const F = FMT[fmtOf(D)];
     P.pages.forEach((p, i) => {
       const [x0, y0] = WL.pos[i];
       g.save();
       g.translate(x0 + F.m, y0 + F.pad);
-      evenGrid(g, F, F.h - 2 * F.pad, clr('viewport'), 1.5);
+      evenGrid(g, F, F.h - 2 * F.pad, clr('neon-blue'), 1.5);
       g.restore();
       if (fmtOf(D) === 'reel') {
         g.save();
         g.translate(x0, y0);
-        g.setLineDash([14, 10]);
-        g.strokeStyle = clr('white');
-        g.lineWidth = 3;
-        [240, 1680].forEach((y) => {
-          g.beginPath();
-          g.moveTo(0, y);
-          g.lineTo(F.w, y);
-          g.stroke();
-        });
+        cropLines(g, F.w);
         g.restore();
       }
     });
@@ -341,7 +358,7 @@ function drawGuides(rec, P) {
     /* columns (200 or 280px) with 40px gaps, rows of 90px with 20px gaps */
     g.save();
     g.translate(m, F.pad);
-    evenGrid(g, F, H - 2 * F.pad, clr('blue'));
+    evenGrid(g, F, H - 2 * F.pad, clr('neon-blue'));
     g.restore();
     /* the paddings: a line along each distance */
     distLine(g, W / 2, 0, W / 2, F.pad, String(F.pad));
@@ -349,27 +366,22 @@ function drawGuides(rec, P) {
     distLine(g, 0, H / 2, m, H / 2, String(Math.round(m)));
     distLine(g, W - m, H / 2, W, H / 2, String(Math.round(m)));
     if (fmtOf(D) === 'reel') {
-      g.setLineDash([14, 10]);
-      g.strokeStyle = clr('white');
-      g.lineWidth = 3;
-      [240, 1680].forEach((y) => {
-        g.beginPath();
-        g.moveTo(0, y);
-        g.lineTo(1080, y);
-        g.stroke();
-      });
-      g.setLineDash([]);
-      pill(g, 960, 262, '3:4 crop', clr('purple-dark'));
-      pill(g, 960, 1658, '3:4 crop', clr('purple-dark'));
+      cropLines(g, 1080);
+      pill(g, 960, 262, '3:4 crop', clr('neon-green'));
+      pill(g, 960, 1658, '3:4 crop', clr('neon-green'));
       distLine(g, 40, 1920 - 125, 40, 1920, '125');
     }
-    /* a dashed Purple Light line around every page */
-    g.setLineDash([18, 12]);
+    /* a dashed Red Neon line around every page, on a Purple Dark line (Red Neon alone hardly shows on the light
+       background of the preview) */
+    g.setLineDash([]);
     g.lineWidth = 3;
-    g.strokeStyle = clr('purple-light');
+    g.strokeStyle = clr('purple-dark');
+    g.strokeRect(1.5, 1.5, W - 3, H - 3);
+    g.setLineDash([18, 12]);
+    g.strokeStyle = clr('neon-green');
     g.strokeRect(1.5, 1.5, W - 3, H - 3);
     g.setLineDash([]);
-    if (P.pages.length > 1) pill(g, W - 70, F.pad / 2, `Page ${i + 1}`, clr('purple-dark'));
+    if (P.pages.length > 1) pill(g, W - 70, F.pad / 2, `Page ${i + 1}`, clr('neon-green'));
     g.restore();
   });
   /* moving an icon or logo: only the grid, and the places it can go (the nearest one outlined) */

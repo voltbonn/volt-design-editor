@@ -49,10 +49,13 @@ const COLORS = {
   /* the editor only (never in a design), all from the extended palette for UI */
   viewport: { rgb: '#EDE8F2' } /* Purple Lighter: background of the preview, hover on white, thin lines */,
   'red-lighter': { rgb: '#F5E9E6' } /* Red Lighter: hover on red (destructive) buttons without a background */,
-  highlight: { rgb: '#FF1A88' } /* Purple Neon: hover outline in the preview, flashing layer, guides */,
+  /* everything drawn over the preview (guides, grid, selection, distances) uses only the three neon colours:
+     they stand out against every Volt colour of a design. Text on them: Purple Dark on Purple Neon and
+     Red Neon, White on Blue Neon */
+  highlight: { rgb: '#FF1A88' } /* Purple Neon: blocks, gaps and distances, hover and selection, flashing layer */,
   'logo-guide': { rgb: '#621AFF' } /* Blue Neon: outline of the logo in the guides */,
-  'neon-green': { rgb: '#D1FF1A' } /* Red Neon: moving a block in the preview: the group it goes into */,
-  'neon-blue': { rgb: '#621AFF' } /* Blue Neon: moving a block in the preview: the other groups */,
+  'neon-green': { rgb: '#D1FF1A' } /* Red Neon: the page (its edge, its name, crop lines, what it cuts off), moving a block: the group it goes into */,
+  'neon-blue': { rgb: '#621AFF' } /* Blue Neon: the grid (columns and rows), moving a block: the other groups */,
   'saved-text': { rgb: '#0E6038' } /* Green Dark: "Saved", easier to read than Green */,
   unsaved: { rgb: '#FDD568' } /* Yellow Light: "Unsaved changes" under the mouse */,
   'warning-bg': { rgb: '#F6F1E4' } /* Yellow Lighter: the warning at the bottom of the preview */,
