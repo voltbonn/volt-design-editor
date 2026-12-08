@@ -244,13 +244,20 @@ const QR_ECC = [
 ];
 const QR = {
   text: 'https://volt.link' /* what a new QR code says */,
-  /* the round cutout for the logo: its diameter in parts of the code's width, per quality (the logo needs High
-     or Highest: the cutout covers modules, which the error correction has to make up for) */
+  /* the Volt logo in the middle: Tiny (80px) or One column (200px, 280px on DIN A), like every Volt logo. Its round
+     cutout is as big as the logo needs (the logo fills logoFill of its diameter) */
+  logoFill: 0.84,
+  /* the biggest cutout per quality, in parts of the code's width (the logo needs High or Highest: the cutout covers
+     modules, which the error correction makes up for). Tested with jsQR on versions 3 to 22: High fails from 0.40,
+     Highest from 0.48, so these keep a good margin for real cameras */
   cut: { Q: 0.28, H: 0.36 },
-  logoWidth: 0.74 /* the logo, in parts of the cutout's diameter */,
   minVersionLogo: 3 /* with a logo at least 29 × 29 modules, so the cutout doesn't reach the corner squares */,
   contrast: 4 /* the colours a QR code may have: at least this contrast ratio to the background (WCAG) */,
 };
+const QR_LOGO_W = [
+  [80, 'Tiny'],
+  [200, 'One column'],
+];
 const DIV_W = [
   [920, 'Full width', '920px'],
   [440, 'Half width', '440px'],

@@ -165,19 +165,23 @@ function fields(n, inGrid = false) {
     case 'claim':
       return trig(`lang:${n.id}`, '', esc(LANG_NAME[n.lang] || n.lang)) + colorTrig(n);
     case 'qr': {
-      /* what it says (a warning when that is too long for a QR code), its quality, the logo in its middle (and its
-         script), colour and width */
-      const q = qrCode(n),
-        logo = qrHasLogo(n),
+      /* what it says (js/qr.js: what is too much marked red, the count), its quality, the logo in its middle (its
+         size and script), colour and width */
+      const fmt = fmtOf(D),
+        want = qrHasLogo(n) ? qrLogoPx(n, fmt) : 0,
+        lw = qrLogoOf(n, QRW[n.id] || +n.width || 920, fmt),
         e = QR_ECC.find(([v]) => v === qrEcc(n));
       return (
-        `<textarea rows="1" data-k="text" data-id="${n.id}" aria-label="What the QR code says" placeholder="Link or text" spellcheck="false" autocomplete="off">${esc(n.text || '')}</textarea>` +
-        `<p class="tip qrerr"${q.error ? '' : ' hidden'}>Too long for a QR code. Use a shorter link.</p>` +
+        qrField(n) +
         trig(`qecc:${n.id}`, '', `<small class="pre">Quality:</small> ${e[1]}`) +
         trig(
           `qlogo:${n.id}`,
-          logo ? `<span class="ico">${logoSvg(n.script, 'currentColor', 10)}</span>` : '',
-          logo ? `Logo <small>(${SCRIPT_NAME[n.script] || 'Latin'})</small>` : 'No logo',
+          want ? `<span class="ico">${logoSvg(n.script, 'currentColor', 10)}</span>` : '',
+          !want
+            ? 'No logo'
+            : lw === want
+              ? `Logo ${lw}px`
+              : `Logo ${lw ? lw + 'px' : 'off'} <small>(${want}px is too big here)</small>`,
         ) +
         '<span class="fbreak"></span>' +
         colorTrig(n) +

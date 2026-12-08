@@ -126,6 +126,7 @@ const KNOWN = [
   'overflow',
   'quality',
   'logo',
+  'logoWidth',
 ];
 /* the group settings (GROUP) in the file, the same for a group and a page: direction, gap, align (where the
    blocks of a column sit), verticalAlign (where the blocks of a row sit) */
@@ -215,6 +216,8 @@ function docToFile(d, { zip = false } = {}) {
           text: String(n.text ?? ''),
           quality: qrEcc(n),
           logo: qrHasLogo(n),
+          /* the logo in the middle: Tiny (80px) or one column */
+          logoWidth: widthToFile(+n.logoW === 80 ? 80 : 200),
           script: n.script || 'Latn',
           width: widthToFile(n.width),
           color: n.color,
@@ -496,6 +499,7 @@ async function fileToDoc(data, ctx = {}) {
           text: String(b.text ?? ''),
           ecc: QR_LEVEL[b.quality] ? b.quality : 'H',
           logo: b.logo !== false,
+          logoW: widthFromFile(b.logoWidth, 200) <= 80 ? 80 : 200,
           script: SCRIPTS.includes(b.script) ? b.script : 'Latn',
           width: widthFromFile(b.width, 920),
           color: b.color || 'auto',

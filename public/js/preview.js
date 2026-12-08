@@ -195,8 +195,14 @@ function draw() {
   /* a page that may overflow only gets too full with one very tall block; a page that may not
      overflow cuts off what doesn't fit (on purpose, so no warning) */
   const bad = over.map((o, i) => [o, i]).filter(([o, i]) => o > 0.5 && D.pages[P.pages[i].set].overflow !== false);
-  document.getElementById('warn').classList.toggle('on', bad.length > 0);
+  /* QR codes whose text is too long (the preview shows the code of what fits) */
+  const qrBad = qrTooLong(),
+    qrMsg = qrBad
+      ? `${qrBad > 1 ? `${qrBad} QR codes have` : 'A QR code has'} too much text: only the part that fits is in the code (marked red in the list). `
+      : '';
+  document.getElementById('warn').classList.toggle('on', bad.length > 0 || qrBad > 0);
   document.getElementById('warnText').textContent =
+    qrMsg +
     bad
       .map(([o, i]) => `${n > 1 ? `Page ${i + 1}: ` : ''}the content is ${Math.round(o)}px taller than the page.`)
       .join(' ') +

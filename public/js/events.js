@@ -160,9 +160,8 @@ document.addEventListener('input', (e) => {
     const n = find(d.id).node;
     n.text = e.target.value;
     grow(e.target);
-    /* a QR code: the warning that the text is too long follows while you type */
-    const tip = n.type === 'qr' && e.target.nextElementSibling;
-    if (tip && tip.classList.contains('qrerr')) tip.hidden = !qrCode(n).error;
+    /* a QR code: what is too much (marked red), the warning and the count follow while you type */
+    if (n.type === 'qr') qrFieldUpdate(e.target, n);
     draw();
     noteChange(800);
   } else if (d.value != null && e.target.matches('input[data-value]')) {

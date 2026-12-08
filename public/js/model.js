@@ -12,13 +12,15 @@ const N = {
   divider: (o = {}) => ({ id: id(), type: 'divider', width: 920, color: 'auto', ...o }),
   claim: (o = {}) => ({ id: id(), type: 'claim', lang: 'de', color: 'auto', ...o }),
   logo: (o = {}) => ({ id: id(), type: 'logo', script: 'Latn', width: 920, color: 'auto', ...o }),
-  /* a QR code: what it says (text), its quality (ecc, see QR_ECC), the Volt logo in its middle (logo, script) */
+  /* a QR code: what it says (text), its quality (ecc, see QR_ECC), the Volt logo in its middle (logo, logoW: 80 or
+     200 for one column, script) */
   qr: (o = {}) => ({
     id: id(),
     type: 'qr',
     text: QR.text,
     ecc: 'H',
     logo: true,
+    logoW: 200,
     script: 'Latn',
     width: 920,
     color: 'auto',
