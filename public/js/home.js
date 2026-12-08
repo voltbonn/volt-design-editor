@@ -8,14 +8,15 @@ let THUMB_URLS = []; /* object URLs of the design previews, freed on the next re
 function renderHome() {
   const h = document.getElementById('home');
   const tiles =
-    `<button class="tile" data-new="blank"><span class="tth blank">${ms('add')}</span><span class="tname">Blank design</span><small>Instagram post, empty</small></button>` +
+    `<button class="tile" data-new="blank"><span class="tslot"><span class="tth blank">${ms('add')}</span></span><span class="tname">Blank design</span><small>Instagram post, empty</small></button>` +
     TEMPLATES.map((t, i) => {
-      const n = paginate(t.doc).pages.length;
-      return `<button class="tile${i >= 5 ? ' later' : ''}" data-new="${i}"><span class="tth"><canvas data-th="${i}" aria-hidden="true"></canvas>${n > 1 ? `<i class="pcount">${n} pages</i>` : ''}</span><span class="tname">${esc(t.name)}</span><small>${esc(t.description)}</small></button>`;
+      const n = paginate(t.doc).pages.length,
+        [w, h] = thumbBox(t.doc);
+      return `<button class="tile${i >= 5 ? ' later' : ''}" data-new="${i}"><span class="tslot"><span class="tth" style="width:${w}px;height:${h}px"><canvas data-th="${i}" aria-hidden="true"></canvas>${n > 1 ? `<i class="pcount">${n} pages</i>` : ''}</span></span><span class="tname">${esc(t.name)}</span><small>${esc(t.description)}</small></button>`;
     }).join('') +
     /* only the first five in the row; this tile opens all of them (like "All templates" above) */
     (TEMPLATES.length > 5
-      ? `<button class="tile moretile" data-more="1"><span class="tth blank">${unfoldIcon('more', 56)}</span><span class="tname">All templates</span><small>${TEMPLATES.length - 5} more</small></button>`
+      ? `<button class="tile moretile" data-more="1"><span class="tslot"><span class="tth blank">${unfoldIcon('more', 56)}</span></span><span class="tname">All templates</span><small>${TEMPLATES.length - 5} more</small></button>`
       : '');
   h.innerHTML = `<header class="hhd"><h1 aria-label="${esc(APP.name)}"><img class="hlogo" src="assets/logos/volt-Latn-200.svg" alt="" />Design Editor</h1><div class="about"><button class="btn soft" id="aboutBtn" aria-expanded="false" aria-controls="aboutPop"><svg class="infoic" viewBox="0 -960 960 960" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M480-280q17 0 28.5-11.5T520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280Zm0-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>About</button><div class="aboutpop" id="aboutPop" hidden><a href="mailto:${esc(APP.contact)}">${ms('mail')}Contact</a><a href="https://voltdeutschland.org/datenschutz" target="_blank" rel="noopener">${ms('open_in_new')}Datenschutz</a><a href="https://voltdeutschland.org/impressum" target="_blank" rel="noopener">${ms('open_in_new')}Impressum</a></div></div></header>
   <section class="gal" id="gal" aria-labelledby="galH">
@@ -73,7 +74,16 @@ function galEdge() {
   );
 }
 addEventListener('resize', galEdge);
-/* template previews: the first page, whole (contain) */
+/* a template's preview has the shape of its first page: as big as fits in the tile's 152 × 203 (an Insta post,
+   3:4, fills it; css/home.css .tslot), at the bottom, so all names start on one line */
+const THUMB_W = 152,
+  THUMB_H = 203;
+function thumbBox(d) {
+  const f = FMT[fmtOf(d, 0)],
+    s = Math.min(THUMB_W / f.w, THUMB_H / f.h);
+  return [Math.round(f.w * s), Math.round(f.h * s)];
+}
+/* template previews: the first page, whole, at twice the size they are shown (sharp on retina screens) */
 function drawHomeThumbs() {
   if (VIEW_NAME !== 'home') return;
   document.querySelectorAll('#home canvas[data-th]').forEach((c) => {
@@ -81,7 +91,7 @@ function drawHomeThumbs() {
     if (!d) return;
     const H = FMT[fmtOf(d, 0)].h,
       W = FMT[fmtOf(d, 0)].w,
-      s = Math.min(320 / W, 400 / H);
+      s = Math.min((2 * THUMB_W) / W, (2 * THUMB_H) / H);
     c.width = Math.round(W * s);
     c.height = Math.round(H * s);
     renderPost(c.getContext('2d'), d, s);
@@ -138,8 +148,9 @@ async function renderDesignList() {
       })
       .join('');
 }
-/* all templates: the row of templates opens into a grid right there (the header stays); the tiles spring to
-   their places, and the band grows with them. A click while it moves turns it round from where it is */
+/* all templates: the row of templates opens into a grid right there (the header stays); the tiles that are on
+   screen before and after spring to their places, the others fade in or out where they are on screen, and the
+   band grows with them. A click while it moves turns it round from where it is */
 function toggleGallery(open) {
   const g = document.getElementById('gal'),
     b = document.getElementById('galAll'),
@@ -149,10 +160,15 @@ function toggleGallery(open) {
   b.setAttribute('aria-expanded', open);
   b.innerHTML = `All templates${unfoldIcon(open ? 'less' : 'more')}`;
   boxSpring(g, () =>
-    layoutSpring(row.querySelectorAll('.tile'), () => {
-      g.classList.toggle('all', open);
-      if (!open) row.scrollLeft = 0;
-    }),
+    layoutFade(
+      row.querySelectorAll('.tile'),
+      () => {
+        g.classList.toggle('all', open);
+        if (!open) row.scrollLeft = 0;
+      },
+      (r) => r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight,
+      g,
+    ),
   );
 }
 
