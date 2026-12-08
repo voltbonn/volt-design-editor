@@ -18,6 +18,8 @@ function drawItem(it, ...a) {
     only = ONLY && !ONLY_IN && ONLY.leaf.has(it.id);
   if (enter) SOLO_IN++;
   if (only) ONLY_IN++;
+  /* measuring what is behind the blocks (js/pages.js measureBehind): read it before the block is drawn */
+  if (SAMPLE && a.length >= 2 && SAMPLE.ids.has(it.id)) sampleBehind(it.id, a[0], a[1], it.w, a[2] || it.h);
   try {
     it.draw(...a);
   } finally {

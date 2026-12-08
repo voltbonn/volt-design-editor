@@ -14,12 +14,6 @@ const isBig = (n) =>
 const hasMulti = (n) => n.type === 'icon' && !!MULTI_OF[n.icon];
 const multiOnly = (n) => n.type === 'icon' && !!ICONS[n.icon]?.multiOnly;
 const multiName = (n) => MULTI_META[MULTI_OF[n.icon]]?.name || 'Multicolor';
-/* the Volt logo exists in white or purple only: white on purple and photos, purple on white, and on every other colour both work */
-const logoKey = (d) => (d.photo || d.bg === 'purple' || d.bg === 'red' ? 'white' : 'purple');
-const logoAllowed = (d) =>
-  new Set(d.photo || d.bg === 'purple' ? ['white'] : d.bg === 'white' ? ['purple'] : ['white', 'purple']);
-/* the logo of a page follows the background */
-const pageLogoKey = (d) => logoKey(d);
 /* the colour of a bar decides the colours on it like a page background: light bars like white, dark ones like purple */
 const barKind = (c) =>
   c === 'white' || c.endsWith('-light') ? 'white' : c === 'purple' || c.endsWith('-dark') ? 'purple' : c;
@@ -28,108 +22,142 @@ const barView = (bar, d) => {
   const c = colorKey(bar, d);
   return { ...d, bg: barKind(c), fill: PAL[c], photo: false };
 };
-/* QR codes: every colour with a strong contrast to what is behind them (at least QR.contrast : 1), so phones can
-   read them. On a photo only white; on a transparent page every colour (it isn't known yet what comes behind) */
+/* ================= contrast to what is really behind a block =================
+   The preview measures, before it draws, the pixels behind every text, icon, divider, claim, logo and QR code: the
+   page drawn without the block and without everything above it (js/pages.js measureBehind). BEHIND.get(design)[id]:
+   lo and hi, the luminance of the darker and the lighter part of it, near, the Volt colour nearest to it, flat,
+   whether it is one colour (not a photo). null: nothing behind it (a transparent page). Every colour needs
+   CONTRAST.small, .big or .qr to both lo and hi (js/config.js) */
+const BEHIND = new WeakMap();
+const LUM = {};
 const luminance = (hex) => {
+  if (LUM[hex] != null) return LUM[hex];
   const v = parseInt(hex.slice(1), 16),
     c = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map((x) => {
       x /= 255;
       return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
     });
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return (LUM[hex] = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]);
 };
-const contrast = (a, b) => {
-  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => p - q);
-  return (y + 0.05) / (x + 0.05);
+const lumRatio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const contrast = (a, b) => lumRatio(luminance(a), luminance(b));
+/* light: more contrast to purple dark than to white */
+const isLight = (l) => lumRatio(1, l) < lumRatio(l, luminance(PAL['purple-dark']));
+/* the blocks whose colour must stand out from what is behind them */
+const checksContrast = (n) => ['text', 'icon', 'divider', 'claim', 'logo', 'qr'].includes(n.type);
+const needOf = (n) => (n.type === 'qr' ? CONTRAST.qr : isBig(n) ? CONTRAST.big : CONTRAST.small);
+/* what is behind a block: measured (or null: nothing), else the page colour or the bar's (undefined: a photo
+   that isn't measured yet) */
+function behindOf(n, d) {
+  const m = d._doc && BEHIND.get(d._doc);
+  if (m && n.id in m) return m[n.id];
+  if (d.fill) return behindOfHex(d.fill);
+  if (d.bg === 'transparent' && !d.photo) return null;
+  return d.photo ? undefined : behindOfHex(PAL[d.bg] || PAL.white);
+}
+const behindOfHex = (hex) => {
+  const l = luminance(hex);
+  return {
+    lo: l,
+    hi: l,
+    mid: l,
+    near: VOLT_COLORS.find((c) => PAL[c] === hex) || 'white',
+    flat: true,
+    light: isLight(l),
+  };
 };
-const qrBehind = (d) => d.fill || (d.photo || d.bg === 'transparent' ? null : PAL[d.bg]);
-function qrAllowed(d) {
-  if (d.photo && !d.fill) return new Set(['white']);
-  const b = qrBehind(d);
-  return new Set(VOLT_COLORS.filter((c) => !b || contrast(PAL[c], b) >= QR.contrast));
+/* the contrast of a colour to what is behind: to its lighter or darker part, whichever is less */
+const ratioTo = (c, B) => (B ? Math.min(lumRatio(luminance(PAL[c]), B.lo), lumRatio(luminance(PAL[c]), B.hi)) : 21);
+/* ================= the colour rules =================
+   For texts, icons, dividers, the claim, the logo and QR codes, by what is really behind them:
+   - the contrast must be there (CONTRAST, js/config.js)
+   - on white and purple (purple dark too), on a photo and with nothing behind: every colour
+   - on another Volt colour: the colours of its own hue, white, purple and purple dark
+   - Auto: white or purple, whichever has more contrast; purple dark when neither has enough
+   - the Volt logo exists in white and purple only; multicolour icons work on white and purple only
+   Bars (groups of a bar chart) are backgrounds: every colour but the page's own */
+const hueOf = (c) => HUES.find((h) => c === h || c.startsWith(h + '-'));
+/* what is behind, for the rules: 'any' (white, purple, a photo, nothing) or a hue */
+function behindKind(n, d) {
+  const B = behindOf(n, d);
+  if (!B || !B.flat || ['white', 'purple', 'purple-dark'].includes(B.near)) return 'any';
+  return hueOf(B.near) || 'any';
 }
-/* purple on white (and on a transparent page), else the colour with the most contrast (white on purple) */
-function qrAuto(d) {
-  const b = qrBehind(d);
-  if (!b || b === PAL.white) return d.photo && !d.fill ? 'white' : 'purple';
-  return VOLT_COLORS.reduce((best, c) => (contrast(PAL[c], b) > contrast(PAL[best], b) ? c : best), 'white');
+const onWhiteOrPurple = (n, d) => {
+  const B = behindOf(n, d);
+  return !!B && B.flat && (B.near === 'white' || B.near === 'purple');
+};
+function ruleColors(n, d) {
+  if (n.type === 'logo') return ['white', 'purple'];
+  const multi = hasMulti(n) && onWhiteOrPurple(n, d);
+  if (multiOnly(n) && multi) return ['multi'];
+  const k = behindKind(n, d),
+    list =
+      k === 'any'
+        ? VOLT_COLORS
+        : VOLT_COLORS.filter((c) => hueOf(c) === k || c === 'white' || c === 'purple' || c === 'purple-dark');
+  return multi ? ['multi', ...list] : list;
 }
+/* the colours that reach the contrast. When none does (e.g. small text on red: white has 4.1 : 1), the ones that
+   come closest, so there is still something to choose */
+function contrastOk(n, d, list) {
+  const B = behindOf(n, d);
+  if (!B) return list;
+  const need = needOf(n),
+    r = list.map((c) => [c, c === 'multi' ? need : ratioTo(c, B)]),
+    ok = r.filter(([, x]) => x >= need);
+  if (ok.length) return ok.map(([c]) => c);
+  /* (to the middle of what is behind: on a busy photo the colours between light and dark come closest to both, but
+     read worst) */
+  const mid = list.map((c) => [c, c === 'multi' ? 0 : lumRatio(luminance(PAL[c]), B.mid ?? B.lo)]),
+    best = Math.max(0, ...mid.map(([, x]) => x));
+  return mid.filter(([, x]) => x >= best - 0.05).map(([c]) => c);
+}
+const fmtRatio = (x) => (x >= 10 ? Math.round(x) : Math.floor(x * 10) / 10).toString() + ':1';
+/* Auto: white or purple, whichever has more contrast; purple dark when neither reaches it (and when nothing does, the
+   one of them that comes closest) */
 function autoColor(n, d) {
-  /* a transparent page: Auto as on white */
-  const b0 = bgKind(d),
-    b = b0 === 'transparent' ? 'white' : b0,
-    big = isBig(n);
-  if (n.type === 'qr') return qrAuto(d);
-  /* bars: darker than the page (lighter than a white page) */
+  if (!checksContrast(n)) return autoRule(n, d);
+  if (multiOnly(n) && hasMulti(n) && onWhiteOrPurple(n, d)) return 'multi';
+  const B = behindOf(n, d);
+  /* nothing behind (a transparent page): as on white; a photo not measured yet: white */
+  if (!B) return B === null ? 'purple' : 'white';
+  const need = needOf(n),
+    r = (c) => ratioTo(c, B),
+    best = (l) => l.reduce((a, c) => (r(c) > r(a) ? c : a)),
+    two = ['white', 'purple'].filter((c) => r(c) >= need);
+  if (two.length) return best(two);
+  if (n.type !== 'logo' && r('purple-dark') >= need) return 'purple-dark';
+  const pool = n.type === 'logo' ? ['white', 'purple'] : ['white', 'purple', 'purple-dark'],
+    by = (c) => lumRatio(luminance(PAL[c]), B.mid ?? B.lo);
+  return pool.reduce((a, c) => (by(c) > by(a) ? c : a));
+}
+/* bars: darker than the page (lighter than a white page) */
+function autoRule(n, d) {
+  const b = bgKind(d) === 'transparent' ? 'white' : bgKind(d);
   if (n.type === 'section')
     return b === 'white' ? 'purple' : b === 'photo' || b === 'purple' ? 'purple-dark' : b + '-dark';
-  if (n.type === 'logo') return logoKey(d);
-  if (multiOnly(n) && (b0 === 'purple' || b0 === 'white')) return 'multi';
-  if (b === 'photo') return 'white';
-  if (b === 'purple') return (n.type === 'icon' && big) || n.type === 'divider' ? 'purple-light' : 'white';
-  if (b === 'white') {
-    if (n.type === 'icon') {
-      const s = +n.size;
-      return s <= 120 ? 'purple-dark' : s <= 200 ? 'purple' : 'purple-light';
-    }
-    return n.type === 'text' && !big ? 'purple-dark' : 'purple';
-  }
-  if (n.type === 'text') return big ? 'purple' : 'purple-dark';
-  if (n.type === 'claim') return 'purple-dark';
-  return b + '-dark';
+  return 'white';
 }
+/* the colours that work: the rules for what is behind the block, of those the ones that reach the contrast */
 function allowed(n, d) {
-  const b = bgKind(d),
-    big = isBig(n),
-    s = new Set();
-  if (n.type === 'logo') return logoAllowed(d);
-  if (n.type === 'qr') return qrAllowed(d);
-  /* a transparent page: every colour (it isn't known yet what comes behind it) */
-  if (b === 'transparent') {
-    VOLT_COLORS.forEach((c) => s.add(c));
-    return s;
-  }
-  /* bars: every colour but the page's own */
-  if (n.type === 'section') {
+  if (checksContrast(n)) return new Set(contrastOk(n, d, ruleColors(n, d)));
+  const s = new Set();
+  /* bars: every colour but the page's own (on a transparent page every colour) */
+  if (n.type === 'section')
     ['white', ...HUES.flatMap((h) => [h + '-light', h, h + '-dark'])].forEach((c) => c !== d.bg && s.add(c));
-    return s;
-  }
-  /* multicolour versions only work on purple and white */
-  if (multiOnly(n) && (b === 'purple' || b === 'white')) {
-    s.add('multi');
-    return s;
-  }
-  if (hasMulti(n) && (b === 'purple' || b === 'white')) s.add('multi');
-  /* headings on purple: purple light, white and the full tones of the other hues */
-  if (n.type === 'text' && big && b === 'purple') {
-    ['purple-light', 'white', ...HUES.filter((h) => h !== 'purple')].forEach((c) => s.add(c));
-    return s;
-  }
-  /* big icons on purple or white: purple light/dark, the full tones of the other hues, plus white (on purple) or purple (on white) */
-  if (n.type === 'icon' && big && (b === 'purple' || b === 'white')) {
-    ['purple-light', 'purple-dark', b === 'purple' ? 'white' : 'purple', ...HUES.filter((h) => h !== 'purple')].forEach(
-      (c) => s.add(c),
-    );
-    return s;
-  }
-  if (b === 'photo' || b === 'purple') {
-    s.add('white');
-    HUES.forEach((h) => s.add(h + '-light'));
-    if (big) HUES.filter((h) => h !== 'purple').forEach((h) => s.add(h));
-  } else if (b === 'white') {
-    if (big) HUES.forEach((h) => [h + '-light', h, h + '-dark'].forEach((c) => s.add(c)));
-    else {
-      HUES.forEach((h) => s.add(h + '-dark'));
-      s.add('purple');
-    }
-  } else {
-    ['purple-dark', 'white', b + '-dark'].forEach((c) => s.add(c));
-    if (big) {
-      s.add('purple');
-      s.add(b + '-light');
-    }
-  }
   return s;
+}
+/* why a colour doesn't work here, for the colour menu */
+function colorWhy(n, c, d = pvOf(n)) {
+  const B = behindOf(n, d);
+  if (B && c !== 'multi' && ratioTo(c, B) < needOf(n))
+    return `contrast ${fmtRatio(ratioTo(c, B))}, needs ${fmtRatio(needOf(n))}`;
+  if (n.type === 'logo') return 'the Volt logo is white or purple only';
+  if (c === 'multi') return 'multicolor works on white and purple only';
+  const k = behindKind(n, d);
+  if (k !== 'any') return `on ${cname(B.near)} only ${cname(k).toLowerCase()} tones, white, purple and purple dark`;
+  return 'too little contrast';
 }
 const colorKey = (n, d) =>
   n.color === 'auto'
@@ -148,16 +176,3 @@ const swatchOf = (n, d) => {
   const k = colorKey(n, d);
   return k === 'multi' ? MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi'] : PAL[k];
 };
-function fixColors() {
-  if (!LAST) return;
-  LAST.pages.forEach((p, i) => {
-    const v = pv(D, i, p.blocks);
-    /* blocks in a bar follow the bar's colour */
-    const fx = (n, v, parent) => {
-      if (n.color && n.color !== 'auto' && !n._near && !allowed(n, v).has(n.color)) n.color = 'auto';
-      const inner = isBarIn(n, parent) ? barView(n, v) : v;
-      (n.children || []).forEach((c) => fx(c, inner, n));
-    };
-    p.blocks.forEach((b) => fx(b, v, null));
-  });
-}

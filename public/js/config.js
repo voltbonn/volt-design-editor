@@ -252,8 +252,11 @@ const QR = {
      Highest from 0.48, so these keep a good margin for real cameras */
   cut: { Q: 0.28, H: 0.36 },
   minVersionLogo: 3 /* with a logo at least 29 × 29 modules, so the cutout doesn't reach the corner squares */,
-  contrast: 4 /* the colours a QR code may have: at least this contrast ratio to the background (WCAG) */,
 };
+/* the least contrast a colour needs to what is really behind it (WCAG 2.2 AA): small text 4.5 : 1 (1.4.3), big
+   text and graphics 3 : 1 (1.4.3 large text, 1.4.11). Big = Title, Headline 1–3, icons from 200px, dividers, the
+   claim and the logo (js/colors.js isBig). A QR code needs as much as small text, so phones read it in any light */
+const CONTRAST = { small: 4.5, big: 3, qr: 4.5 };
 const QR_LOGO_W = [
   [80, 'Tiny'],
   [200, 'One column'],

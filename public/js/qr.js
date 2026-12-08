@@ -92,10 +92,10 @@ function qrCode(text, ecc, cut) {
   return r;
 }
 /* the Volt logo in the middle is white or purple, like every Volt logo: the colour of the code when that is one of
-   them, else the one that goes with the background */
+   them, else the one of them with more contrast to what is behind the code */
 const qrLogoColor = (n, d) => {
   const k = colorKey(n, d);
-  return k === 'white' || k === 'purple' ? PAL[k] : PAL[logoKey(d)];
+  return PAL[k === 'white' || k === 'purple' ? k : autoColor({ type: 'logo', id: n.id }, d)];
 };
 function drawQr(ctx, n, x, y, w, d) {
   const t = qrText(n),
