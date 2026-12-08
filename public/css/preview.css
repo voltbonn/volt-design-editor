@@ -67,7 +67,7 @@
   bottom: 100%;
   margin-bottom: var(--sp-xs);
   background: var(--c-highlight);
-  color: var(--c-white);
+  color: var(--c-purple-dark); /* Purple Neon has enough contrast to Purple Dark, not to White */
   font: 700 var(--fs-7) Ubuntu;
   padding: 2px var(--sp-xs);
   border-radius: 9px;
