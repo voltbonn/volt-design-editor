@@ -53,6 +53,85 @@ export function Swatch({ name, hex, rgb, cmyk, children }) {
 }
 export const Swatches = ({ children }) => <div className="swatches">{children}</div>;
 
+/* a colour table like the Volt colour sheet: square corners, cells at least square, the big middle
+   cell over two columns. fit: as wide as the text (on phones the screen, with twice the gap at the
+   sides); otherwise the table keeps its size and scrolls sideways. rows: see content/academy/color-tables.js */
+const bold = (s) => s.split(/\*\*(.+?)\*\*/).map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t));
+function hexValues(hex) {
+  const v = parseInt(hex.slice(1), 16);
+  const rgb = [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  const [r, g, b] = rgb.map((x) => x / 255),
+    max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    l = (max + min) / 2,
+    d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  return {
+    rgb: rgb.join(' '),
+    hsl: [Math.round((h * 60 + 360) % 360), Math.round(s * 100), Math.round(l * 100)].join(' '),
+  };
+}
+function ColorCell({ cell, cmyk }) {
+  if (!cell) return <div className="ct-c" />;
+  if (cell.note)
+    return (
+      <p className="ct-c ct-note">
+        {cell.note.map((line, i) => (
+          <span key={i}>{bold(line)}</span>
+        ))}
+      </p>
+    );
+  const { name, hex, fg, sub, span, outline, top, bottom } = cell;
+  const { rgb, hsl } = hexValues(hex);
+  const words = span ? [name] : name.split(' ');
+  return (
+    <div
+      className={'ct-c' + (span ? ' span' : '') + (outline ? ' outline' : '')}
+      style={{ background: hex, color: sub }}
+    >
+      <div>
+        <p className="ct-n" style={{ color: fg }}>
+          {words.map((w, i) => (
+            <span key={i}>{w}</span>
+          ))}
+        </p>
+        {top && <p className="ct-x top">{top}</p>}
+      </div>
+      <div>
+        {bottom && <p className="ct-x">{bottom}</p>}
+        <p className="ct-hex">{hex}</p>
+        <p className="ct-more">
+          <span>
+            <i>RGB</i> <b>{rgb}</b>
+          </span>
+          <span>
+            <i>HSL</i> <b>{hsl}</b>
+          </span>
+          {cmyk[hex] && (
+            <span>
+              <i>CMYK</i> <b>{cmyk[hex]}</b>
+            </span>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+export function ColorTable({ rows, cmyk = {}, fit, label }) {
+  const cols = rows[0].reduce((n, c) => n + (c?.span || 1), 0);
+  return (
+    <div className={'ctab ' + (fit ? 'fit' : 'scroll')} role="figure" aria-label={label}>
+      <div className="ct-grid" style={{ '--cols': cols }}>
+        {rows.flat().map((cell, i) => (
+          <ColorCell key={i} cell={cell} cmyk={cmyk} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* a picture (or any drawing) with a caption */
 export function Figure({ src, alt = '', caption, wide, children, bg }) {
   return (
@@ -182,4 +261,4 @@ const Table = (p) => (
   </div>
 );
 
-export const components = { Swatch, Swatches, Figure, Gallery, DoDont, Do, Dont, Specimen, Note, PostGrid, Download, ChapterGrid, a: A, table: Table };
+export const components = { Swatch, Swatches, ColorTable, Figure, Gallery, DoDont, Do, Dont, Specimen, Note, PostGrid, Download, ChapterGrid, a: A, table: Table };

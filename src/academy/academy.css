@@ -532,20 +532,6 @@ button {
   font: 700 13px Ubuntu;
   color: #fff;
 }
-.palette {
-  display: grid;
-  gap: 12px;
-  margin: 8px 0 24px;
-}
-.prow {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  gap: 12px;
-}
-.prow .chip {
-  height: 84px;
-  font-size: 15px;
-}
 .gradients {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -601,13 +587,115 @@ button {
   .tints span {
     font-size: 10px;
   }
-  .prow .chip {
-    height: 70px;
-    font-size: 13px;
-    padding: 8px;
-  }
   .gradients {
     grid-template-columns: 1fr;
+  }
+}
+
+/* the colour tables, laid out like the Volt colour sheet: --u is one pixel of the sheet,
+   where a cell is 200 × 200 with 40 between. fit: as wide as the text (920 px of the sheet);
+   scroll: a fixed size that scrolls sideways */
+.ctab {
+  margin: 16px 0 32px;
+}
+.ctab.fit {
+  container-type: inline-size;
+}
+.ctab.fit .ct-grid {
+  --u: calc(100cqw / 920);
+}
+.ctab.scroll {
+  --u: 0.6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.ct-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), calc(200 * var(--u)));
+  grid-auto-rows: minmax(calc(200 * var(--u)), auto);
+  gap: calc(40 * var(--u));
+  width: max-content;
+  color: var(--p);
+}
+.ct-c {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(16 * var(--u));
+  padding: calc(7 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u));
+  text-align: center;
+}
+.ct-c.span {
+  grid-column: span 2;
+}
+.ct-c.outline {
+  box-shadow: inset 0 0 0 max(1px, calc(2 * var(--u))) var(--p);
+}
+.ctab p {
+  margin: 0 !important;
+  max-width: none !important;
+}
+.ct-n {
+  font: 900 calc(43 * var(--u)) / calc(56 * var(--u)) Inter;
+}
+.ct-n span,
+.ct-note span,
+.ct-more span {
+  display: block;
+}
+.ct-x {
+  font: 400 calc(28 * var(--u)) / calc(32 * var(--u)) Ubuntu;
+}
+.ct-x.top {
+  font-size: calc(26 * var(--u));
+  font-style: italic;
+}
+.ct-hex {
+  font: 400 calc(28 * var(--u)) / calc(40 * var(--u)) Ubuntu;
+}
+.ct-more {
+  font: 400 max(9px, calc(20 * var(--u))) / 1.35 Ubuntu;
+}
+.ct-more b {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.ct-more i {
+  font-style: normal;
+  opacity: 0.75;
+}
+.ct-note {
+  justify-content: flex-start;
+  gap: 0;
+  margin-top: calc(-11 * var(--u)) !important;
+  padding: 0;
+  text-align: left;
+  font: 400 calc(28 * var(--u)) / calc(40 * var(--u)) Ubuntu;
+  color: var(--c-purple);
+}
+.ct-note b {
+  font-weight: 700;
+}
+/* with the sidebar: the second table reaches to the right edge of the window */
+@media (min-width: 901px) {
+  .amain {
+    overflow-x: clip;
+  }
+  .ctab.scroll {
+    margin-right: min(0px, calc(100% + var(--side) + clamp(16px, 5vw, 72px) - 100vw));
+    padding-right: clamp(16px, 5vw, 72px);
+  }
+}
+/* phones: the first table as wide as the screen with twice the gap at the sides,
+   the second one scrolls from edge to edge */
+@media (max-width: 840px) {
+  .ctab.fit {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(100vw * 80 / 1080);
+  }
+  .ctab.scroll {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: clamp(16px, 5vw, 72px);
   }
 }
 
