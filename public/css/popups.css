@@ -154,6 +154,39 @@
   transform: rotate(45deg);
   border-radius: 1px;
 }
+.swc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.swc small {
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--pd);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.swc.no small {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+/* a chosen colour that doesn't work here: ringed, dashed, until it works again */
+.sw.kept:disabled {
+  transform: scale(0.8);
+  opacity: 0.6;
+  outline: 3px dashed var(--pd);
+  outline-offset: 3px;
+}
+.chip small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.chip.kept:disabled {
+  opacity: 0.6;
+  outline: 2px dashed var(--pd);
+  outline-offset: 2px;
+}
 .chip:disabled {
   opacity: 0.35;
   cursor: not-allowed;

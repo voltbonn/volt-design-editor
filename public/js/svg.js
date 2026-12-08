@@ -306,8 +306,9 @@ class SvgCtx {
 /* one page as an SVG file, in px of the format */
 async function buildSvg(d, i) {
   await loadTTF();
-  const P = paginate(d),
-    H = FMT[fmtOf(d, i)].h,
+  const P = paginate(d);
+  measureBehind(d, P);
+  const H = FMT[fmtOf(d, i)].h,
     W = FMT[fmtOf(d, i)].w,
     ctx = new SvgCtx();
   renderPage(ctx, d, i, P.pages[i].blocks);

@@ -279,14 +279,21 @@ function colorChoices(cur) {
 }
 const VAR_ONLY = /^\s*\{\{\s*([\p{L}\p{N}_.\-]+)\s*\}\}\s*$/u;
 /* what the field of a block shows: {{variable}}, the colour's name, or nothing for Auto (then the placeholder
-   says which colour Auto is) */
+   says which colour Auto is). A chosen colour that doesn't work here: the placeholder says it and what is used */
+const keptColor = (n, v = pvOf(n)) => !!n.color && n.color !== 'auto' && !allowed(n, v).has(n.color);
 function colorFieldValue(n) {
   if (n.bind?.color) return `{{${n.bind.color}}}`;
-  return n.color === 'auto' || !allowed(n, pvOf(n)).has(n.color) ? '' : colorName(n.color, n);
+  return n.color === 'auto' || keptColor(n) ? '' : colorName(n.color, n);
 }
 function colorField(n) {
-  const v = pvOf(n);
-  return `<span class="dd cfield"><span class="sw0" style="background:${colorFieldSwatch(n)}"></span><input data-cfield="${n.id}" value="${escA(colorFieldValue(n))}" placeholder="Auto (${escA(colorName(autoColor(n, v), n))})" aria-label="Color" autocomplete="off" spellcheck="false" enterkeyhint="done">${ms('expand_more')}</span>`;
+  const v = pvOf(n),
+    a = colorName(autoColor(n, v), n),
+    kept = !n.bind?.color && keptColor(n, v),
+    ph = kept ? `${colorName(n.color, n)} → ${a}` : `Auto (${a})`,
+    tip = kept
+      ? ` title="${escA(`${colorName(n.color, n)} doesn’t work on this background, so Auto (${a}) is used. It stays chosen and comes back when it works again.`)}"`
+      : '';
+  return `<span class="dd cfield${kept ? ' kept' : ''}"${tip}><span class="sw0" style="background:${colorFieldSwatch(n)}"></span><input data-cfield="${n.id}" value="${escA(colorFieldValue(n))}" placeholder="${escA(ph)}" aria-label="Color" autocomplete="off" spellcheck="false" enterkeyhint="done">${ms('expand_more')}</span>`;
 }
 function colorFieldSwatch(n) {
   if (n.bind?.color) {
@@ -297,8 +304,7 @@ function colorFieldSwatch(n) {
 }
 /* typed into the field: use it as soon as it means something */
 function colorFieldApply(n, text) {
-  const m = VAR_ONLY.exec(text),
-    v = pvOf(n);
+  const m = VAR_ONLY.exec(text);
   if (m) n.bind = { ...n.bind, color: m[1] };
   else {
     const t = colorToken(text);
@@ -307,7 +313,8 @@ function colorFieldApply(n, text) {
       delete n.bind.color;
       if (!Object.keys(n.bind).length) delete n.bind;
     }
-    n.color = !t || t === 'auto' || allowed(n, v).has(t) ? t || 'auto' : nearestAllowed({ ...n, color: t }, v);
+    /* (a colour that doesn't work here is kept too: Auto is used until it works) */
+    n.color = t || 'auto';
   }
   return true;
 }

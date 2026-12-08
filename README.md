@@ -4,10 +4,10 @@ A visual editor for Volt social media posts, stories, reel covers and print (DIN
 
 - Pages with their own blocks, layout, background and logo; one format for all pages (Instagram post, story, reel cover, square, LinkedIn, Facebook, slides 4:3 and 16:9, DIN A and DIN lang upright or landscape), each with its own grid. A full page continues on automatic pages, or cuts off what doesn't fit
 - Groups stack blocks, put them side by side, place them on the page grid or anywhere to the pixel; bar charts from your numbers fit the grid
-- QR codes in every colour with a strong contrast to the background, with a quality to choose (error correction) and the Volt logo in the middle, in a round cutout
+- QR codes in every colour with enough contrast to what is behind them, with a quality to choose (error correction) and the Volt logo in the middle, in a round cutout
 - A page can be transparent (no background): PNG, SVG and PDF stay see-through, the editor shows a checkerboard
 - Present: the pages one at a time, as big as they fit, in a window of their own that follows your changes live (Space, click or → for the next page, ← back, Esc ends it)
-- The colour rules of the Volt design are built in: only colours that work on the background can be picked
+- The colour rules of the Volt design are built in, checked against what is really behind every block (the page, a photo, images, bars): the contrast must be there (WCAG AA: 4.5:1 for text and QR codes, 3:1 for headlines and big graphics); on white, purple and photos every colour works, on another Volt colour its own hue, white, purple and purple dark. Auto is white or purple, purple dark when both have too little contrast. The colour menu shows every colour's contrast and the minimum. A chosen colour that doesn't work on the background stays chosen (Auto is used meanwhile) and comes back when it works again
 - Start page with templates and your designs. Designs are kept in the browser (IndexedDB), never on a server, and saved automatically
 - Export as PNG or JPG (1x, 2x, 3x), ZIP with single pages, vector PDF or SVG, or a print PDF (PDF/X-4, CMYK, ISO Coated v2 / FOGRA39, with bleed)
 - Download the save file (`.voltdesign.zip`, the button next to "Saved"): the editable design with its images, in the same format as the templates

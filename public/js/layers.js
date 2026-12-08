@@ -51,9 +51,11 @@ const trig = (pop, lead, label, cls = '') =>
 const colorName = (k, n) => (k === 'multi' ? multiName(n) : cname(k));
 const colorLabel = (n) => {
   const v = pvOf(n);
-  return n.color === 'auto' || !allowed(n, v).has(n.color)
+  return n.color === 'auto'
     ? `Auto <small>(${colorName(autoColor(n, v), n)})</small>`
-    : colorName(n.color, n);
+    : !allowed(n, v).has(n.color)
+      ? `<s>${colorName(n.color, n)}</s> <small>→ Auto (${colorName(autoColor(n, v), n)})</small>`
+      : colorName(n.color, n);
 };
 /* the colour of a block: a field to type in, with the colours and variables below it (js/vartable.js) */
 const colorTrig = (n) => colorField(n);
@@ -382,7 +384,6 @@ function render() {
   RENDERING = true;
   try {
     LAST = paginate(D);
-    fixColors();
     /* drawn first: the layers list shows where the blocks of grid groups ended up */
     TREE_SIG = sigOf(LAST);
     draw();

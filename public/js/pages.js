@@ -49,6 +49,7 @@ function pv(d, i, blocks = []) {
     photoSrc: p.photoSrc,
     root: pageSec(p, blocks, 'page:' + i),
     page: i,
+    _doc: d /* what is behind its blocks was measured for this design (js/colors.js BEHIND) */,
   };
 }
 const MCTX = document.createElement('canvas').getContext('2d');
@@ -304,6 +305,98 @@ function fillBg(ctx, bg, x, y, w, h) {
   ctx.fillStyle = ctx.createPattern(CHECKER, 'repeat');
   ctx.fillRect(x, y, w, h);
 }
+/* ================= what is behind the blocks =================
+   Every page drawn small, once, into a canvas of its own: just before a text, icon, divider, claim, logo or QR code
+   is drawn (js/layout.js drawItem), the pixels where it goes are read. They show everything behind it (the page,
+   a photo, images, bars) and nothing above it. The colours then follow what is really there (js/colors.js) */
+let SAMPLE = null;
+const MEAS = { c: null, lin: null };
+function measureBehind(d, P) {
+  const ids = new Set(),
+    walk = (n) => {
+      if (checksContrast(n)) ids.add(n.id);
+      (n.children || []).forEach(walk);
+    };
+  d.root.children.forEach(walk);
+  const map = {};
+  if (ids.size) {
+    if (!MEAS.c) {
+      MEAS.c = document.createElement('canvas');
+      MEAS.g = MEAS.c.getContext('2d', { willReadFrequently: true });
+      MEAS.lin = Float32Array.from({ length: 256 }, (_, x) =>
+        x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4,
+      );
+    }
+    const g = MEAS.g,
+      keep = [HIDE, SOLO, SOLO_PATH, ONLY, REC, PH];
+    HIDE = SOLO = SOLO_PATH = ONLY = REC = null;
+    PH = false;
+    g.export = true;
+    SAMPLE = { g, ids, acc: {} };
+    try {
+      P.pages.forEach((p, i) => {
+        const F = FMT[fmtOf(d, i)],
+          s = Math.min(0.25, 360 / Math.max(F.w, F.h));
+        MEAS.c.width = Math.ceil(F.w * s);
+        MEAS.c.height = Math.ceil(F.h * s);
+        g.setTransform(s, 0, 0, s, 0, 0);
+        renderPage(g, d, i, p.blocks);
+      });
+    } finally {
+      [HIDE, SOLO, SOLO_PATH, ONLY, REC, PH] = keep;
+    }
+    for (const [id, a] of Object.entries(SAMPLE.acc)) map[id] = behindFrom(a);
+    SAMPLE = null;
+  }
+  const sig = JSON.stringify(
+    Object.entries(map).map(([k, b]) => [k, b && [b.lo.toFixed(3), b.hi.toFixed(3), b.near, b.flat, b.light]]),
+  );
+  BEHIND.set(d, map);
+  return sig;
+}
+/* the pixels where a block goes, before it is drawn (several pieces of the same block, e.g. a text on two pages or
+   repeated blocks, add up) */
+function sampleBehind(id, x, y, w, h) {
+  const g = SAMPLE.g,
+    m = g.getTransform(),
+    xs = [m.a * x + m.c * y + m.e, m.a * (x + w) + m.c * (y + h) + m.e],
+    ys = [m.b * x + m.d * y + m.f, m.b * (x + w) + m.d * (y + h) + m.f],
+    x0 = Math.max(0, Math.floor(Math.min(...xs))),
+    y0 = Math.max(0, Math.floor(Math.min(...ys))),
+    x1 = Math.min(g.canvas.width, Math.ceil(Math.max(...xs))),
+    y1 = Math.min(g.canvas.height, Math.ceil(Math.max(...ys)));
+  if (x1 <= x0 || y1 <= y0) return;
+  const px = g.getImageData(x0, y0, x1 - x0, y1 - y0).data,
+    L = MEAS.lin,
+    a = (SAMPLE.acc[id] ||= { lums: [], r: 0, g: 0, b: 0, n: 0, all: 0 });
+  for (let k = 0; k < px.length; k += 4) {
+    a.all++;
+    if (px[k + 3] < 128) continue;
+    a.lums.push(0.2126 * L[px[k]] + 0.7152 * L[px[k + 1]] + 0.0722 * L[px[k + 2]]);
+    a.r += px[k];
+    a.g += px[k + 1];
+    a.b += px[k + 2];
+    a.n++;
+  }
+}
+/* lo and hi: the 10th and 90th percentile (a few pixels of a photo don't decide); null: (almost) nothing behind */
+function behindFrom(a) {
+  if (a.n < Math.max(1, a.all * 0.1)) return null;
+  const l = Float32Array.from(a.lums).sort(),
+    lo = l[Math.floor((l.length - 1) * 0.1)],
+    hi = l[Math.ceil((l.length - 1) * 0.9)],
+    mid = l[Math.floor((l.length - 1) / 2)],
+    near = nearestColor([a.r / a.n, a.g / a.n, a.b / a.n]);
+  return {
+    lo,
+    hi,
+    mid,
+    near,
+    /* one colour: the light and the dark part hardly differ */
+    flat: lumRatio(lo, hi) < 1.15,
+    light: isLight(mid),
+  };
+}
 function renderPage(ctx, d, i, blocks) {
   const v = pv(d, i, blocks),
     F = FMT[v.fmt],
@@ -469,6 +562,7 @@ function overflowHints(d, P, rec, over) {
 /* one page into a canvas (thumbnails, single page export) */
 function renderPost(ctx, d, s = 1, i = 0) {
   const P = paginate(d);
+  measureBehind(d, P);
   ctx.save();
   ctx.setTransform(s, 0, 0, s, 0, 0);
   const o = renderPage(ctx, d, i, P.pages[i].blocks);

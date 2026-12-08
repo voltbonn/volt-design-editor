@@ -551,6 +551,7 @@ async function buildPdf(d, idxs = null, { print = false, bleed = 0 } = {}) {
     list = idxs || P.pages.map((_, i) => i),
     ctx = new PdfCtx(),
     contents = [];
+  measureBehind(d, P);
   ctx.cmyk = print;
   /* every page in its own size: DIN A in the chosen paper size, DIN lang 99 mm wide, screens 0.75 pt per px */
   for (const i of list) {

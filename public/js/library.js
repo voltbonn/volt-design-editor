@@ -195,8 +195,10 @@ async function saveDesign(quiet = false) {
 
 /* all pages side by side, as large as fits into maxW × maxH (contain). Returns the number of pages */
 function drawPages(c, d, maxW, maxH, gap = 8) {
-  const P = paginate(d),
-    n = P.pages.length,
+  const P = paginate(d);
+  /* (the colours follow what is behind the blocks, as in the editor) */
+  measureBehind(d, P);
+  const n = P.pages.length,
     maxPage = Math.max(...P.pages.map((_, i) => FMT[fmtOf(d, i)].h)),
     widths = P.pages.map((_, i) => FMT[fmtOf(d, i)].w),
     sumW = widths.reduce((a, b) => a + b, 0),

@@ -98,24 +98,80 @@ const opt = (v, lead, label, { sub = '', meta = '', on = false, danger = false, 
   `<button class="opt${on ? ' on' : ''}${danger ? ' danger' : ''}${cls ? ' ' + cls : ''}" data-v="${esc(v)}" role="option" aria-selected="${on}"${disabled ? ' disabled' : ''}>${lead ? `<span class="lead">${lead}</span>` : ''}<span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span>${meta ? `<span class="meta">${meta}</span>` : ''}${ms('check').replace('class="ms"', 'class="ms chk"')}</button>`;
 const optToggle = (v, label, sub, on) =>
   `<button class="opt otog" data-v="${esc(v)}" role="switch" aria-checked="${!!on}"><span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span><span class="sw-t${on ? ' on' : ''}" aria-hidden="true"><i></i></span></button>`;
+/* the colour menu of a block. Under every colour its contrast to what is behind the block; the ones that don't
+   work here are crossed out. A chosen colour that doesn't work here stays chosen (ringed, it comes back when it
+   works again) and Auto is used meanwhile */
 function colorGrid(n) {
   const cur = n.color,
     v = pvOf(n),
     ok = allowed(n, v),
-    a = autoColor(n, v);
+    a = autoColor(n, v),
+    B = checksContrast(n) ? behindOf(n, v) : null,
+    need = needOf(n),
+    kept = cur && cur !== 'auto' && !ok.has(cur);
+  const why = (c) => colorWhy(n, c, v);
+  const ratio = (c) => (B && c !== 'multi' ? fmtRatio(ratioTo(c, B)) : '');
   const sw = (c) => {
     const on = cur === c,
-      dis = !ok.has(c);
-    return `<button class="sw${on ? ' on' : ''}" data-v="${c}" style="background:${PAL[c]}" title="${cname(c)}${dis ? ' (does not work here)' : ''}" aria-label="${cname(c)}"${dis ? ' disabled' : ''}>${on ? `<span class="ms" style="color:${LIGHTISH.includes(c) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</button>`;
+      dis = !ok.has(c),
+      r = ratio(c);
+    return `<span class="swc${dis ? ' no' : ''}"><button class="sw${on ? ' on' : ''}${on && dis ? ' kept' : ''}" data-v="${c}" style="background:${PAL[c]}" title="${cname(c)}${r ? ` · contrast ${r}` : ''}${dis ? ` · doesn’t work here (${why(c)})` : ''}" aria-label="${cname(c)}${dis ? ', doesn’t work here' : ''}"${dis ? ' disabled' : ''}>${on ? `<span class="ms" style="color:${LIGHTISH.includes(c) ? PAL['purple-dark'] : PAL.white}">check</span>` : ''}</button>${r ? `<small>${r}</small>` : ''}</span>`;
   };
   const chip = (c, label, bg) => {
-    const dis = c !== 'auto' && !ok.has(c);
-    return `<button class="chip${cur === c ? ' on' : ''}${c === 'multi' ? ' wide' : ''}" data-v="${c}"${dis ? ' disabled' : ''}><span class="sw0" style="width:18px;height:18px;border-radius:3px;background:${bg};box-shadow:inset 0 0 0 1.5px ${PAL['purple-light']}"></span>${label}</button>`;
+    const dis = c !== 'auto' && !ok.has(c),
+      r = c === 'white' ? ratio(c) : '',
+      on = cur === c || (c === 'auto' && kept);
+    return `<button class="chip${on ? ' on' : ''}${c === 'white' && kept && cur === 'white' ? ' kept' : ''}${c === 'multi' ? ' wide' : ''}" data-v="${c}"${dis ? ` disabled title="Doesn’t work here (${why(c)})"` : ''}><span class="sw0" style="width:18px;height:18px;border-radius:3px;background:${bg};box-shadow:inset 0 0 0 1.5px ${PAL['purple-light']}"></span>${label}${r ? `<small>${r}</small>` : ''}</button>`;
   };
   const am = a === 'multi' ? MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi'] : PAL[a];
-  return `<div class="cgrid">${chip('auto', 'Auto', am)}${chip('white', 'White', PAL.white)}${hasMulti(n) ? chip('multi', multiName(n), MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi']) : ''}
+  return `<div class="cgrid">${chip('auto', `Auto <small>(${colorName(a, n)})</small>`, am)}${chip('white', 'White', PAL.white)}${hasMulti(n) ? chip('multi', multiName(n), MULTI_CSS[n.icon === 'love' ? 'rainbow' : 'multi']) : ''}
  <span class="lbl">Light</span>${HUES.map((h) => sw(h + '-light')).join('')}<span class="lbl">Normal</span>${HUES.map((h) => sw(h)).join('')}<span class="lbl">Dark</span>${HUES.map((h) => sw(h + '-dark')).join('')}
- <span class="cnote">${n.type === 'logo' ? 'The Volt logo is white or purple only.' : n.type === 'qr' ? (pvOf(n).photo ? 'On a photo a QR code is white.' : 'Only colors with a strong contrast to the background, so phones can read the code.') : hasMulti(n) ? `${multiName(n)} works on purple and white backgrounds. Faded colors don’t work here.` : `Faded colors don’t work on this background${isBig(n) ? '' : ' at this small size'}.`}</span></div>`;
+ ${colorNote(n, v, { ok, a, B, need, kept })}</div>`;
+}
+/* the note below the colours: the minimum contrast and what is behind the block, why colours don't work, and
+   what is used instead of a chosen colour that doesn't work here */
+function colorNote(n, v, { ok, a, B, need, kept }) {
+  const what =
+    n.type === 'qr'
+      ? 'a QR code (as for text, so phones can read it)'
+      : n.type === 'text'
+        ? isBig(n)
+          ? 'a headline'
+          : 'text'
+        : n.type === 'icon'
+          ? isBig(n)
+            ? 'a big icon'
+            : 'an icon up to 120px'
+          : 'this block';
+  const lines = [];
+  if (kept) {
+    lines.push(
+      `<b>${esc(colorName(n.color, n))} doesn’t work here (${esc(colorWhy(n, n.color, v))}).</b> It stays chosen and comes back when it works again; meanwhile Auto (${esc(colorName(a, n))}) is used.`,
+    );
+  }
+  if (checksContrast(n) && B !== undefined) {
+    lines.push(
+      B
+        ? `Minimum contrast for ${what}: <b>${fmtRatio(need)}</b> to what is behind it (${B.flat ? esc(cname(B.near)) : B.light ? 'a light image' : 'an image'}). The numbers are the contrast of each color.`
+        : `Minimum contrast for ${what}: <b>${fmtRatio(need)}</b>. Nothing is behind it on this transparent page, so every color works.`,
+    );
+    if (B && ![...ok].some((c) => c === 'multi' || ratioTo(c, B) >= need))
+      lines.push(
+        `No color reaches ${fmtRatio(need)} here, so the ones that come closest are allowed. Try another background or a bigger size.`,
+      );
+  }
+  if (n.type === 'logo') lines.push('The Volt logo is white or purple only.');
+  else if (checksContrast(n)) {
+    const k = behindKind(n, v);
+    lines.push(
+      k === 'any'
+        ? 'On white, purple and photos every color with enough contrast works.'
+        : `On ${esc(cname(B.near))} only ${esc(cname(k).toLowerCase())} tones, white, purple and purple dark.`,
+    );
+    if (n.type !== 'logo') lines.push('Auto is white or purple, purple dark when both have too little contrast.');
+    if (hasMulti(n)) lines.push(`${multiName(n)} works on white and purple.`);
+  }
+  return lines.map((l) => `<span class="cnote">${l}</span>`).join('');
 }
 const pIdx = (nid) => +(nid || 'p0').slice(1);
 /* ---- the settings of a group, the same for a page (a page is a group): its type, and for a column flow the gap

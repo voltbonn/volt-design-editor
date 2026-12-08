@@ -154,8 +154,10 @@ function shownPart(W, H) {
 /* pixels per design pixel: the screen's, within a budget of pixels */
 const resFor = (w, h) => Math.max(0.1, Math.min(VIEW.z * (devicePixelRatio || 1), Math.sqrt(16e6 / (w * h))));
 function draw() {
-  const P = (LAST = paginate(D)),
-    n = P.pages.length,
+  const P = (LAST = paginate(D));
+  /* the colours follow what is really behind every block (js/colors.js) */
+  const behind = measureBehind(D, P);
+  const n = P.pages.length,
     [W, H0] = worldSize(D, n),
     /* room below the pages for what a page without overflow cuts off (shown faded) */
     H = H0 + Math.max(0, ...P.pages.map((_, i) => cutOff(D, P, i)).map((o) => (o > 0.5 ? o + FMT[fmtOf(D)].pad : 0)));
@@ -213,7 +215,8 @@ function draw() {
         : ' Remove a block or use a smaller size.');
   drawGuides(rec, P);
   if (changed && VIEW.ready) (clampView(), applyView());
-  const s = sigOf(P);
+  /* (a colour that changed with what is behind it shows in the layers list too) */
+  const s = sigOf(P) + behind;
   if (s !== TREE_SIG) {
     const first = !TREE_SIG;
     TREE_SIG = s;
