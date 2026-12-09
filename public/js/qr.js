@@ -98,8 +98,11 @@ const qrLogoColor = (n, d) => {
   return PAL[k === 'white' || k === 'purple' ? k : autoColor({ type: 'logo', id: n.id }, d)];
 };
 function drawQr(ctx, n, x, y, w, d) {
-  const t = qrText(n),
-    lw = qrLogoOf(n, w, d.fmt),
+  const t = qrText(n);
+  /* a QR code without text: in the editor the code of nothing as its placeholder, not in downloads (like an empty
+     text) */
+  if (!t.fit && !PH) return;
+  const lw = qrLogoOf(n, w, d.fmt),
     q = qrCode(t.fit, qrEcc(n), lw ? lw / QR.logoFill / w : 0),
     k = w / q.size;
   ctx.save();

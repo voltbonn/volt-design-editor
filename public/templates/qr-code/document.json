@@ -39,7 +39,7 @@
                 {
                   "id": "n2",
                   "type": "qr",
-                  "text": "https://volt.link",
+                  "text": "",
                   "quality": "H",
                   "logo": true,
                   "script": "Latn",

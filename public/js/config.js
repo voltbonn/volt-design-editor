@@ -243,7 +243,7 @@ const QR_ECC = [
   ['H', 'Highest', '30 % may be damaged, best with the logo'],
 ];
 const QR = {
-  text: 'https://volt.link' /* what a new QR code says */,
+  text: '' /* what a new QR code says (empty: its field shows a placeholder) */,
   /* the Volt logo in the middle: Tiny (80px) or One column (200px, 280px on DIN A), like every Volt logo. Its round
      cutout is as big as the logo needs (the logo fills logoFill of its diameter) */
   logoFill: 0.84,

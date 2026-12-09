@@ -81,10 +81,7 @@
           "role",
           "photo"
         ],
-        "values": {
-          "name": "Damian\nBoeselager",
-          "role": "MEP & Volt Mitgründer"
-        },
+        "values": {},
         "open": true
       }
     }
