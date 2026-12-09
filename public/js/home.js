@@ -126,7 +126,8 @@ function thumbBox(d) {
     s = Math.min(THUMB_W / f.w, THUMB_H / f.h);
   return [Math.round(f.w * s), Math.round(f.h * s)];
 }
-/* template previews: the first page, whole, at twice the size they are shown (sharp on retina screens) */
+/* template previews: the first page, whole, at twice the size they are shown (sharp on retina screens). Like in
+   the editor, empty texts and QR codes show their placeholder */
 function drawHomeThumbs() {
   if (VIEW_NAME !== 'home') return;
   document.querySelectorAll('#home canvas[data-th]').forEach((c) => {
@@ -137,7 +138,12 @@ function drawHomeThumbs() {
       s = Math.min((2 * THUMB_W) / W, (2 * THUMB_H) / H);
     c.width = Math.round(W * s);
     c.height = Math.round(H * s);
-    renderPost(c.getContext('2d'), d, s);
+    PH = true;
+    try {
+      renderPost(c.getContext('2d'), d, s);
+    } finally {
+      PH = false;
+    }
   });
 }
 const fmtSize = (b) =>

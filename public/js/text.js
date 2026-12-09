@@ -154,7 +154,8 @@ function measureText(ctx, n, W, d, align) {
   const T = TS[n.size] || TS.sub;
   const raw = String(n.text ?? '').replace(VAR_RE, '') /* (a variable without a value: nothing) */,
     lines = [],
-    empty = !raw.trim();
+    /* empty: nothing but spaces and markdown (**, _), e.g. "**{{title}}**" while its variable has no value */
+    empty = !raw.split('\n').some((ln) => runsOf(ln).some((r) => r.t.trim()));
   (empty ? phOf(n, IN_BAR > 0) : raw)
     .replace(/\r/g, '')
     .split(/\n[ \t]*\n/)
