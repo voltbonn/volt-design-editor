@@ -579,17 +579,10 @@ body.noscroll {
 .atname {
   font: 700 var(--fs-5) Ubuntu;
 }
-.acadtile small {
-  margin-bottom: var(--sp-xs);
-  font-size: var(--fs-7);
-  line-height: var(--lh-text);
-  color: var(--c-white);
-}
-/* the picture: in the bottom left corner, as far from the edges as the text; smaller when the text
-   above it needs the room (at least 8px between them) */
+/* the picture: in the bottom left corner, as far from the edges as the name; all of them equally high */
 .atart {
-  flex: 0 1 40cqw;
-  min-height: 0;
+  flex: none;
+  height: 36cqw;
   width: auto;
   margin-top: auto;
   align-self: flex-start;
@@ -599,13 +592,12 @@ body.noscroll {
 .atsw {
   transition: transform 0.2s;
 }
-/* the colour tile: squares half the distance to the edges apart, each twice as big as that gap, centred */
+/* the colour tile: squares half the distance to the edges apart, each twice as big as that gap, in the
+   bottom left corner like the other pictures */
 .atsw {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: var(--tp);
   bottom: var(--tp);
-  margin: 0 auto;
   display: grid;
   gap: calc(var(--tp) / 2);
 }
@@ -617,19 +609,30 @@ body.noscroll {
 .acadtile:hover .atsw {
   transform: translateY(-4px);
 }
-/* phones: the tiles scroll sideways, like the templates */
-@media (max-width: 760px) {
+/* phones and small windows: the tiles scroll sideways, like the templates: the row runs to the edges
+   of the window, its first tile still lines up with the heading (below 980px five tiles side by side
+   get too small for their names) */
+@media (max-width: 980px) {
   .acadrow {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 42%;
+    --edge: max(clamp(var(--sp-m), 4vw, var(--sp-l)), var(--sa-l, 0px));
+    display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    margin: 0 calc(-1 * max(clamp(var(--sp-m), 4vw, var(--sp-l)), var(--sa-r, 0px))) 0 0;
-    padding-right: var(--sp-m);
+    margin: 0 calc(-1 * max(clamp(var(--sp-m), 4vw, var(--sp-l)), var(--sa-r, 0px))) 0 calc(-1 * var(--edge));
+    padding-left: var(--edge);
+    scroll-padding-inline: var(--edge) 0;
     scrollbar-width: none;
   }
+  /* (the room after the last tile: end padding of a scrolling row is not kept in every browser) */
+  .acadrow::after {
+    content: '';
+    flex: none;
+    width: calc(max(clamp(var(--sp-m), 4vw, var(--sp-l)), var(--sa-r, 0px)) - var(--sp-s));
+    scroll-snap-align: end;
+  }
   .acadtile {
+    flex: none;
+    width: min(42vw, 220px);
     scroll-snap-align: start;
   }
 }
