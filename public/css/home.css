@@ -592,13 +592,12 @@ body.noscroll {
 .atsw {
   transition: transform 0.2s;
 }
-/* the colour tile: squares half the distance to the edges apart, each twice as big as that gap, centred */
+/* the colour tile: squares half the distance to the edges apart, each twice as big as that gap, in the
+   bottom left corner like the other pictures */
 .atsw {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: var(--tp);
   bottom: var(--tp);
-  margin: 0 auto;
   display: grid;
   gap: calc(var(--tp) / 2);
 }

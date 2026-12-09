@@ -43,9 +43,9 @@ function renderHome() {
    The pictures sit in the bottom left corner, as far from the edges as the text (--tp); their
    viewBox is the exact outline of the shapes, so nothing adds space around them */
 const ACADEMY_TILES = [
-  /* Material Symbols Rounded, filled: explore (a compass, where to start) */
+  /* Material Symbols Rounded, filled: info (the same as the About button) */
   ['welcome', 'Hello Volters!',
-    '<svg class="atart" viewBox="80 -880 800 800" width="800" height="800" aria-hidden="true"><path d="M480-440q-17 0-28.5-11.5T440-480q0-17 11.5-28.5T480-520q17 0 28.5 11.5T520-480q0 17-11.5 28.5T480-440Zm0 360q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0 0q-141 0-240.5-99.5T140-480q0-142 99.5-241T480-820q142 0 241 99t99 241q0 141-99 240.5T480-140Zm64-261q5-2 8.5-5.5t5.5-8.5l118-241q5-10-2.5-17.5T656-676L415-558q-5 2-8.5 5.5T401-544L283-303q-5 10 2.5 17.5T303-283l241-118Z"/></svg>'],
+    '<svg class="atart" viewBox="80 -880 800 800" width="800" height="800" aria-hidden="true"><path d="M480-280q17 0 28.5-11.5T520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280Zm0-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>'],
   /* "Aa" in Ubuntu Bold, as outlines (with the font's kerning) */
   ['typography', 'Typography',
     '<svg class="atart" viewBox="0 0 1188 704" width="1188" height="704" aria-hidden="true"><path d="M534 693Q523 657 510 619Q496 581 483 543H213Q200 581 186 619Q173 657 162 693H0Q39 581 74 486Q109 391 142 307Q176 223 208 148Q241 72 276 0H425Q459 72 492 148Q525 223 558 307Q592 391 627 486Q662 581 701 693ZM347 157Q342 172 332 198Q322 224 309 258Q296 292 280 333Q265 374 249 419H446Q430 374 415 333Q400 292 386 258Q373 224 363 198Q353 172 347 157ZM971 589Q993 589 1013 588Q1033 587 1045 585V472Q1036 470 1018 468Q1000 466 985 466Q964 466 946 468Q927 471 913 478Q899 485 891 497Q883 509 883 527Q883 562 906 576Q930 589 971 589ZM959 153Q1025 153 1069 168Q1113 183 1140 211Q1166 239 1177 279Q1188 319 1188 368V678Q1156 685 1099 694Q1042 704 961 704Q910 704 868 695Q827 686 797 666Q767 645 751 612Q735 579 735 531Q735 485 754 453Q772 421 803 402Q834 383 874 374Q914 366 957 366Q986 366 1008 368Q1031 371 1045 375V361Q1045 323 1022 300Q999 277 942 277Q904 277 867 282Q830 288 803 298L784 178Q797 174 816 170Q836 165 859 162Q882 158 908 156Q933 153 959 153Z"/></svg>'],
@@ -78,7 +78,7 @@ function academyHtml() {
 }
 /* the squares of the colour tile: as far apart as half their distance to the edges (--tp), each
    twice as big as that gap; as many as fit under the name (as far from it as from the edges), every
-   square whole, centred in the tile, at the bottom. Again whenever the tile or its text changes size */
+   square whole, in the bottom left corner like the other pictures. Again whenever the tile or its text changes size */
 let SWATCH_RO = null;
 function academySwatches() {
   const box = document.querySelector('.atsw');
