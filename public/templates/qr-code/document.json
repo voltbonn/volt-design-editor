@@ -33,7 +33,8 @@
                 "row": 0,
                 "columns": 4,
                 "rows": 8,
-                "align": "middle"
+                "align": "middle",
+                "centerY": true
               },
               "children": [
                 {
@@ -43,7 +44,7 @@
                   "quality": "H",
                   "logo": true,
                   "script": "Latn",
-                  "width": 680,
+                  "width": "full",
                   "color": "auto"
                 }
               ]

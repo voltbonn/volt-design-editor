@@ -226,7 +226,9 @@ function gridPos(n) {
   if (!g) return '';
   if (g.spot)
     return `<span class="gpos" title="A special place of the Volt logo on the page. Drag it in the preview to another place or into the grid">${spotName(FMT[fmtOf(D)], g.spot)}</span>`;
-  return `<span class="gpos" title="Column ${g.x + 1}, row ${g.y + 1}, ${g.w} column${g.w > 1 ? 's' : ''} wide, ${g.h} row${g.h > 1 ? 's' : ''} high. Drag it in the preview to move it, drag its edges to resize it">X${g.x + 1} · Y${g.y + 1} · ${g.w}×${g.h}</span>`;
+  const X = g.cx ? 'centred across' : `column ${g.x + 1}`,
+    Y = g.cy ? 'centred down' : `row ${g.y + 1}`;
+  return `<span class="gpos" title="${X[0].toUpperCase() + X.slice(1)}, ${Y}, ${g.w} column${g.w > 1 ? 's' : ''} wide, ${g.h} row${g.h > 1 ? 's' : ''} high. Drag it in the preview to move it, drag its edges to resize it">${g.cx ? 'X mid' : `X${g.x + 1}`} · ${g.cy ? 'Y mid' : `Y${g.y + 1}`} · ${g.w}×${g.h}</span>`;
 }
 /* the head of a group or block: its name opens a menu (type and gap of a group, duplicate, delete);
    on the right, the place in a grid group */

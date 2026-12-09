@@ -95,6 +95,9 @@ function newRec() {
           fill: false,
           top: cy + this.oy,
           page: String(gid).startsWith('page:'),
+          cx: !!g.cx,
+          cy: !!g.cy,
+          gh: g.GH || 0,
         });
       this.gkids.push({
         id,
@@ -115,6 +118,12 @@ function newRec() {
         page: String(gid).startsWith('page:'),
         logo: g.k.type === 'logo',
         head: !!g.k._head /* the first part of a group that goes on on the next page: width and place only */,
+        /* exactly centred across (cx) or down (cy) the group; left: where it really starts; gh: the height it is
+           centred in */
+        cx: !!g.cx,
+        cy: !!g.cy,
+        left: g.x * (col + COL_GAP) + (g.hx || 0),
+        gh: g.GH || 0,
       });
     },
     /* a block in a free group: its group's top left (gx, gy) and its box there */
@@ -752,7 +761,13 @@ viewEl.addEventListener('pointerdown', (e) => {
 const COL_STEP = (k) => k.col + COL_GAP;
 function gridBoxOf(k) {
   if (k.b) return [k.gx + k.b.x, k.gy + k.b.y, k.b.w, k.b.h];
-  return [k.gx + k.x * COL_STEP(k), k.gy + k.y * ROW_STEP, spanW({ col: k.col }, k.w), spanH(k.R)];
+  /* exactly centred across or down: where it really is */
+  return [
+    k.gx + (k.left ?? k.x * COL_STEP(k)),
+    k.cy ? k.top : k.gy + k.y * ROW_STEP,
+    spanW({ col: k.col }, k.w),
+    k.cy ? (k.fill ? spanH(k.R) : k.ch) : spanH(k.R),
+  ];
 }
 /* the block of a grid group under the pointer (the smallest), and which edge it is near */
 function gridKidAt(sx, sy, touch = false) {
@@ -888,6 +903,9 @@ function moveFreeDrag(e) {
   if (E === 'move') {
     x = snapMove(k.x + dx, k.w, xs);
     y = snapMove(k.y + dy, k.h, ys);
+    /* or exactly in the middle of the group across */
+    const mid = (gb[2] - k.w) / 2;
+    if (th && Math.abs(k.x + dx - mid) < th && Math.abs(k.x + dx - mid) <= Math.abs(x - (k.x + dx))) x = mid;
   } else if (E === 'r') {
     w = Math.max(20, snap(k.x + k.w + dx, xs) - k.x);
     if (ic) h = w * ratio;
@@ -931,6 +949,8 @@ function moveGridDrag(e) {
   let { x, y, w } = k,
     h = hs,
     va = n.g?.va || 'top',
+    cx = !!n.g?.cx,
+    cy = !!n.g?.cy,
     spot = null;
   if (gdrag.edge === 'move' && k.b) {
     hideHover(); /* only the current place shows, not the old one */
@@ -978,6 +998,16 @@ function moveGridDrag(e) {
           for (const ha of [...HA, ...(!lk && c + w < k.C ? ['gap'] : [])])
             for (const v of [...VA, ...(!lk && r + RR < rows ? ['gap'] : [])]) add(c, r, ha, v);
     if (lk === 'wide') for (let c = 0; c + w <= k.C; c++) add(c, 0, 'left', 'top'); /* or at the top of the grid */
+    /* or exactly in the middle of the group across, down, or both (off the grid lines) */
+    if (!(lk === 'small' && k.page)) {
+      const mx = (k.C * S - COL_GAP - iw) / 2,
+        my = k.gh ? (k.gh - ih) / 2 : null;
+      for (const q of cands.filter((q) => !q.spot)) {
+        cands.push({ ...q, cx: true, bx: mx });
+        if (my != null) cands.push({ ...q, cy: true, by: my });
+      }
+      if (my != null) cands.push({ c: 0, r: 0, ha: 'center', v: 'middle', cx: true, cy: true, bx: mx, by: my });
+    }
     if (lk === 'small' && k.page)
       for (const sp of spotsOf(F)) {
         const sb = spotBox(F, sp, iw, ih);
@@ -997,8 +1027,18 @@ function moveGridDrag(e) {
       if (g0.spot === best.spot) return drawGuides(VIEW.rec, LAST);
       n.g = { ...g0, spot: best.spot };
     } else {
-      const ng = { x: best.c, y: best.r, w, h: 1, va: best.v, ha: best.ha };
-      if (!g0.spot && g0.x === ng.x && g0.y === ng.y && g0.va === ng.va && g0.ha === ng.ha)
+      const ng = { x: best.cx ? 0 : best.c, y: best.cy ? 0 : best.r, w, h: 1, va: best.v, ha: best.ha };
+      if (best.cx) ng.cx = true;
+      if (best.cy) ng.cy = true;
+      if (
+        !g0.spot &&
+        g0.x === ng.x &&
+        g0.y === ng.y &&
+        g0.va === ng.va &&
+        g0.ha === ng.ha &&
+        !!g0.cx === !!ng.cx &&
+        !!g0.cy === !!ng.cy
+      )
         return drawGuides(VIEW.rec, LAST);
       n.g = ng;
     }
@@ -1006,7 +1046,12 @@ function moveGridDrag(e) {
     draw();
     return;
   } else if (gdrag.edge === 'move') {
-    x = Math.max(0, Math.min(k.C - w, Math.round((k.x * S + dx) / S)));
+    /* across: the nearest column, or exactly the middle of the group */
+    const wantX = (k.left ?? k.x * S) + dx,
+      midX = (k.C * S - COL_GAP - spanW(k, w)) / 2;
+    x = Math.max(0, Math.min(k.C - w, Math.round(wantX / S)));
+    cx = Math.abs(midX - wantX) < Math.abs(x * S - wantX) - 0.5;
+    if (cx) x = 0;
     /* the nearest of: the top, the middle or the bottom of any rows */
     const want = k.top - k.gy + dy,
       room = spanH(k.R) - k.ch,
@@ -1028,6 +1073,13 @@ function moveGridDrag(e) {
           va = v;
         }
       }
+    /* down: or exactly the middle of the group (of the page's content right on a page) */
+    const midY = k.gh ? (k.gh - (k.fill ? spanH(k.R) : k.ch)) / 2 : null;
+    cy = midY != null && Math.abs(midY - want) < bd - 0.5;
+    if (cy) {
+      y = 0;
+      va = 'top';
+    }
   } else if (gdrag.edge === 'r') {
     w = Math.max(1, Math.min(k.C - k.x, Math.round((k.x * S + spanW(k, k.w) + dx + COL_GAP) / S) - k.x));
   } else if (gdrag.edge === 'l') {
@@ -1046,8 +1098,18 @@ function moveGridDrag(e) {
     if (g.spot === spot) return;
     n.g = { ...g, spot };
   } else {
-    if (g.x === x && g.y === y && g.w === w && g.h === h && g.va === va && !g.spot) return;
-    n.g = { x, y, w, h, va };
+    if (
+      g.x === x &&
+      g.y === y &&
+      g.w === w &&
+      g.h === h &&
+      g.va === va &&
+      !!g.cx === cx &&
+      !!g.cy === cy &&
+      !g.spot
+    )
+      return;
+    n.g = { x, y, w, h, va, ...(cx ? { cx: true } : {}), ...(cy ? { cy: true } : {}) };
   }
   /* outside a grid the block keeps the width it had here */
   const px = spanW(k, w);

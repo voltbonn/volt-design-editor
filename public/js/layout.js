@@ -295,9 +295,12 @@ function measureGrid(ctx, n, W, d, al) {
       const w = gridCols(F, k, C);
       g = k.g = { x: 0, y: rows, w, h: fillsGrid(k) ? gridRowsOfImage(F, k, w) : 1, va: 'top' };
     }
-    const w = Math.min(C, Math.max(1, Math.round(g.w))),
-      x = Math.max(0, Math.min(C - w, Math.round(g.x) || 0)),
-      y = Math.max(0, Math.round(g.y) || 0),
+    /* cx / cy: exactly in the middle of the group across / down, off the grid lines (it may reach past them) */
+    const cx = !!g.cx,
+      cy = !!g.cy,
+      w = Math.min(C, Math.max(1, Math.round(g.w))),
+      x = cx ? 0 : Math.max(0, Math.min(C - w, Math.round(g.x) || 0)),
+      y = cy ? 0 : Math.max(0, Math.round(g.y) || 0),
       sw = spanW(F, w);
     let it, R;
     if (fillsGrid(k)) {
@@ -320,7 +323,9 @@ function measureGrid(ctx, n, W, d, al) {
       R = Math.max(Math.round(g.h) || 1, rowsFor(it.h));
       if (extra && y < PR && y + R > PR && it.h <= spanH(PR - y) + extra + 0.5) R = PR - y;
     }
-    const ex = extra && y + R === PR ? extra : 0,
+    /* centred down a page: it never makes the page longer, it may reach into the padding instead */
+    if (cy && PR) R = Math.min(R, PR);
+    const ex = !cy && extra && y + R === PR ? extra : 0,
       room = spanH(R) + ex - it.h,
       va = ['middle', 'bottom', 'gap'].includes(g.va) || (g.va === 'edge' && n.page && !y) ? g.va : 'top';
     let dy = fillsGrid(k)
@@ -334,15 +339,21 @@ function measureGrid(ctx, n, W, d, al) {
             : va === 'edge'
               ? -F.pad /* a wide Volt logo right at the top edge of the page */
               : 0;
-    const hx = !it.small ? 0 : smallX(g.ha, sw, it.w);
+    const hx = cx ? (W - (it.small ? it.w : sw)) / 2 : !it.small ? 0 : smallX(g.ha, sw, it.w);
     /* a group with a grid group in it stays on the row lines */
-    if (dy && k.children && hasGrid(k.children))
+    if (!cy && dy && k.children && hasGrid(k.children))
       dy = (va === 'middle' ? Math.round : Math.floor)(dy / ROW_STEP + 1e-6) * ROW_STEP;
     rows = Math.max(rows, y + R);
-    if (!k._part || k._head) GINFO[k.id] = { x, y, w, h: R, va, C };
-    items.push({ k, it, x, y, w, R, ex, dy, hx, va, need: fillsGrid(k) ? 1 : rowsFor(it.h) });
+    if (!k._part || k._head) GINFO[k.id] = { x, y, w, h: R, va, C, cx, cy };
+    items.push({ k, it, x, y, w, R, ex, dy, hx, va, cx, cy, need: fillsGrid(k) ? 1 : rowsFor(it.h) });
   });
   const h = rows ? spanH(rows) : 0;
+  /* the blocks centred down the group: in the middle of the page's content (right on a page) or of the group */
+  const GH = PR ? F.h - 2 * F.pad : h;
+  for (const g of items) {
+    g.GH = GH;
+    if (g.cy) g.dy = (GH - (fillsGrid(g.k) ? spanH(g.R) : g.it.h)) / 2;
+  }
   /* where the content is (not the logo): for the overlay of a photo */
   const body = items.filter((g) => g.k.type !== 'logo');
   const ext = body.length
@@ -352,7 +363,7 @@ function measureGrid(ctx, n, W, d, al) {
       ]
     : null;
   /* the top of the content that sits low (in the middle or at the bottom of its rows), if there is some */
-  const lows = body.filter((g) => !fillsGrid(g.k) && g.va !== 'top');
+  const lows = body.filter((g) => !fillsGrid(g.k) && (g.va !== 'top' || g.cy));
   const lowTop = lows.length ? Math.min(...lows.map((g) => g.y * ROW_STEP + g.dy)) : null;
   return {
     w: W,
@@ -366,7 +377,7 @@ function measureGrid(ctx, n, W, d, al) {
       for (const g of items) {
         const px = x + g.x * (F.col + COL_GAP),
           py = y + g.y * ROW_STEP;
-        drawItem(g.it, px + g.hx, py + g.dy);
+        drawItem(g.it, px + g.hx, py + (fillsGrid(g.k) && !g.cy ? 0 : g.dy));
         if (REC && g.it.small) {
           /* an icon or logo: its outline as big as it really is */
           REC.box(px + g.hx, py + g.dy, g.it.w, g.it.h, recKind(g.it), g.k.id, g.it.name);
@@ -377,7 +388,15 @@ function measureGrid(ctx, n, W, d, al) {
               cell: true,
             });
         } else if (REC) {
-          REC.box(px, py, spanW(F, g.w), spanH(g.R) + g.ex, recKind(g.it), g.k.id, g.it.name);
+          REC.box(
+            px + g.hx,
+            py + (g.cy ? g.dy : 0),
+            spanW(F, g.w),
+            g.cy ? (fillsGrid(g.k) ? spanH(g.R) : g.it.h) : spanH(g.R) + g.ex,
+            recKind(g.it),
+            g.k.id,
+            g.it.name,
+          );
           /* (a group that goes on on another page is moved and sized by its first part) */
           if (!g.k._part || g.k._head) REC.gkid(g.k.id, n.id, x, y, C, F.col, px, py + g.dy, g);
         }

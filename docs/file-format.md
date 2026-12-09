@@ -188,6 +188,8 @@ The blocks of a group with `"direction": "grid"` sit freely on the page grid (co
 
 `columns` and `rows` are the size. Images fill it; every other block is as wide as its columns and as high as it needs (at least `rows`), and sits at the `top`, `middle` or `bottom` of its rows (`align`). The group is as high as its blocks and starts on a row line of the page.
 
+`"centerX": true` puts a block exactly in the middle of the group across, and `"centerY": true` exactly in the middle down (right on a page: in the middle of the page's content area), off the grid lines; `column` or `row` are then ignored. Such a block may reach past the edges of the grid: a 920 × 920 px QR code centred down a square post reaches 30 px into the top and bottom padding, and never makes the page longer.
+
 ### Free groups
 
 The blocks of a group with `"direction": "free"` sit anywhere, to the pixel. Each block has its place in `free`, in px from the top left of the group (so they move with it): `{ "x": 360, "y": 120, "width": 160 }`. Images (and bar charts with bars side by side) also have a `height` and fill `width` × `height`; icons are `width` wide and as high as their drawing; every other block is `width` wide and as high as it needs. Blocks may reach above or beside the group, to lie over other blocks. The group is as high as its blocks reach below its top.

@@ -246,6 +246,9 @@ function docToFile(d, { zip = false } = {}) {
     if (n.g) b.grid = { column: n.g.x, row: n.g.y, columns: n.g.w, rows: n.g.h, align: n.g.va || 'top' };
     /* a Volt logo in a special place of a page (a corner, or the middle at the top or bottom) */
     if (n.g && n.g.ha && n.g.ha !== 'left') b.grid.alignX = n.g.ha;
+    /* exactly in the middle of the group across / down, off the grid lines */
+    if (n.g && n.g.cx) b.grid.centerX = true;
+    if (n.g && n.g.cy) b.grid.centerY = true;
     if (n.g && n.g.spot) b.grid.place = FILE_NAMES.logoPos[n.g.spot];
     /* the place of a block in a free group: px from its top left, width (and height of images) */
     if (n.fr) b.free = { x: n.fr.x, y: n.fr.y, width: n.fr.w, ...(n.fr.h ? { height: n.fr.h } : {}) };
@@ -428,6 +431,8 @@ async function fileToDoc(data, ctx = {}) {
         h: Math.max(1, Math.round(+g.rows) || 1),
         va: ['top', 'middle', 'bottom', 'gap', 'edge'].includes(g.align) ? g.align : 'top',
         ...(['center', 'right', 'gap'].includes(g.alignX) ? { ha: g.alignX } : {}),
+        ...(g.centerX === true ? { cx: true } : {}),
+        ...(g.centerY === true ? { cy: true } : {}),
       };
     const spot = g && fromFile('logoPos', g.place);
     if (n && n.type === 'logo' && n.g && spot) n.g.spot = spot;
