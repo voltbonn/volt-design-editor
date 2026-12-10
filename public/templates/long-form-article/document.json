@@ -1,0 +1,370 @@
+{
+  "format": "volt-design",
+  "version": 2,
+  "generator": {
+    "name": "Volt Design",
+    "version": "2026.12.02",
+    "url": "https://design.volt.link"
+  },
+  "meta": {
+    "name": "Long Form Article",
+    "description": "Insta post, a whole article on white"
+  },
+  "documents": [
+    {
+      "canvas": "instagram-post",
+      "pages": [
+        {
+          "direction": "grid",
+          "gap": 80,
+          "background": {
+            "color": "white"
+          },
+          "overflow": "continue",
+          "blocks": [
+            {
+              "id": "n250",
+              "type": "group",
+              "direction": "column",
+              "gap": 80,
+              "children": [
+                {
+                  "id": "b1",
+                  "type": "group",
+                  "direction": "column",
+                  "gap": 40,
+                  "children": [
+                    {
+                      "id": "b0",
+                      "type": "logo",
+                      "script": "Latn",
+                      "color": "auto",
+                      "width": {
+                        "columns": 1,
+                        "of": 8
+                      }
+                    },
+                    {
+                      "id": "a1",
+                      "type": "text",
+                      "style": "headline-3",
+                      "color": "purple",
+                      "text": "Neuigkeiten · 30. September 2026"
+                    },
+                    {
+                      "id": "a2",
+                      "type": "text",
+                      "style": "headline-1",
+                      "color": "purple",
+                      "text": "Gründen Robert Habeck und Volker Wissing gemeinsam eine neue Partei?"
+                    }
+                  ]
+                },
+                {
+                  "id": "a3",
+                  "type": "text",
+                  "style": "subtitle",
+                  "color": "auto",
+                  "text": "Nein. Habeck hat das Gerücht am Sonntagabend bei „Caren Miosga“ klar zurückgewiesen.\n\nViel interessanter als die Frage, ob die beiden gemeinsam antreten, ist deshalb eine andere: **Warum hat sich dieses Gerücht so schnell verbreitet?** Warum können sich so viele Menschen sofort vorstellen, dass Platz für eine neue politische Kraft ist?",
+                  "overflow": "continue"
+                },
+                {
+                  "id": "b3",
+                  "type": "group",
+                  "direction": "column",
+                  "gap": 40,
+                  "children": [
+                    {
+                      "id": "a5",
+                      "type": "text",
+                      "style": "text",
+                      "color": "auto",
+                      "text": "Wir glauben, dass darin eine Sehnsucht nach einer Mitte steckt, die wieder gestaltet. Nach Jahren des Streits in und zwischen Regierungen fragen sich viele, wofür „Mitte“ eigentlich noch steht. Die Grenzen an den Rändern sind nicht mehr zu erkennen. Zwischen den politischen Blöcken entsteht ein immer größeres Vakuum.\n\nDie Mitte braucht also eine neue Definition. Viele Menschen suchen nach einer Politik, die wieder etwas möglich macht, die Freiheit, sozialen Zusammenhalt und Klimaschutz zusammendenkt und Probleme ehrlich benennt, ohne sich im Streit über Schuldfragen zu zerreiben.\n\nFür uns bei Volt ist die Mitte nicht nur eine Position auf halbem Weg zwischen anderen Parteien. Sie ist eine Haltung, die wir neu definieren:\n\nDie politische Mitte ist fest in Demokratie und Menschenwürde verankert, offen für neue Ideen, geleitet von Fakten und entschlossen, Probleme gemeinsam zu lösen. Sie verbindet Freiheit mit Verantwortung, sozialen Zusammenhalt mit wirtschaftlicher Stärke und denkt Europa immer mit.\n\nDiese Mitte darf keine Frage des Einkommens, des Wohnorts oder des Bildungswegs sein. Sie muss auch für den Studenten da sein, der kein BAföG bekommt und keine bezahlbare Wohnung findet. Für Menschen, die arbeiten und sich fragen, wie sie die nächste Miete bezahlen sollen. Und für alle, die bei politischen Debatten oft das Gefühl haben, dass ihre Sorgen nur am Rand vorkommen. Wenn wir sagen, dass Politik im Alltag ankommen muss, dann müssen wir genau dort zuhören und Antworten geben, die einen spürbaren Unterschied machen.\n\nWas heißt das konkret? Volt macht Politik, die …",
+                      "overflow": "continue"
+                    },
+                    {
+                      "id": "a6",
+                      "type": "group",
+                      "direction": "column",
+                      "gap": 40,
+                      "children": [
+                        {
+                          "id": "a7",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a8",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a9",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "**lösungsorientiert ist:** Wir wollen Probleme lösen, statt politische Lager zu bedienen.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "a10",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a11",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a12",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "**evidenzbasiert ist:** Wir hören auf die Wissenschaft, prüfen die Wirkung politischer Maßnahmen und ändern den Kurs, wenn die Ergebnisse es verlangen.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "a13",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a14",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a15",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "**frei im Denken ist:** Eine gute Idee zählt auch dann, wenn sie aus einer anderen politischen Ecke kommt. Die Grenze ziehen wir dort, wo Menschenwürde, Demokratie und Rechtsstaat infrage gestellt werden.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "a16",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a17",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a18",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "**konstruktiv optimistisch ist:** Wir reden Schwierigkeiten nicht klein. Aber wir trauen Menschen zu, sie gemeinsam zu überwinden.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "a19",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a20",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a21",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "**im Alltag ankommt:** Gute Bildung, bezahlbares Wohnen, verlässliche Mobilität und eine Verwaltung, die funktioniert – daran muss sich Politik messen lassen.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "a22",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a23",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a24",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "**europäisch handelt:** Ein starkes, handlungsfähiges Europa gibt uns die Möglichkeit, Sicherheit, Wohlstand und Klimaschutz in einem zunehmend autoritären Umfeld wirksam zu gestalten.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        }
+                      ],
+                      "overflow": "continue"
+                    },
+                    {
+                      "id": "a25",
+                      "type": "text",
+                      "style": "text",
+                      "color": "auto",
+                      "text": "Und bei den aktuellen schwierigen Fragen? Da müssen diese Grundsätze mehr sein als schöne Worte:",
+                      "overflow": "continue"
+                    },
+                    {
+                      "id": "a26",
+                      "type": "group",
+                      "direction": "column",
+                      "gap": 40,
+                      "children": [
+                        {
+                          "id": "a27",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a28",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a29",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "Beim **Wohnungsbau** wollen wir Verfahren beschleunigen, Genossenschaften stärken und dauerhaft bezahlbaren Wohnraum schaffen. Mehr bauen und bezahlbare Mieten sichern gehören zusammen.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "a30",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a31",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a32",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "Bei der **Schuldenbremse** wollen wir solide Haushalte und zugleich verlässlich in Schulen, Infrastruktur, Klimaschutz und Digitalisierung investieren. Deshalb setzen wir uns für eine Reform ein, die Zukunftsinvestitionen ermöglicht, ohne die Tragfähigkeit der Finanzen aus dem Blick zu verlieren.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "a33",
+                          "type": "group",
+                          "direction": "row",
+                          "gap": 40,
+                          "children": [
+                            {
+                              "id": "a34",
+                              "type": "icon",
+                              "icon": "list-bullet-point",
+                              "width": {
+                                "px": 30
+                              },
+                              "color": "purple"
+                            },
+                            {
+                              "id": "a35",
+                              "type": "text",
+                              "style": "text",
+                              "color": "auto",
+                              "text": "Bei der **Migration** wollen wir faire, zügige Asylverfahren und eine Integration, die früh beginnt: mit Sprache, Zugang zu Arbeit und gemeinsamen europäischen Regeln. Humanität und Handlungsfähigkeit gehören für uns zusammen.",
+                              "overflow": "continue"
+                            }
+                          ]
+                        }
+                      ],
+                      "overflow": "continue"
+                    },
+                    {
+                      "id": "a36",
+                      "type": "text",
+                      "style": "text",
+                      "color": "auto",
+                      "text": "Nein, Habeck und Wissing gründen keine neue Partei. Das Gerücht ist vom Tisch. Der Wunsch nach einer Politik, die Lösungen sucht statt das nächste Lager, bleibt.\n\nDafür muss niemand erst eine Partei gründen. **Es gibt Volt schon.**",
+                      "overflow": "continue"
+                    },
+                    {
+                      "id": "a37",
+                      "type": "text",
+                      "style": "headline-2",
+                      "color": "purple",
+                      "text": "Paneuropäisch. Progressiv. Pragmatisch."
+                    }
+                  ],
+                  "overflow": "continue"
+                }
+              ],
+              "grid": {
+                "column": 0,
+                "row": 0,
+                "columns": 4,
+                "rows": 1,
+                "align": "top"
+              },
+              "overflow": "continue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assets": []
+}
